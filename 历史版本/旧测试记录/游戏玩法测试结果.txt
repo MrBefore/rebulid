@@ -1,0 +1,17 @@
+﻿FAIL  农田可驻扎  —  结果=missing
+PASS  驻扎不消耗行动点  —  阿 | 勘探员·阿岩 | 可行动 | HP 21/21 | 攻 2 | 防 2 | 侦 5 | 搜 2 | 领 2 | 种 1 | 建 2 | 研 2 | 行动 是
+FAIL  驻扎期间其他行动被禁用  —  侦察 disabled=false
+PASS  取消驻扎后恢复可行动  —  侦察 disabled=false
+PASS  日食物消耗 = 人数  —  20 → 16（差 -4，期望 -4）
+INFO  农田产出  —  种植=1，净变化 -4
+FAIL  农田产出符合公式  —  净变化 -4，期望产出 3.0、消耗 -4
+PASS  野外僵尸战力符合公式  —  {"near":2,"mid":4,"far":5}
+PASS  受伤后每日自愈 3-5  —  15 → 18
+PASS  招募失败3次失去机会  —  点击=3，按钮消失=true
+PASS  清除后可占领为荒地  —  按钮=clicked
+PASS  改建菜单可打开且无报错  —  按钮=clicked 弹窗=true
+PASS  改造建筑菜单可打开且无报错  —  按钮=clicked 弹窗=true
+PASS  科技胜利条件 = 研究≥11项 + RSC>20  —  source regex
+PASS  全程无未捕获 JS 异常
+
+=== 玩法回归: 11/14 通过 ===

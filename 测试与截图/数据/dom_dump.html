@@ -1,0 +1,1104 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>重建僵尸大陆 v1.1</title>
+<style>
+:root {
+  --bg: #1a1d2e;
+  --panel: #252840;
+  --panel2: #2f3352;
+  --accent: #5f6faf;
+  --accent2: #80a0d0;
+  --good: #4caf50;
+  --warn: #ff9800;
+  --bad: #e53935;
+  --text: #e8ecf4;
+  --muted: #9aa3b8;
+  --border: #3d4466;
+}
+* { box-sizing: border-box; }
+body { margin:0; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: var(--bg); color: var(--text); }
+header { background: linear-gradient(90deg, #2a2f52, #3a4170); padding: 12px 20px; border-bottom: 2px solid var(--accent); display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+h1 { margin:0; font-size: 22px; color: #cdd8ff; letter-spacing:1px; }
+.subtitle { color: var(--muted); font-size: 12px; }
+.status-bar { display:flex; gap:10px; flex-wrap:wrap; font-size:13px; }
+.pill { background: rgba(0,0,0,0.25); padding:5px 10px; border-radius: 14px; border:1px solid var(--border); white-space:nowrap; }
+.pill b { color:#fff; }
+.pill.good b { color: var(--good); }
+.pill.warn b { color: var(--warn); }
+.pill.bad b { color: var(--bad); }
+.container { display:grid; grid-template-columns: 320px 1fr 340px; gap:12px; padding:12px; min-height: calc(100vh - 70px); }
+.panel { background: var(--panel); border:1px solid var(--border); border-radius:10px; padding:12px; overflow:hidden; display:flex; flex-direction:column; min-height:0; }
+.panel h2 { margin:0 0 10px 0; font-size:15px; color:#cdd8ff; border-bottom:1px solid var(--border); padding-bottom:8px; display:flex; justify-content:space-between; align-items:center; }
+.panel h3 { margin:10px 0 6px; font-size:13px; color: var(--accent2); }
+.scroll { overflow:auto; min-height:0; flex:1; }
+.survivor-card { background: var(--panel2); border:1px solid var(--border); border-radius:8px; padding:8px; margin-bottom:8px; cursor:pointer; }
+.survivor-card.selected { outline:2px solid var(--accent2); }
+.survivor-card.dead { opacity:0.45; }
+.survivor-head { display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:13px; }
+.survivor-name { font-weight:bold; }
+.tag { font-size:11px; padding:1px 6px; border-radius:10px; background:#39406a; color:#dbe3ff; }
+.tag.bad { background:#5a2525; color:#ffb3b3; }
+.tag.warn { background:#5a4520; color:#ffd699; }
+.tag.good { background:#1f4a2a; color:#b7e3b7; }
+.stat-grid { display:grid; grid-template-columns: repeat(3, 1fr); gap:2px 8px; font-size:11px; color:var(--muted); margin-top:6px; }
+.stat-grid span b { color:#dde5ff; font-weight:normal; }
+.hpbar { height:6px; background:#111420; border-radius:3px; margin-top:6px; overflow:hidden; }
+.hpbar > i { display:block; height:100%; background: linear-gradient(90deg,#66bb6a,#43a047); }
+.hpbar.low > i { background: linear-gradient(90deg,#ff9800,#f57c00); }
+.hpbar.crit > i { background: linear-gradient(90deg,#ef5350,#c62828); }
+.actions { display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; }
+button { background: #3a4270; color:#fff; border:1px solid #5560a0; padding:4px 8px; border-radius:5px; cursor:pointer; font-size:12px; }
+button:hover:not(:disabled) { background:#4a5590; }
+button:disabled { opacity:0.45; cursor:not-allowed; }
+button.primary { background:#4a63b8; border-color:#6b84d8; }
+button.danger { background:#7a2d2d; border-color:#a04848; }
+button.small { padding:2px 6px; font-size:11px; }
+.map-wrap { flex:1; display:flex; flex-direction:column; min-height:0; }
+.map { display:grid; grid-template-columns: repeat(8, 1fr); gap:4px; flex:1; min-height:420px; }
+.cell { background:#1b1f33; border:1px solid #3a4163; border-radius:6px; padding:4px; font-size:10px; cursor:pointer; position:relative; min-height:62px; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; }
+.cell:hover { border-color: var(--accent2); }
+.cell.selected { outline:2px solid #fff; z-index:2; }
+.cell.occupied { background:#1f3a2a; border-color:#3f7a50; }
+.cell.zombie { background:#3a2222; border-color:#7a4444; }
+.cell.unknown { background:#25273a; }
+.cell.base { box-shadow: inset 0 0 0 1px #8bc34a; }
+.cell .coord { color:#7f89a8; font-size:9px; }
+.cell .name { font-weight:bold; font-size:10px; color:#f0f4ff; line-height:1.2; }
+.cell .meta { color:#c9d2e8; font-size:9px; line-height:1.2; }
+.cell .icon { position:absolute; top:2px; right:4px; font-size:12px; }
+.cell .siege { position:absolute; bottom:2px; right:4px; font-size:11px; }
+.legend { display:flex; flex-wrap:wrap; gap:8px; font-size:11px; color:var(--muted); margin-top:8px; }
+.dot { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:4px; vertical-align:middle; }
+.log { font-size:12px; line-height:1.5; }
+.log-entry { padding:4px 0; border-bottom:1px dashed #39405f; color:#d7deee; }
+.log-entry .day { color:#8fa2d8; margin-right:4px; }
+.log-entry.bad { color:#ffb3b3; }
+.log-entry.good { color:#b4e3b4; }
+.log-entry.warn { color:#ffe0a6; }
+#selection-info { font-size:12px; line-height:1.6; color:#dbe3f5; }
+.kv { display:grid; grid-template-columns: 90px 1fr; gap:2px 6px; font-size:12px; }
+.kv div:nth-child(odd) { color:var(--muted); }
+.modal-mask { position:fixed; inset:0; background:rgba(0,0,0,0.7); display:none; align-items:center; justify-content:center; z-index:100; padding:20px; }
+.modal { background: #252a45; border:1px solid #5964a0; border-radius:10px; width:min(600px, 95vw); max-height:90vh; overflow:auto; padding:20px; }
+.modal h3 { margin:0 0 10px; color:#d7e0ff; }
+.modal .row { margin:8px 0; font-size:13px; color:#dce4f7; line-height:1.6; }
+.modal .choices { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+.modal .story-title { color:#cdd8ff; font-size:18px; margin:0 0 8px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+.modal .story-section { margin:12px 0; }
+.modal .story-section h4 { color: var(--accent2); font-size:14px; margin:0 0 4px; }
+.modal .story-section ul { margin:4px 0 0 18px; padding:0; color:#dce4f7; }
+.modal .story-section li { margin:2px 0; }
+.muted { color: var(--muted); }
+.divider { height:1px; background:var(--border); margin:10px 0; }
+.tip { font-size:11px; color:var(--muted); line-height:1.5; }
+.mini { font-size:11px; color:var(--muted); }
+.inline-list { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; }
+.badge { font-size:11px; background:#333a60; padding:1px 6px; border-radius:10px; color:#dce4ff; }
+.tutorial-badge { background:#5f6faf; color:#fff; padding:1px 6px; border-radius:10px; font-size:11px; }
+@media (max-width: 1200px) { .container { grid-template-columns: 300px 1fr; } .right-col { grid-column: 1 / -1; } }
+@media (max-width: 800px) { .container { grid-template-columns: 1fr; } .map { min-height: 360px; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>重建僵尸大陆 <span style="font-size:14px;color:#80a0d0">v1.1</span></h1>
+    <div class="subtitle">单机回合制 · 探索 / 清除 / 搜刮 / 招募 / 建造 / 研究 / 通关</div>
+  </div>
+  <div class="status-bar" id="status-bar"></div>
+</header>
+
+<div class="container">
+  <div class="panel">
+    <h2>幸存者 <span class="mini" id="pop-info"></span></h2>
+    <div class="mini muted" style="margin-bottom:8px;">点击选中幸存者，再点击地图格子执行行动。每天每人可行动1次。</div>
+    <div class="scroll" id="survivor-list"></div>
+  </div>
+
+  <div class="panel map-wrap">
+    <h2>小镇地图 (8×8) <span class="mini" id="siege-info"></span></h2>
+    <div class="map" id="map"></div>
+    <div class="legend">
+      <span><i class="dot" style="background:#1f3a2a"></i>已占领</span>
+      <span><i class="dot" style="background:#3a2222"></i>僵尸区</span>
+      <span><i class="dot" style="background:#25273a"></i>未知/未侦察</span>
+      <span>🏠基地</span><span>🧟攻城群</span><span>⭐警局总部</span>
+    </div>
+  </div>
+
+  <div class="panel right-col">
+    <h2>行动与信息 <button class="small" onclick="game.openTutorial()" style="float:right;margin-left:8px;">剧情/指引</button></h2>
+    <div id="selection-info" class="scroll" style="max-height:280px;"></div>
+    <div class="divider"></div>
+
+    <!-- 前期目标清单 -->
+    <h3>前期目标 (前15天)</h3>
+    <div id="goals-panel" class="scroll" style="max-height:220px; font-size:11px; color:#dce4f7; line-height:1.5;"></div>
+    <div class="divider"></div>
+
+    <h3>行动日志</h3>
+    <div class="log scroll" id="log" style="max-height:180px;"><div class="log-entry "><span class="day">[D1]</span>提示：先侦察周边，再清除或搜刮。注意食物和心情。</div><div class="log-entry good"><span class="day">[D1]</span>游戏开始。你带领3名幸存者在小镇中心建立了庇护所。</div></div>
+    <div class="divider"></div>
+    <button class="primary" id="next-day-btn" style="width:100%;padding:10px;font-size:14px;">进入下一天</button>
+    <div class="tip" style="margin-top:8px;">
+      胜利：武力(占领全图→建市政厅10天) / 科技(研究员≥20且研究所产出≥10→血清10天) / 逃离(攻克边缘警局总部10天)<br>
+      失败：食物为0超过3天 / 全员阵亡 / 失去全部基地
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="modal-mask" style="display: flex;"><div class="modal" id="modal"><h3>开篇剧情</h3>
+    <div class="story-title">重建僵尸大陆 · 开篇剧情</div>
+    
+    
+      <div class="story-section">
+        <h4>世界背景</h4>
+        <div class="row">当僵尸病毒席卷全城，人们被迫撤离，留下的只有一栋栋空荡荡的大楼与满街的僵尸。你是少数幸存者之一，带领队友返回废城，不再是为了逃生，而是为了重建。</div>
+      </div>
+    
+      <div class="story-section">
+        <h4>初始状况</h4>
+        <div class="row">安全区：废城东南角的一栋三层住宅楼，1层作为据点，2-3层尚可居住。初始幸存者：4人，各有专长（勘探、医疗、武装、建筑）。资源储备：简陋的食物储备、临时搭建的庇护所、有限的武器。威胁：周围街区的游荡僵尸，以及更深处的“精英僵尸”。</div>
+      </div>
+    
+      <div class="story-section">
+        <h4>通关愿景</h4>
+        <div class="row">不再是单纯的清除，而是重建。清除所有小镇僵尸，或击败警局 boss，解锁直升机，带领幸存者走向新的天地。</div>
+      </div>
+    
+    <div class="choices">
+      <button class="primary" onclick="game.closeModalAndStart()">开始游戏</button>
+    </div>
+  </div></div>
+
+<script>
+(() => {
+"use strict";
+
+// ---------- Utilities ----------
+const rand = (a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const clamp = (v,min,max)=>Math.max(min,Math.min(max,v));
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+const uid = ()=>Math.random().toString(36).slice(2,10);
+const $ = id => document.getElementById(id);
+const today = ()=>state.day;
+
+function log(msg, type="") {
+  state.log.unshift({day: state.day, msg, type});
+  if (state.log.length > 200) state.log.length = 200;
+  renderLog();
+}
+function renderLog() {
+  $("log").innerHTML = state.log.map(e =>
+    `<div class="log-entry ${e.type}"><span class="day">[D${e.day}]</span>${e.msg}</div>`
+  ).join("");
+}
+
+// ---------- Tutorial / Story ----------
+const TUTORIAL_STORY = {
+  title: "重建僵尸大陆 · 开篇剧情",
+  sections: [
+    {
+      h4: "世界背景",
+      content: "当僵尸病毒席卷全城，人们被迫撤离，留下的只有一栋栋空荡荡的大楼与满街的僵尸。你是少数幸存者之一，带领队友返回废城，不再是为了逃生，而是为了重建。"
+    },
+    {
+      h4: "初始状况",
+      content: "安全区：废城东南角的一栋三层住宅楼，1层作为据点，2-3层尚可居住。初始幸存者：4人，各有专长（勘探、医疗、武装、建筑）。资源储备：简陋的食物储备、临时搭建的庇护所、有限的武器。威胁：周围街区的游荡僵尸，以及更深处的“精英僵尸”。"
+    },
+    {
+      h4: "通关愿景",
+      content: "不再是单纯的清除，而是重建。清除所有小镇僵尸，或击败警局 boss，解锁直升机，带领幸存者走向新的天地。"
+    }
+  ]
+};
+
+const TUTORIAL_BY_DAY = [
+  // Day 0
+  {
+    day: 0,
+    title: "第0天 · 返回阶段",
+    hint: "带领4名幸存者返回安全区，检视周围环境。熟悉界面：顶部回合计数、食物/心情/防御指标。查看左侧幸存者面板，了解每位技能（攻击/防御/侦察/搜寻/领导/种植/建造/研究）。观察右侧8×8地图，识别中心基地位置与周围未知区域。",
+    goal: "熟悉界面，了解幸存者技能与地图布局。"
+  },
+  // Day 1-2
+  {
+    day: 1,
+    title: "第1-2天 · 基础勘探",
+    hint: "派发第一份侦察任务。选择1名侦察点数高的幸存者进行“侦察”。系统随机揭示相邻1-2个格子的状态（空地/建筑/僵尸）。结果通过弹窗显示：是否有僵尸、是否有可搜刮物资。目标：揭开至少2个相邻格子，了解周边情况。",
+    goal: "揭开至少2个相邻格子，了解周边情况。"
+  },
+  // Day 3-4
+  {
+    day: 3,
+    title: "第3-4天 · 首次搜刮",
+    hint: "搜刮可得基本物资。选择2名幸存者进行“搜刮”。根据搜索点数判定成功率。成功后获得：即时食物×3、或基础武器、或随机物资卡片。目标：至少成功1次搜刮，获得初始食物补充。",
+    goal: "至少成功1次搜刮，获得初始食物补充。"
+  },
+  // Day 5-6
+  {
+    day: 5,
+    title: "第5-6天 · 建筑修缮",
+    hint: "修缮建筑可扩展功能。点击中心基地格子（住宿区/仓库/酒吧）。开始“改造”行动，需积累建造点数。1天后建筑功能解锁或升级（如：住宿区+1容纳上限、酒吧+2心情/天）。目标：完成1次建筑改造，解锁新功能。",
+    goal: "完成1次建筑改造，解锁新功能。"
+  },
+  // Day 7-8
+  {
+    day: 7,
+    title: "第7-8天 · 第一波攻城",
+    hint: "僵尸会随天数增多，需做好防御。第4天起，游荡僵尸开始递增（前3天不刷新，第4天起每12天+2战力，按区域系数调整）。选择1名幸存者驻守警局，提升基地防御（DEF×1.15，覆盖9格）。如有必要，进行“防御”行动，降低攻击成功率。目标：成功抵御第一波僵尸入侵，理解防御机制。",
+    goal: "成功抵御第一波僵尸入侵，理解防御机制。"
+  },
+  // Day 9-10
+  {
+    day: 9,
+    title: "第9-10天 · 招募与决策",
+    hint: "新人来了，要么留下，要么走人。边缘区域出现“搜刮选项”，可能获取新幸存者。使用“领导”点数进行招募判定。若容纳人数已满（当前4/4），需决定：驱逐腾空空间，或扩建住宿区。目标：做出第一个重要的资源/人口决策，体现游戏选择的代价。",
+    goal: "做出第一个重要的资源/人口决策。"
+  }
+];
+
+const EARLY_GOALS = [
+  { range: "1-3天", title: "生存建基", items: ["完成基础侦察", "进行2次搜刮", "建立初始食物储备"] },
+  { range: "4-7天", title: "基地扩建", items: ["完成1次建筑改造", "建立防御阵型", "初次抵御攻城"] },
+  { range: "8-10天", title: "人口与资源", items: ["进行首次招募决策", "确保食物可持续", "解锁至少1项新建筑功能"] },
+  { range: "11-15天", title: "战略规划", items: ["评估3条通关路线（武力/科技/逃离）", "规划中期发展方向", "加强基地防御体系"] }
+];
+
+function showStory() {
+  const html = `
+    <div class="story-title">${TUTORIAL_STORY.title}</div>
+    ${TUTORIAL_STORY.CONTENT ? `<div class="row">${TUTORIAL_STORY.content}</div>` : ''}
+    ${TUTORIAL_STORY.sections.map(sec => `
+      <div class="story-section">
+        <h4>${sec.h4}</h4>
+        <div class="row">${sec.content}</div>
+      </div>
+    `).join('')}
+    <div class="choices">
+      <button class="primary" onclick="game.closeModalAndStart()">开始游戏</button>
+    </div>
+  `;
+  openModal("开篇剧情", html);
+}
+
+function getTutorialForDay(day) {
+  // Find the tutorial that applies to this day
+  let current = TUTORIAL_BY_DAY[TUTORIAL_BY_DAY.length - 1];
+  for (const t of TUTORIAL_BY_DAY) {
+    if (day >= t.day) current = t;
+    else break;
+  }
+  return current;
+}
+
+function openTutorial() {
+  const t = getTutorialForDay(state.day);
+  const goals = EARLY_GOALS.map(g => `
+    <div><b>${g.range} ${g.title}</b>: ${g.items.join("、")}</div>
+  `).join('');
+  const html = `
+    <div class="story-title">${t.title}</div>
+    <div class="row"><b>教学提示：</b>${t.hint}</div>
+    <div class="row"><b>目标：</b>${t.goal}</div>
+    <div class="divider"></div>
+    <div class="row"><b>前期目标清单：</b></div>
+    ${goals}
+    <div class="choices">
+      <button class="primary" onclick="game.closeModal()">关闭</button>
+    </div>
+  `;
+  openModal("新手指引", html);
+}
+
+// ---------- Constants ----------
+const MAP_W = 8, MAP_H = 8, MAP_SIZE = MAP_W*MAP_H;
+const BUILDINGS = {
+  housing:   { key:"housing",   name:"住宿区",   buildDays:2, rebuildDays:1, desc:"每座+2容纳上限" },
+  warehouse: { key:"warehouse", name:"仓库",     buildDays:2, rebuildDays:1, desc:"每座+30食物上限" },
+  bar:       { key:"bar",       name:"酒吧",     buildDays:2, rebuildDays:1, desc:"每天心情+3" },
+  police:    { key:"police",    name:"警察局",   buildDays:3, rebuildDays:2, desc:"驻人时提升全部基地防御，并协防周围8格" },
+  watchtower:{ key:"watchtower",name:"瞭望塔",   buildDays:2, rebuildDays:1, desc:"自动侦察周围1格；驻人侦察3×3" },
+  hospital:  { key:"hospital",  name:"医院",     buildDays:3, rebuildDays:2, desc:"受伤恢复速度+50%" },
+  school:    { key:"school",    name:"学校",     buildDays:5, rebuildDays:3, desc:"驻扎训练技能" },
+  farm:      { key:"farm",      name:"农田",     buildDays:3, rebuildDays:2, desc:"驻人每天产3食物，受种植点数加成" },
+  lab:       { key:"lab",       name:"研究所",   buildDays:5, rebuildDays:3, desc:"驻人研究，每3天产出1项增益/减益" },
+  cityhall:  { key:"cityhall",  name:"市政厅",   buildDays:10,rebuildDays:99,desc:"武力通关建筑，占领全图后可建" },
+  ruin:      { key:"ruin",      name:"荒地",     buildDays:0, rebuildDays:0, desc:"可改建" }
+};
+const BUILD_KEYS = ["housing","warehouse","bar","police","watchtower","hospital","school","farm","lab"];
+const STAT_KEYS = ["hp","attack","defense","scout","search","leadership","planting","construction","research"];
+const STAT_NAMES = {hp:"生命",attack:"攻击",defense:"防御",scout:"侦察",search:"搜索",leadership:"领导",planting:"种植",construction:"建造",research:"研究"};
+
+function makeSurvivor(name, preset={}) {
+  return {
+    id: uid(), name,
+    hpMax: preset.hpMax ?? 100,
+    hp: preset.hp ?? (preset.hpMax ?? 100),
+    attack: preset.attack ?? rand(3,7),
+    defense: preset.defense ?? rand(2,6),
+    scout: preset.scout ?? rand(2,6),
+    search: preset.search ?? rand(2,6),
+    leadership: preset.leadership ?? rand(1,5),
+    planting: preset.planting ?? rand(1,5),
+    construction: preset.construction ?? rand(1,5),
+    research: preset.research ?? rand(1,5),
+    status: "ok",
+    actedToday: false,
+    assignedCell: null,
+    task: null,
+    recruitFails: 0
+  };
+}
+
+function cellIndex(x,y){ return y*MAP_W+x; }
+function inBounds(x,y){ return x>=0 && x<MAP_W && y>=0 && y<MAP_H; }
+function neighbors4(id){
+  const x=id%MAP_W, y=Math.floor(id/MAP_W);
+  return [[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>[x+dx,y+dy]).filter(([nx,ny])=>inBounds(nx,ny)).map(([nx,ny])=>cellIndex(nx,ny));
+}
+function neighbors8(id){
+  const x=id%MAP_W, y=Math.floor(id/MAP_W);
+  const res=[];
+  for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){
+    if(dx===0&&dy===0) continue;
+    const nx=x+dx, ny=y+dy;
+    if(inBounds(nx,ny)) res.push(cellIndex(nx,ny));
+  }
+  return res;
+}
+
+// ---------- State ----------
+let state;
+function newGame() {
+  const map = Array(MAP_SIZE).fill(null).map((_,i)=>{
+    const x=i%MAP_W, y=Math.floor(i/MAP_W);
+    const isBase = (x>=3&&x<=4&&y>=3&&y<=4);
+    const edge = x===0||y===0||x===MAP_W-1||y===MAP_H-1;
+    return {
+      id:i,x,y,
+      type: isBase ? "occupied" : "zombie",
+      building: isBase ? (i===cellIndex(3,3)?"housing":i===cellIndex(4,3)?"farm":i===cellIndex(3,4)?"warehouse":"police") : null,
+      explored: isBase,
+      scouted: isBase,
+      zombie: isBase ? 0 : rand(8, 25) + (edge?rand(5,15):0),
+      zombieMax: 0,
+      lootFood: isBase ? 0 : rand(5,20),
+      survivorFound: !isBase && Math.random()<0.35,
+      recruitTries: 0,
+      cleared: isBase,
+      buildProject: null,
+      isPoliceHQ: false,
+      hqAssault: null
+    };
+  });
+  map.forEach(c=>{ c.zombieMax=c.zombie; });
+
+  const edgeCells = map.filter(c => (c.x===0||c.y===0||c.x===MAP_W-1||c.y===MAP_H-1) && c.type==="zombie");
+  const hq = pick(edgeCells);
+  hq.isPoliceHQ = true;
+  hq.zombie = Math.max(hq.zombie, 60);
+  hq.zombieMax = hq.zombie;
+  hq.building = "police_hq";
+  hq.explored = false; hq.scouted = false; hq.cleared = false;
+
+  state = {
+    day:1,
+    food: 80,
+    foodCapBase: 60,
+    morale: 70,
+    survivors: [
+      makeSurvivor("张三", {hpMax:100,hp:100,attack:7,defense:5,scout:4,search:4,leadership:3,planting:2,construction:3,research:2}),
+      makeSurvivor("李四", {hpMax:100,hp:100,attack:5,defense:4,scout:5,search:7,leadership:4,planting:3,construction:2,research:2}),
+      makeSurvivor("王五", {hpMax:100,hp:100,attack:6,defense:6,scout:3,search:3,leadership:2,planting:5,construction:4,research:3}),
+    ],
+    capacityBase: 6,
+    map,
+    selectedSurvivorId: null,
+    selectedCellId: null,
+    log: [],
+    gameOver: null,
+    noFoodDays: 0,
+    siege: { nextIn: rand(5,8), wave: 0, activeGroups: [] },
+    research: { totalOutput: 0, serum: null },
+    cityhall: null,
+    winFlags: { military:false, tech:false, escape:false },
+    storyShown: false
+  };
+
+  log("游戏开始。你带领3名幸存者在小镇中心建立了庇护所。", "good");
+  log("提示：先侦察周边，再清除或搜刮。注意食物和心情。");
+  recalcDerived();
+
+  // Show story on first launch
+  if (!state.storyShown) {
+    state.storyShown = true;
+    showStory();
+  } else {
+    renderAll();
+  }
+}
+
+// ---------- Derived ----------
+function occupiedCells(){ return state.map.filter(c=>c.type==="occupied"); }
+function survivorsAlive(){ return state.survivors.filter(s=>s.status!=="dead"); }
+function survivorsOk(){ return state.survivors.filter(s=>s.status!=="dead" && s.hp >= s.hpMax*0.1); }
+function getSurvivor(id){ return state.survivors.find(s=>s.id===id); }
+function getCell(id){ return state.map[id]; }
+
+function buildingCount(key){ return occupiedCells().filter(c=>c.building===key).length; }
+
+function foodCap() {
+  const wh = buildingCount("warehouse");
+  return state.foodCapBase + wh * 30;
+}
+function housingCap() {
+  const h = buildingCount("housing");
+  return state.capacityBase + h * 2;
+}
+function moraleDeltaPerDay() {
+  let delta = 0;
+  delta += buildingCount("bar") * 3;
+  const alive = survivorsAlive().length;
+  const cap = housingCap();
+  if (alive > cap) delta -= 5 * (alive - cap);
+  return delta;
+}
+function moraleModifier() {
+  if (state.morale < 30) return 0.9;
+  if (state.morale > 80) return 1.1;
+  return 1.0;
+}
+function effectiveStat(s, key) {
+  if (s.status==="dead") return 0;
+  const base = s[key] || 0;
+  return base * moraleModifier();
+}
+
+function recalcDerived() {
+  const cap = foodCap();
+  if (state.food > cap) state.food = cap;
+  state.morale = clamp(state.morale, 0, 100);
+  state.survivors.forEach(s=>{ if (s.hp <= 0) { s.status="dead"; s.actedToday=true; s.task=null; s.assignedCell=null; } });
+}
+
+// ---------- Selection / UI helpers ----------
+function selectedSurvivor(){ return getSurvivor(state.selectedSurvivorId); }
+function selectedCell(){ return state.selectedCellId==null ? null : getCell(state.selectedCellId); }
+
+function canAct(s) {
+  return s && s.status!=="dead" && !s.actedToday && s.hp >= s.hpMax*0.1 && !s.task && state.morale > 0;
+}
+function actionReason(s) {
+  if (!s) return "未选中幸存者";
+  if (s.status==="dead") return "已死亡";
+  if (s.hp < s.hpMax*0.1) return "生命低于10%，无法行动";
+  if (state.morale <= 0) return "心情归零，无法操控";
+  if (s.task) return `正在执行：${taskLabel(s.task)}`;
+  if (s.actedToday) return "今日已行动";
+  return "";
+}
+function taskLabel(task){
+  if (!task) return "";
+  const map = {build:"改造",train:"训练",research:"研究",hq:"攻克总部",cityhall:"建造市政厅",serum:"研制血清"};
+  return `${map[task.type]||task.type}(${task.daysLeft}天)`;
+}
+
+// ---------- Rendering ----------
+function renderStatus() {
+  const cap = foodCap();
+  const hcap = housingCap();
+  const alive = survivorsAlive().length;
+  const foodClass = state.food===0 ? "bad" : state.food < alive*3 ? "warn" : "good";
+  const moraleClass = state.morale < 30 ? "bad" : state.morale > 80 ? "good" : "";
+  $("status-bar").innerHTML = `
+    <div class="pill"><b>第 ${state.day} 天</b></div>
+    <div class="pill ${foodClass}">食物 <b>${state.food}</b> / ${cap}</div>
+    <div class="pill ${moraleClass}">心情 <b>${state.morale}</b></div>
+    <div class="pill ${alive>hcap?'bad':''}">幸存者 <b>${alive}</b> / 容纳 ${hcap}</div>
+    <div class="pill">占领 <b>${occupiedCells().length}</b> / ${MAP_SIZE}</div>
+    <div class="pill">研究产出 <b>${state.research.totalOutput}</b></div>
+  `;
+  $("pop-info").textContent = `${alive}人存活`;
+  $("siege-info").textContent = state.siege.activeGroups.length>0
+    ? `攻城波次#${state.siege.wave} 活跃${state.siege.activeGroups.length}`
+    : `下次攻城 ${state.siege.nextIn} 天`;
+}
+
+function renderGoals() {
+  const panel = $("goals-panel");
+  if (!panel) return;
+  const html = EARLY_GOALS.map(g => `
+    <div style="margin-bottom:6px;">
+      <div style="color:var(--accent2);font-weight:bold;">${g.range} ${g.title}</div>
+      <div style="margin-left:8px;color:#dce4f7;">${g.items.map(it=>"• "+it).join("<br>")}</div>
+    </div>
+  `).join('');
+  panel.innerHTML = html;
+}
+
+function renderSelection() {
+  const c = selectedCell();
+  const s = selectedSurvivor();
+  if (!c) {
+    $("selection-info").innerHTML = `<div class="muted">点击地图格子查看详情。选中幸存者后可执行行动。</div>`;
+    return;
+  }
+  const name = cellDisplayName(c);
+  let html = `<div class="kv">
+    <div>坐标</div><div>(${c.x},${c.y})</div>
+    <div>类型</div><div>${name}</div>
+    <div>状态</div><div>${c.type==="occupied"?"已占领":(c.scouted?(c.cleared?"已清空":"有僵尸"):"未侦察")}</div>`;
+  if (c.scouted || c.type==="occupied") {
+    html += `<div>僵尸战力</div><div>${c.type==="occupied"?0:c.zombie}</div>`;
+    if (c.survivorFound && c.type!=="occupied") html += `<div>幸存者</div><div>发现幸存者信号</div>`;
+  }
+  if (c.buildProject) html += `<div>改造</div><div>${BUILDINGS[c.buildProject.targetKey]?.name||c.buildProject.targetKey} 剩余 ${c.buildProject.daysLeft} 天</div>`;
+  if (c.isPoliceHQ) html += `<div>特殊</div><div>警局总部（逃离通关目标）</div>`;
+  html += `</div>`;
+
+  html += `<div class="divider"></div>`;
+  html += `<div><b>当前选中幸存者：</b>${s ? s.name + (canAct(s)?"（可行动）":"（"+actionReason(s)+"）") : "无"}</div>`;
+  html += `<div class="actions" style="margin-top:8px;">`;
+
+  const can = s && canAct(s);
+  if (c.type !== "occupied") {
+    html += `<button ${!can?"disabled":""} onclick="game.scout()">侦察</button>`;
+    html += `<button ${!can?"disabled":""} onclick="game.attack()">清除</button>`;
+    html += `<button ${!can?"disabled":""} onclick="game.scavenge()">搜刮</button>`;
+    if (c.scouted && c.cleared && c.survivorFound && c.recruitTries < 3) {
+      html += `<button ${!can?"disabled":""} onclick="game.recruit()">招募</button>`;
+    }
+    if (c.isPoliceHQ && c.scouted) {
+      html += `<button ${!can?"disabled":""} class="primary" onclick="game.assaultHQ()">攻克总部</button>`;
+    }
+  } else {
+    if (c.buildProject) {
+      html += `<span class="mini muted">改造中：${BUILDINGS[c.buildProject.targetKey]?.name||c.buildProject.targetKey} 剩余 ${c.buildProject.daysLeft} 天</span>`;
+    } else if (c.building === "ruin") {
+      html += `<button ${!can?"disabled":""} onclick="game.openBuildMenu()">改建</button>`;
+    } else {
+      html += `<button ${!can?"disabled":""} onclick="game.openRebuildMenu()">改造建筑</button>`;
+      if (c.building === "school") html += `<button ${!can?"disabled":""} onclick="game.trainMenu()">训练</button>`;
+      if (c.building === "farm") html += `<button ${!can?"disabled":""} onclick="game.station()">驻扎农田</button>`;
+      if (c.building === "lab") html += `<button ${!can?"disabled":""} onclick="game.station()">驻扎研究</button>`;
+      if (c.building === "police" || c.building==="watchtower" || c.building==="hospital") {
+        html += `<button ${!can?"disabled":""} onclick="game.station()">驻扎</button>`;
+      }
+      if (c.building === "cityhall" && state.cityhall && state.cityhall.cellId===c.id) {
+        html += `<span class="mini muted">市政厅建设中 ${state.cityhall.daysLeft} 天</span>`;
+      }
+    }
+  }
+  if (c.type!=="occupied" && c.scouted && c.cleared) {
+    html += `<button ${!can?"disabled":""} class="primary" onclick="game.claim()">占领</button>`;
+  }
+  if (s && s.task && s.task.type==="station") {
+    html += `<button class="danger small" onclick="game.unstation()">取消驻扎</button>`;
+  }
+  html += `</div>`;
+
+  if (c.type!=="occupied" && !c.scouted) {
+    html += `<div class="tip" style="margin-top:8px;">未侦察区域：清除/搜刮的僵尸强度与成功率未知。</div>`;
+  }
+  $("selection-info").innerHTML = html;
+}
+
+function canOccupy(c){
+  return c && c.type!=="occupied" && c.scouted && c.cleared;
+}
+
+function renderSurvivors() {
+  $("survivor-list").innerHTML = state.survivors.map(s => {
+    const hpPct = clamp((s.hp/s.hpMax)*100,0,100);
+    const hpClass = hpPct < 25 ? "crit" : hpPct < 50 ? "low" : "";
+    const sel = s.id===state.selectedSurvivorId ? "selected" : "";
+    const dead = s.status==="dead" ? "dead" : "";
+    const tags = [];
+    if (s.status==="dead") tags.push(`<span class="tag bad">死亡</span>`);
+    else if (s.hp < s.hpMax*0.1) tags.push(`<span class="tag bad">重伤</span>`);
+    else if (s.hp < s.hpMax) tags.push(`<span class="tag warn">受伤</span>`);
+    if (s.task) tags.push(`<span class="tag warn">${taskLabel(s.task)}</span>`);
+    else if (s.actedToday) tags.push(`<span class="tag">已行动</span>`);
+    else tags.push(`<span class="tag good">可行动</span>`);
+    return `
+      <div class="survivor-card ${sel} ${dead}" data-sid="${s.id}">
+        <div class="survivor-head">
+          <div class="survivor-name">${s.name}</div>
+          <div>${tags.join("")}</div>
+        </div>
+        <div class="hpbar ${hpClass}"><i style="width:${hpPct}%"></i></div>
+        <div class="mini muted">HP ${Math.max(0,Math.ceil(s.hp))}/${s.hpMax}</div>
+        <div class="stat-grid">
+          <span>攻 <b>${s.attack}</b></span><span>防 <b>${s.defense}</b></span><span>侦 <b>${s.scout}</b></span>
+          <span>搜 <b>${s.search}</b></span><span>领 <b>${s.leadership}</b></span><span>种 <b>${s.planting}</b></span>
+          <span>建 <b>${s.construction}</b></span><span>研 <b>${s.research}</b></span><span>行动 <b>${s.actedToday?"否":"是"}</b></span>
+        </div>
+      </div>`;
+  }).join("");
+  $("survivor-list").querySelectorAll(".survivor-card").forEach(el=>{
+    el.onclick = () => { state.selectedSurvivorId = el.dataset.sid; renderAll(); };
+  });
+}
+
+function cellDisplayName(c) {
+  if (c.type==="occupied") {
+    if (c.building==="ruin") return "荒地";
+    if (c.building==="police_hq") return "警局总部";
+    const b = BUILDINGS[c.building];
+    return b ? b.name : "已占领";
+  }
+  if (!c.scouted) return "未知区域";
+  return c.cleared ? "已清空" : `僵尸区`;
+}
+
+function renderMap() {
+  $("map").innerHTML = state.map.map(c=>{
+    const sel = c.id===state.selectedCellId ? "selected" : "";
+    const occ = c.type==="occupied" ? "occupied" : (c.scouted ? "zombie" : "unknown");
+    const base = (c.x>=3&&c.x<=4&&c.y>=3&&c.y<=4) ? "base" : "";
+    let icon = "";
+    if (c.type==="occupied") icon = c.building==="ruin" ? "🧱" : "🏠";
+    if (c.isPoliceHQ && c.type!=="occupied") icon = "⭐";
+    else if (c.type!=="occupied" && c.scouted && !c.cleared) icon = "🧟";
+    const siege = state.siege.activeGroups.find(g=>g.cellId===c.id) ? `<span class="siege">⚔️</span>` : "";
+    let meta = "";
+    if (c.type==="occupied") {
+      if (c.buildProject) meta = `改造中 ${c.buildProject.daysLeft}天`;
+      else meta = BUILDINGS[c.building]?.desc || "";
+    } else if (c.scouted) {
+      meta = c.cleared ? "可搜刮/回收" : `僵尸战力 ${c.zombie}`;
+    } else {
+      meta = "未侦察";
+    }
+    return `
+      <div class="cell ${occ} ${sel} ${base}" data-cid="${c.id}">
+        <div class="coord">(${c.x},${c.y})</div>
+        <div class="name">${cellDisplayName(c)}</div>
+        <div class="meta">${meta}</div>
+        <div class="icon">${icon}</div>
+        ${siege}
+      </div>`;
+  }).join("");
+  $("map").querySelectorAll(".cell").forEach(el=>{
+    el.onclick = ()=>{ state.selectedCellId = Number(el.dataset.cid); renderAll(); };
+  });
+}
+
+function renderAll() {
+  if (state.gameOver) return;
+  renderStatus();
+  renderGoals();
+  renderSurvivors();
+  renderMap();
+  renderSelection();
+}
+
+// ---------- Actions ----------
+function getCellById(id){ return state.map[id]; }
+function pickBestStat(stat, survivors) {
+  return survivors.reduce((best,s)=> (s[stat] > best[stat] ? s : best), survivors[0]);
+}
+
+function calcScoutChance(s, c) {
+  const mm = moraleModifier();
+  return clamp(30 + (s.scout||0)*5*mm, 5, 95);
+}
+function calcAttackChance(s, c) {
+  const z = c.zombie || 0;
+  const mm = moraleModifier();
+  return clamp(20 + (s.attack||0)*6*mm - z*0.8, 5, 95);
+}
+function calcScavengeChance(s, c) {
+  const z = c.cleared ? 0 : (c.zombie || 0);
+  const mm = moraleModifier();
+  return clamp(25 + (s.search||0)*5*mm - z*0.5, 5, 95);
+}
+function calcRecruitChance(s) {
+  const mm = moraleModifier();
+  return clamp(20 + (s.leadership||0)*8*mm, 5, 95);
+}
+function calcDefendChance(s) {
+  const mm = moraleModifier();
+  return clamp(30 + (s.defense||0)*6*mm, 5, 95);
+}
+
+function updateWatchtowerScout(cell) {
+  if (cell.building !== "watchtower") return;
+}
+function roll(pct) { return Math.random()*100 < pct; }
+
+function startTask(s, task) {
+  s.task = task;
+  s.actedToday = true;
+  if (task.type==="build" || task.type==="cityhall" || task.type==="serum") {
+    s.assignedCell = task.cellId;
+  }
+}
+
+const game = {
+  openTutorial() { openTutorial(); },
+  openBuildMenu() {
+    const c = selectedCell();
+    const s = selectedSurvivor();
+    if (!canAct(s) || !c) return;
+    if (c.type !== "occupied" || c.building !== "ruin") return;
+    openModal("改建建筑", `<div class="row">选择要改建为的建筑类型：</div><div class="choices">${BUILD_KEYS.map(k=>`<button class="primary" onclick="game.startBuild('${k}')">${BUILDINGS[k].name} (${BUILDINGS[k].buildDays}天)</button>`).join('')}</div>`);
+  },
+  openRebuildMenu() {
+    const c = selectedCell();
+    const s = selectedSurvivor();
+    if (!canAct(s) || !c) return;
+    openModal("改造建筑", `<div class="row">选择要改造为的建筑类型：</div><div class="choices">${BUILD_KEYS.map(k=>`<button class="primary" onclick="game.startRebuild('${k}')">${BUILDINGS[k].name} (${BUILDINGS[k].rebuildDays}天)</button>`).join('')}</div>`);
+  },
+  startBuild(k) {
+    const c = selectedCell(); const s = selectedSurvivor();
+    if (!canAct(s) || !c || c.building !== "ruin") return;
+    closeModal();
+    c.buildProject = { targetKey: k, daysLeft: BUILDINGS[k].buildDays, totalDays: BUILDINGS[k].buildDays };
+    startTask(s, { type:"build", cellId: c.id, daysLeft: BUILDINGS[k].buildDays, totalDays: BUILDINGS[k].buildDays });
+    log(`${s.name} 开始在(${c.x},${c.y})改建${BUILDINGS[k].name}，需${BUILDINGS[k].buildDays}天。`);
+    renderAll();
+  },
+  startRebuild(k) {
+    const c = selectedCell(); const s = selectedSurvivor();
+    if (!canAct(s) || !c || c.type !== "occupied") return;
+    closeModal();
+    c.buildProject = { targetKey: k, daysLeft: BUILDINGS[k].rebuildDays, totalDays: BUILDINGS[k].rebuildDays };
+    startTask(s, { type:"build", cellId: c.id, daysLeft: BUILDINGS[k].rebuildDays, totalDays: BUILDINGS[k].rebuildDays });
+    log(`${s.name} 开始改造(${c.x},${c.y})为${BUILDINGS[k].name}，需${BUILDINGS[k].rebuildDays}天。`);
+    renderAll();
+  },
+  scout() {
+    const s = selectedSurvivor(); const c = selectedCell();
+    if (!canAct(s) || !c || c.type==="occupied") return;
+    const pct = calcScoutChance(s, c);
+    s.actedToday = true;
+    if (roll(pct)) {
+      c.scouted = true;
+      log(`${s.name} 侦察 (${c.x},${c.y}) 成功！僵尸战力 ${c.zombie}`, "good");
+    } else {
+      log(`${s.name} 侦察 (${c.x},${c.y}) 失败，未获得情报。`, "warn");
+    }
+    renderAll();
+  },
+  attack() {
+    const s = selectedSurvivor(); const c = selectedCell();
+    if (!canAct(s) || !c || c.type==="occupied") return;
+    const pct = calcAttackChance(s, c);
+    s.actedToday = true;
+    if (roll(pct)) {
+      c.cleared = true;
+      c.scouted = true;
+      c.zombie = 0;
+      log(`${s.name} 清除 (${c.x},${c.y}) 成功！区域已清空。`, "good");
+      if (c.survivorFound) log("发现幸存者信号！", "good");
+      s.attack = Math.min(30, s.attack+1);
+    } else {
+      const hurt = !roll(calcDefendChance(s));
+      if (hurt) {
+        const dmg = Math.max(1, c.zombie - (s.defense||0));
+        s.hp = Math.max(0, s.hp - dmg);
+        if (s.hp <= 0) s.status = "dead";
+        log(`${s.name} 清除失败并受伤（-${dmg} HP）！`, "bad");
+      } else {
+        log(`${s.name} 清除失败，但成功撤退未受伤。`, "warn");
+      }
+    }
+    renderAll();
+  },
+  scavenge() {
+    const s = selectedSurvivor(); const c = selectedCell();
+    if (!canAct(s) || !c || c.type==="occupied") return;
+    const pct = c.cleared ? 100 : calcScavengeChance(s, c);
+    s.actedToday = true;
+    if (roll(pct)) {
+      const food = rand(5, c.lootFood || 15);
+      state.food = Math.min(foodCap(), state.food + food);
+      log(`${s.name} 搜刮成功，获得 ${food} 食物。`, "good");
+      if (c.survivorFound) {
+        log("发现可招募的幸存者！", "good");
+      }
+      c.lootFood = Math.max(0, c.lootFood - food);
+    } else {
+      const hurt = !c.cleared && !roll(calcDefendChance(s));
+      if (hurt) {
+        const dmg = Math.max(1, (c.zombie||0) - (s.defense||0));
+        s.hp = Math.max(0, s.hp - dmg);
+        if (s.hp <= 0) s.status = "dead";
+        log(`${s.name} 搜刮失败并受伤（-${dmg} HP）！`, "bad");
+      } else {
+        log(`${s.name} 搜刮失败。`, "warn");
+      }
+    }
+    renderAll();
+  },
+  recruit() {
+    const s = selectedSurvivor(); const c = selectedCell();
+    if (!canAct(s) || !c || c.type==="occupied" || !c.survivorFound) return;
+    if (survivorsAlive().length >= housingCap()) {
+      log("容纳上限已满，无法招募。", "warn");
+      return;
+    }
+    const pct = calcRecruitChance(s);
+    s.actedToday = true;
+    if (roll(pct)) {
+      const newName = ["赵六","孙七","周八","吴九","郑十","陈十一","林十二","谢十三","韩十四","杨十五"][rand(0,9)];
+      const ns = makeSurvivor(newName, {hpMax:100,hp:100,attack:rand(4,8),defense:rand(3,7),scout:rand(3,7),search:rand(3,7),leadership:rand(2,6),planting:rand(2,6),construction:rand(2,6),research:rand(2,6)});
+      state.survivors.push(ns);
+      c.recruitTries = 0;
+      c.survivorFound = false;
+      log(`${s.name} 招募成功！${newName} 加入幸存者队伍。`, "good");
+    } else {
+      c.recruitTries++;
+      if (c.recruitTries >= 3) {
+        c.survivorFound = false;
+        log(`${s.name} 招募失败，对方拒绝加入，且不再愿意尝试。`, "bad");
+      } else {
+        log(`${s.name} 招募失败，对方拒绝加入。`, "warn");
+      }
+    }
+    renderAll();
+  },
+  claim() {
+    const c = selectedCell(); const s = selectedSurvivor();
+    if (!canAct(s) || !c || !canOccupy(c)) return;
+    s.actedToday = true;
+    c.type = "occupied";
+    c.building = "ruin";
+    log(`${s.name} 占领 (${c.x},${c.y})，建立新据点。`, "good");
+    renderAll();
+  },
+  station() {
+    const c = selectedCell(); const s = selectedSurvivor();
+    if (!canAct(s) || !c || c.type !== "occupied") return;
+    if (s.actedToday) { log("今日已行动，无法驻扎。", "warn"); return; }
+    if (c.building !== "farm" && c.building !== "lab" && c.building !== "police" && c.building !== "watchtower" && c.building !== "hospital") {
+      log("该建筑不可驻扎。", "warn");
+      return;
+    }
+    // 驻扎不消耗行动点（actedToday 不设置）
+    s.task = { type:"station", cellId: c.id, daysLeft: 1, totalDays: 1 };
+    s.assignedCell = c.id;
+    log(`${s.name} 驻扎在${c.building === "farm"?"农田":c.building === "lab"?"研究所":c.building === "police"?"警察局":c.building === "watchtower"?"瞭望塔":"医院"}(${c.x},${c.y})。`, "good");
+    renderAll();
+  },
+  unstation() {
+    const s = selectedSurvivor();
+    if (!s || !s.task || s.task.type !== "station") return;
+    s.task = null;
+    s.assignedCell = null;
+    // taken action point not restored (station does not consume actedToday)
+    log(`${s.name} 取消驻扎，恢复可行动状态。`, "good");
+    renderAll();
+  },
+  trainMenu() {
+    openModal("训练", `<div class="row">选择要训练的技能：</div><div class="choices">
+      <button class="primary" onclick="game.trainSkill('attack')">攻击</button>
+      <button class="primary" onclick="game.trainSkill('defense')">防御</button>
+      <button class="primary" onclick="game.trainSkill('scout')">侦察</button>
+      <button class="primary" onclick="game.trainSkill('search')">搜索</button>
+      <button class="primary" onclick="game.trainSkill('leadership')">领导</button>
+      <button class="primary" onclick="game.trainSkill('planting')">种植</button>
+      <button class="primary" onclick="game.trainSkill('construction')">建造</button>
+      <button class="primary" onclick="game.trainSkill('research')">研究</button>
+    </div>`);
+  },
+  trainSkill(k) {
+    const s = selectedSurvivor(); const c = selectedCell();
+    if (!canAct(s) || !c || c.building !== "school") return;
+    closeModal();
+    s.actedToday = true;
+    s.task = { type:"train", stat: k, cellId: c.id, daysLeft: 3, totalDays: 3 };
+    s.assignedCell = c.id;
+    log(`${s.name} 在学校(${c.x},${c.y})开始训练${STAT_NAMES[k]}，需3天。`, "good");
+    renderAll();
+  },
+  assaultHQ() {
+    const c = selectedCell(); const s = selectedSurvivor();
+    if (!canAct(s) || !c || !c.isPoliceHQ) return;
+    if (!state.winFlags.escape) {
+      // Check if enough survivors
+      const team = survivorsOk().filter(x => !x.task && !x.actedToday);
+      if (team.length === 0) { log("没有可行动的幸存者参加攻克总部。", "warn"); return; }
+    }
+    // Start HQ assault task
+    closeModal();
+    s.actedToday = true;
+    s.task = { type:"hq", cellId: c.id, daysLeft: 10, totalDays: 10, teamIds: [s.id] };
+    s.assignedCell = c.id;
+    log(`${s.name} 开始攻克警局总部(${c.x},${c.y})，需10天。`, "good");
+    renderAll();
+  },
+  nextDay() {
+    if (state.gameOver) return;
+    // Process tasks
+    const day = state.day;
+    state.day++;
+    state.morale += moraleDeltaPerDay();
+    state.morale = clamp(state.morale, 0, 100);
+
+    // Food consumption
+    const alive = survivorsAlive().length;
+    const foodNeed = alive * 1 + survivorsAlive().filter(s=>s.hp < s.hpMax).length;
+    state.food = Math.min(foodCap(), state.food - foodNeed);
+    if (state.food <= 0) {
+      state.noFoodDays++;
+    } else {
+      state.noFoodDays = 0;
+    }
+
+    // Reset actedToday
+    state.survivors.forEach(s => { s.actedToday = false; });
+
+    // Process tasks - build
+    state.survivors.forEach(s => {
+      if (s.task) {
+        s.task.daysLeft--;
+        if (s.task.daysLeft <= 0) {
+          if (s.task.type === "build") {
+            const c = getCell(s.task.cellId);
+            c.building = s.task.targetKey;
+            c.buildProject = null;
+            log(`${s.name} 完成${BUILDINGS[s.task.targetKey].name}建造/改造。`, "good");
+          } else if (s.task.type === "train") {
+            s[s.task.stat] = Math.min(30, s[s.task.stat] + 1);
+            log(`${s.name} 完成${STAT_NAMES[s.task.stat]}训练，+1。`, "good");
+          } else if (s.task.type === "hq") {
+            log(`${s.name} 攻克警局总部！逃离通关条件已达成。`, "good");
+            state.winFlags.escape = true;
+            win("escape");
+            return;
+          } else if (s.task.type === "cityhall") {
+            const c = getCell(s.task.cellId);
+            c.building = "cityhall";
+            c.buildProject = null;
+            state.cityhall = null;
+            log(`${s.name} 建成市政厅！武力通关条件已达成。`, "good");
+            state.winFlags.military = true;
+            win("military");
+            return;
+          } else if (s.task.type === "serum") {
+            state.research.serum = { daysLeft: 10 };
+            log(`${s.name} 研制出僵尸病毒血清！科技通关条件已达成。`, "good");
+            state.winFlags.tech = true;
+            win("tech");
+            return;
+          }
+          s.task = null;
+          s.actedToday = false;
+          s.assignedCell = null;
+        }
+      }
+    });
+
+    // Research output
+    const labCount = buildingCount("lab");
+    if (labCount > 0) {
+      const researchers = state.survivors.filter(s => s.task && s.task.type === "research" && s.task.cellId !== null);
+      if (researchers.length > 0) {
+        state.research.totalOutput += researchers.length;
+        log(`研究所产出 +${researchers.length} (累计 ${state.research.totalOutput})`);
+      }
+    }
+
+    // Siege logic
+    state.siege.nextIn--;
+    if (state.siege.nextIn <= 0 && state.day > 3) {
+      state.siege.wave++;
+      state.siege.nextIn = rand(6, 10);
+      // Add siege groups
+      const power = state.siege.wave * 15 + rand(10, 30);
+      const targetCells = state.map.filter(c => c.type === "occupied");
+      if (targetCells.length > 0) {
+        const target = pick(targetCells);
+        state.siege.activeGroups.push({ cellId: target.id, power, moveEvery: 2 });
+        log(`第${state.siege.wave}波攻城僵尸向(${target.x},${target.y})移动！`, "bad");
+      }
+    }
+
+    // Process siege movement
+    const newGroups = [];
+    state.siege.activeGroups.forEach(g => {
+      const c = getCell(g.cellId);
+      if (c && c.type === "occupied") {
+        // Combat with garrison
+        const defenders = survivorsAlive().filter(s => s.assignedCell === g.cellId || s.assignedCell === null);
+        const defPower = defenders.reduce((sum, s) => sum + (s.defense||0), 0) + buildingCount("police") * 15;
+        if (defPower >= g.power) {
+          log(`(${c.x},${c.y})防御成功，击退攻城僵尸。`, "good");
+          // Don't add to newGroups (siege defeated)
+        } else {
+          // Siege breaches
+          c.type = "zombie";
+          c.building = null;
+          c.buildProject = null;
+          c.zombie = g.power;
+          log(`(${c.x},${c.y})被攻城僵尸突破！`, "bad");
+        }
+      } else {
+        newGroups.push(g);
+      }
+    });
+    state.siege.activeGroups = newGroups;
+
+    // Check lose conditions
+    if (state.noFoodDays >= 3) {
+      lose("食物耗尽超过3天，幸存者无法生存。");
+      return;
+    }
+    if (survivorsAlive().length === 0) {
+      lose("全部幸存者阵亡。");
+      return;
+    }
+    if (occupiedCells().length === 0) {
+      lose("失去全部基地。");
+      return;
+    }
+
+    recalcDerived();
+    renderAll();
+  },
+  closeModal() { closeModal(); },
+  closeModalAndStart() { closeModal(); renderAll(); }
+};
+
+// ---------- Modal ----------
+function openModal(title, contentHtml) {
+  $("modal-mask").style.display = "flex";
+  $("modal").innerHTML = `<h3>${title}</h3>${contentHtml}`;
+}
+function closeModal() {
+  $("modal-mask").style.display = "none";
+  $("modal").innerHTML = "";
+}
+
+// ---------- Win / Lose ----------
+function win(type) {
+  state.gameOver = {win:true, title:"胜利", msg:""};
+  if (type==="military") state.gameOver.msg = "占领全图并建成市政厅，武力通关！";
+  if (type==="tech") state.gameOver.msg = "研制出僵尸病毒血清，科技通关！";
+  if (type==="escape") state.gameOver.msg = "成功攻克警局总部，逃离通关！";
+  log(state.gameOver.msg, "good");
+  showGameOver();
+}
+function lose(reason) {
+  state.gameOver = {win:false, title:"失败", msg:reason};
+  log("游戏失败：" + reason, "bad");
+  showGameOver();
+}
+function showGameOver() {
+  const o = state.gameOver;
+  openModal(o.title, `<div class="row" style="font-size:16px;color:${o.win?'#b4e3b4':'#ffb3b3'}">${o.msg}</div><div class="row"><button class="primary" onclick="location.reload()">重新开始</button></div>`);
+}
+
+// ---------- Init ----------
+newGame();
+window.game = game;
+document.getElementById("next-day-btn").onclick = () => { game.nextDay(); };
+})();
+</script>
+
+</body></html>

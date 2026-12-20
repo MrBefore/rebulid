@@ -1,0 +1,45 @@
+{
+  "startedAt": "2026-12-02T14:17:31.286Z",
+  "steps": [
+    {
+      "day": 3,
+      "food": 30,
+      "morale": 82,
+      "pop": 4,
+      "occupied": 4,
+      "actions": 1,
+      "clear": 5,
+      "blurred": 20
+    },
+    {
+      "day": 8,
+      "food": 10,
+      "morale": 100,
+      "pop": 4,
+      "occupied": 4,
+      "actions": 3,
+      "clear": 8,
+      "blurred": 20
+    }
+  ],
+  "warnings": [],
+  "guided": true,
+  "buildGuide": "started",
+  "buildSteps": {
+    "pick": "\n        (2,3)\n        已清空\n   ",
+    "claimRes": "ok",
+    "rebuildRes": "ok",
+    "farmRes": "ok"
+  },
+  "gameOver": "失败\n食物耗尽超过3天，幸存者无法生存。\n重新开始",
+  "final": {
+    "day": 12,
+    "food": 0,
+    "foodCap": 0,
+    "morale": 95,
+    "pop": 4,
+    "cap": 5,
+    "occupied": 4,
+    "total": 81
+  }
+}

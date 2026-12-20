@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>重建僵尸大陆 - 第2步 每日行动分配系统</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f0f5ff; color: #333; }
+        h1 { color: #5F6FAF; margin-bottom: 10px; }
+        .layout { display: flex; gap: 20px; }
+        .column { flex: 1; }
+        .panel { background: #fff; padding: 15px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); margin-bottom: 15px; }
+        .status-bar { background: #5F6FAF; color: #fff; padding: 10px 15px; border-radius: 6px; margin-bottom: 15px; font-weight: bold; font-size: 1.1em; }
+        .status-bar span { margin-right: 20px; }
+        .survivor { background: #eef3fb; padding: 10px; border-radius: 6px; margin-bottom: 10px; border-left: 4px solid #5F6FAF; }
+        .survivor-name { font-weight: bold; color: #5F6FAF; }
+        .skills { margin-top: 5px; font-size: 0.9em; color: #666; }
+        .actions { margin-top: 8px; }
+        .action-btn { background: #6070B0; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; margin-right: 6px; font-size: 0.9em; }
+        .action-btn:hover { background: #464666; }
+        .action-btn.selected { background: #4CAF50; }
+        .map { width: 320px; height: 320px; display: grid; grid-template-columns: repeat(8, 1fr); grid-gap: 2px; border: 2px solid #5F6FAF; background: #ddd; }
+        .cell { width: 40px; height: 40px; border: 1px solid #ccc; cursor: pointer; }
+        .cell.unoccupied { background: #eee; }
+        .cell.occupied { background: #4CAF50; }
+        .cell.zombie { background: #f44336; }
+        .cell:hover { opacity: 0.8; }
+        .cell-label { font-size: 10px; text-align: center; color: #999; margin-top: 2px; }
+        button#next-day { background: #4CAF50; color: #fff; border: none; padding: 10px 20px; font-size: 1em; border-radius: 6px; cursor: pointer; width: 100%; margin-top: 10px; }
+        button#next-day:hover { background: #45a049; }
+        .log { background: #f9f9f9; padding: 10px; border-radius: 6px; font-size: 0.85em; color: #555; max-height: 150px; overflow-y: auto; border: 1px solid #ddd; }
+        .log-entry { margin-bottom: 4px; }
+    </style>
+</head>
+<body>
+    <h1>重建僵尸大陆 - 每日行动分配</h1>
+
+    <div class="status-bar">
+        回合数: <span id="day">1</span>
+        食物: <span id="food">100</span>
+        幸福: <span id="happiness">80</span>
+        防御: <span id="defense">50</span>
+    </div>
+
+    <div class="layout">
+        <div class="column">
+            <div class="panel">
+                <h3>幸存者分配行动</h3>
+                <div id="survivors-list">
+                    <!-- Survivors will be injected by JS -->
+                </div>
+                <button id="next-day">进入下一天</button>
+            </div>
+            <div class="panel log">
+                <h4>行动日志</h4>
+                <div id="log"></div>
+            </div>
+        </div>
+        <div class="column">
+            <div class="panel">
+                <h3>小镇地图 (8×8)</h3>
+                <div id="map" class="map"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 初始游戏状态
+        const state = {
+            day: 1,
+            food: 100,
+            happiness: 80,
+            defense: 50,
+            survivors: [
+                { id: 1, name: '张三', combat: 3, scavenging: 2, medical: 1, engineering: 1, action: null, targetCell: null },
+                { id: 2, name: '李四', combat: 2, scavenging: 3, medical: 2, engineering: 2, action: null, targetCell: null },
+                { id: 3, name: '王五', combat: 4, scavenging: 1, medical: 1, engineering: 3, action: null, targetCell: null }
+            ],
+            map: Array(64).fill(null).map((_, i) => ({
+                id: i,
+                x: i % 8,
+                y: Math.floor(i / 8),
+                type: i < 4 ? 'occupied' : 'unoccupied', // 初始 4 格已占领
+                building: i < 4 ? ['警察局','住宅','农场','住宅'][i] : null,
+                explored: i < 4,
+                zombieCount: i < 4 ? 0 : Math.floor(Math.random() * 5) + 1
+            }))
+        };
+
+        const ACTIONS = [
+            { key: 'recon', label: '侦察' },
+            { key: 'attack', label: '攻击' },
+            { key: 'recruit', label: '招募' },
+            { key: 'scavenge', label: '搜刮' },
+            { key: 'defend', label: '防御' },
+            { key: 'research', label: '研究' },
+            { key: 'train', label: '训练' }
+        ];
+
+        function render() {
+            // 状态栏
+            document.getElementById('day').textContent = state.day;
+            document.getElementById('food').textContent = state.food;
+            document.getElementById('happiness').textContent = state.happiness;
+            document.getElementById('defense').textContent = state.defense;
+
+            // 幸存者列表
+            const survivorsEl = document.getElementById('survivors-list');
+            survivorsEl.innerHTML = '';
+            state.survivors.forEach(s => {
+                const div = document.createElement('div');
+                div.className = 'survivor';
+                div.innerHTML = `
+                    <div class="survivor-name">${s.name}</div>
+                    <div class="skills">战斗 ${s.combat} | 搜寻 ${s.scavenging} | 医疗 ${s.medical} | 工程 ${s.engineering}</div>
+                    <div class="actions">
+                        ${ACTIONS.map(a => `
+                            <button class="action-btn ${s.action === a.key ? 'selected' : ''}" 
+                                    onclick="selectAction(${s.id}, '${a.key}')">
+                                ${a.label}
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+                survivorsEl.appendChild(div);
+            });
+
+            // 地图
+            const mapEl = document.getElementById('map');
+            mapEl.innerHTML = '';
+            state.map.forEach(cell => {
+                const cellEl = document.createElement('div');
+                cellEl.className = `cell ${cell.type}`;
+                cellEl.onclick = () => selectCell(cell.id);
+                cellEl.title = `(${cell.x},${cell.y}) ${cell.building || '空地'}`;
+                mapEl.appendChild(cellEl);
+            });
+
+            // 日志
+            const logEl = document.getElementById('log');
+            // 日志由 JS 动态添加
+        }
+
+        let selectedSurvivorId = null;
+        let selectedAction = null;
+
+        function selectAction(survivorId, actionKey) {
+            const s = state.survivors.find(x => x.id === survivorId);
+            if (!s) return;
+            // 切换选择
+            if (s.action === actionKey) {
+                s.action = null;
+                s.targetCell = null;
+            } else {
+                s.action = actionKey;
+            }
+            selectedSurvivorId = survivorId;
+            selectedAction = actionKey;
+            render();
+        }
+
+        function selectCell(cellId) {
+            const cell = state.map[cellId];
+            const s = state.survivors.find(x => x.id === selectedSurvivorId);
+            if (!s || !selectedAction) return;
+
+            // 只有相关行动才需要选目标格
+            const targetActions = ['recon', 'attack', 'recruit', 'scavenge'];
+            if (targetActions.includes(selectedAction)) {
+                s.targetCell = cellId;
+                render();
+                addLog(`${s.name} 选择对格子 (${cell.x},${cell.y}) 执行 ${selectedAction}`);
+            } else {
+                // 防御/研究/训练不需要目标格
+                s.targetCell = null;
+                render();
+                addLog(`${s.name} 执行 ${selectedAction}`);
+            }
+        }
+
+        function addLog(msg) {
+            const logEl = document.getElementById('log');
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.textContent = `[第${state.day}天] ${msg}`;
+            logEl.prepend(entry);
+        }
+
+        function nextDay() {
+            // 简单结算逻辑：消耗食物，增加回合
+            state.food = Math.max(0, state.food - state.survivors.length * 5);
+            state.day += 1;
+
+            // 重置幸存者行动
+            state.survivors.forEach(s => {
+                s.action = null;
+                s.targetCell = null;
+            });
+
+            addLog('一天结束，食物消耗，回合推进。');
+            render();
+        }
+
+        document.getElementById('next-day').onclick = nextDay;
+
+        render();
+    </script>
+</body>
+</html>

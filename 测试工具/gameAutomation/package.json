@@ -1,0 +1,41 @@
+{
+  "name": "game-automation",
+  "version": "1.0.0",
+  "description": "This project is an automated testing framework for web-based games using Selenium WebDriver, Cucumber.js, and Node.js. It implements the Page Object Model (POM) design pattern and provides detailed test reporting capabilities.",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "setup:driver": "node scripts/setup-driver.js",
+    "test": "node scripts/cdp_test.mjs",
+    "test:gameplay": "node scripts/cdp_gameplay_test.mjs",
+    "test:endings": "node scripts/cdp_endings_test.mjs",
+    "test:audit": "node scripts/cdp_spec_audit.mjs",
+    "test:longrun": "node scripts/cdp_longrun_test.mjs",
+    "test:all": "node scripts/cdp_test.mjs && node scripts/cdp_gameplay_test.mjs && node scripts/cdp_endings_test.mjs",
+    "test:v121": "node scripts/run_v121_all.mjs",
+    "test:v121:long": "node scripts/run_v121_all.mjs --longrun",
+    "test:only": "node scripts/run_v121_all.mjs --only",
+    "test:cucumber": "cucumber-js \"features/**/*.feature\" --import \"features/**/*.js\"",
+    "test:report": "cucumber-js --format html:cucumber-report.html"
+  },
+  "keywords": [
+    "automation",
+    "testing",
+    "selenium",
+    "cucumber",
+    "game-testing",
+    "web-automation"
+  ],
+  "author": "Zibon",
+  "license": "ISC",
+  "dependencies": {
+    "@cucumber/cucumber": "^9.3.0",
+    "chai": "^4.3.7",
+    "chromedriver": "^131.0.3",
+    "mocha": "^10.2.0",
+    "selenium-webdriver": "^4.9.0"
+  },
+  "devDependencies": {
+    "webdriver-manager": "^12.1.9"
+  }
+}

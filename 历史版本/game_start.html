@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>重建僵尸大陆 - 核心数据结构与状态管理</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .status { margin-bottom: 10px; }
+        .survivors { margin-bottom: 10px; }
+        .map { width: 300px; height: 300px; display: grid; grid-template-columns: repeat(8, 1fr); grid-gap: 2px; }
+        .cell { width: 30px; height: 30px; border: 1px solid #ccc; }
+        .occupied { background-color: #4CAF50; }
+        .unoccupied { background-color: #eee; }
+    </style>
+</head>
+<body>
+    <div class="status">
+        回合数: 1 <br>
+        食物: 100 <br>
+        幸福: 80 <br>
+        防御: 50
+    </div>
+    <div class="survivors">
+        幸存者1: 张三 (战斗3, 搜寻2, 医疗1, 工程1) <br>
+        幸存者2: 李四 (战斗2, 搜寻3, 医疗2, 工程2) <br>
+        幸存者3: 王五 (战斗4, 搜寻1, 医疗1, 工程3)
+    </div>
+    <div class="map">
+        <!-- 8x8 grid cells -->
+        <div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div>
+        <div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div>
+        <div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div>
+        <div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div>
+        <div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div>
+        <div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div>
+        <div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div>
+        <div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div>
+        <div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div><div class="cell unoccupied"></div>
+    </div>
+</body>
+</html>

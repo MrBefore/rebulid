@@ -1,0 +1,51 @@
+{
+  "url": "http://127.0.0.1:8000/game_v1.3.html",
+  "results": [
+    {
+      "name": "顶部状态栏显示",
+      "pass": true,
+      "detail": "\"📅第 1 天\\n🍖食物 30 / 50\\n💊药品 0 / 5\\n🔫子弹 0 / 5\\n🧱建材 8 / 30\\n🙂心情 58\\n⚡行动 4 / 4\\n👥幸存者 4 / 容纳 5\\n🏠占领 3 / 80\\n🔬研究 0 / 25\""
+    },
+    {
+      "name": "左侧幸存者列表",
+      "pass": true,
+      "detail": "卡片数=4"
+    },
+    {
+      "name": "9×9 地图网格",
+      "pass": true,
+      "detail": "格子数=81, 列数=9"
+    },
+    {
+      "name": "迷雾三级：清晰/模糊/不可见",
+      "pass": true,
+      "detail": "{\"clear\":3,\"blurred\":15,\"hidden\":63,\"blocked\":true}"
+    },
+    {
+      "name": "进入下一天按钮",
+      "pass": true,
+      "detail": "{\"exists\":true,\"text\":\"进入下一天\",\"visible\":true}"
+    },
+    {
+      "name": "日志分栏：全部/战斗/其他",
+      "pass": true,
+      "detail": "{\"tabs\":[\"全部\",\"战斗\",\"其他\"],\"activeCombat\":true,\"combatEntries\":1,\"otherEntries\":2,\"allEntries\":3}"
+    },
+    {
+      "name": "点击下一天后天数递增",
+      "pass": true,
+      "detail": "1 -> 2"
+    },
+    {
+      "name": "无未捕获 JS 异常 / 资源加载失败",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "jsErrors": [
+    "[console.error] Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "failedRequests": [
+    "404 http://127.0.0.1:8000/favicon.ico"
+  ]
+}

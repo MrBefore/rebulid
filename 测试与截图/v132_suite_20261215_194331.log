@@ -1,0 +1,259 @@
+﻿LOG=D:\Work\重建僵尸大陆\测试与截图\v132_suite_20261215_194331.log
+===== cdp_v131_knife0_check.mjs =====
+PASS  页面 <title> 为 v1.3.2  重建僵尸大陆 v1.3.2
+PASS  <h1> 显示 v1.3.2  重建僵尸大陆 V1.3.2
+PASS  头部不残留裸 v1.3 版本号  残留 0 处
+PASS  建材上限文案已改 ×5（全文无「仓库座数×10」）
+PASS  开篇文案「研究 25 项」与主线项目数一致  主线 25 项
+PASS  开篇标题不再重复渲染（showStory 不再输出 story-title）
+PASS  断言1：4 仓库 + 满科技 foodCap = 140  实际 140
+PASS  断言2：4 仓库 matCap = 40  实际 40
+PASS  断言3：仓库 desc 为「+20 食物上限、+5 建材上限」  每座+20食物上限、+5建材上限
+PASS  断言4：b04+b05 后 warehouseMult = 1.5  实际 1.5
+PASS  断言5：A+B 补丁 住房防御=6 / 仓库防御=6  住房 6 / 仓库 6
+PASS  断言6：心情 15/1 可出门、0 不可（门槛 20→0）  15=true 1=true 0=false
+
+—— 明细 ——
+{
+  "food": 140,
+  "mat": 40,
+  "mult": 1.5,
+  "desc": "每座+20食物上限、+5建材上限",
+  "pillTitle": "建材上限 = 20 + 仓库座数×5（含野外翻新）",
+  "pillText": "🧱建材 8 / 40"
+}
+PASS  开篇弹窗标题只出现一次（三幕第一屏）  标题 1 次｜幕一=true
+PASS  点「开始游戏」后进入正式回合（弹窗关闭）  第 1 天
+
+=== 刀 0 验收: 14/14 通过 ===
+
+===== cdp_v131_knife1_siege_check.mjs =====
+PASS  ① 驻守农田（建筑 4 + 驻扎 + 科技 15）守住 32 战力  战前防御 53｜(1,1)防御成功，击退攻城僵尸（建筑 4 + 驻扎者 34 + 科技 15 = 53 ≥ 僵尸 32），心情 +1。 / 提示：先侦察周边，再清除或搜刮。注意食物和心情。 / 游戏开始。你带领4名幸存者在小镇中心建立了庇护所。
+PASS  ② 空农田必丢，且 type=occupied + pendingRenovation=true  type=occupied pend=true 建筑=farm｜(1,1)被攻破！农田变残骸（建筑 4 + 驻扎者 0 + 科技 0 = 4 < 僵尸 32），需花建材翻新。 / 提示：先侦察周边，再清除或搜刮。注意食物和心情。 / 游戏开始。你带领4名幸存者在小镇中心建立了庇护所。
+PASS  ② 残骸不计入 buildingCount（翻新前不恢复功能）  farmCount=0
+PASS  ③ 残骸可翻新恢复，并重新计入 buildingCount  破格=true 翻新用 3 天 count=1 余建材=25
+PASS  ④ 连守 3 波 → 该格驻扎者防御 +1  防御 10→11（defWins=3, defGrow=1）
+PASS  ④ 再守 3 波再 +1（每 3 次一轮）  防御 12 defGrow=2
+PASS  ④ 成长到 10 次后封顶不再涨  defGrow=10 后守 3 次：12→12（defWins=3）
+PASS  ⑤ 同波同格 ≤2 只（跑 500 波无违例）  违例 0
+PASS  ⑤ 目标按欲望加权（研究所 > 农田 > 住宿/瞭望塔）  {"lab":490,"farm":234,"watchtower":88,"school":385,"warehouse":182,"housing":121}
+PASS  ⑥ 撞上路上第一个占领格就停下打（远处目标未被打）  路中格破=true 远目标破=false
+PASS  ⑦ 研究所被破 → 血清研制中断  lab 残骸=true serum=null
+PASS  ⑦ 市政厅被破 → 施工中断（state.cityhall = null）  市政厅残骸=true cityhall=null
+PASS  ⑧ 血清尸潮仍固定扑研究所  数量=6 目标=[60,60,60,60] lab=60
+PASS  ⑨ 警局空守 = 基础 10  {"base":10,"total":10}
+PASS  ⑨ 警局驻人后本格防御 ×1.15  (建筑 10 + 驻扎 12) = 22 → ×1.15 = 25（加成 3）
+PASS  ⑨ 残骸格防御 = 0  实际 0
+PASS  ⑨ 地图 tooltip 显示该格防御拆项  (1,1) 警察局 · 警察局 · 防御 25（建筑 10 + 驻扎 12 + 科技 0 + 警局 3） · 人员：勘探员·阿岩
+PASS  ⑩ 旧档目标指向僵尸格 → 载入后置空  targetCellId 0→null
+PASS  ⑪ 驻扎外援：相邻格驻扎可支援本格（1A）  {"own":0,"ext":8,"extCount":1,"total":14,"base":6}
+PASS  ⑫ 野生建筑被攻占→僵尸占领、不直接变残骸（2A）  {"type":"zombie","captured":true,"building":"farm","pend":false,"log":["(1,1)被僵尸攻占！农田未毁，先清除僵尸才能重新利用（清完变荒地）（建筑 4 + 驻扎者 0 + 科技 0 = 4 < 僵尸 32）。","提示：先侦察周边，再清除或搜刮。注意食物和心情。","游戏开始。你带领4名幸存者在小镇中心建立了庇护所。"]}
+PASS  ⑬ 基地格被破仍变残骸（2A 边界）  {"pend":true,"type":"occupied","captured":false}
+PASS  ⑭ 瞭望塔驻扎时不能侦察（6）  {"started":false,"log":["瞭望塔有人驻扎，驻扎只供防御；先取消驻扎再侦察。","提示：先侦察周边，再清除或搜刮。注意食物和心情。"]}
+PASS  ⑮ 边缘清空后仍从边缘刷出、日志写坐标（7）  {"n":2,"onEdge":false,"log":"第1波攻城来袭！2 只僵尸从地图边缘 2,8、8,3 出现（单只战力 6，目标：仓库(3,4)、住宿区(4,4)）。 提示：先侦察周边，再清除或搜刮。注意食物和心情。 游戏开始。你带领4名幸存者在小镇中心建立了庇护所。"}
+PASS  ⑯ 点攻城僵尸可查详情（8）  {"hasPower":true,"hasTarget":true,"hasDef":true}
+
+=== 刀 1 攻城口径: 24/24 通过 ===
+
+===== cdp_v131_knife2_econ_check.mjs =====
+PASS  ① 野外建筑同类上限（120 局各建筑峰值 ≤ 上限）  {"warehouse":4,"farm":5,"police":2,"school":2,"hospital":3}
+PASS  ② 种植首轮 = 第 1 轮，收 12 食物  勘探员·阿岩 完成第 1 轮种植，收获 12 食物；不点「取消种植」就会一直种。
+PASS  ② 自动续轮：第 2 轮收 10 食物、task 保留  勘探员·阿岩 完成第 2 轮种植，收获 10 食物（自动续轮）；不点「取消种植」就会一直种。
+PASS  ② 取消种植后 task 清空且不再产粮  取消后新种植日志=0
+PASS  ③ 建材买满 8 件后禁用（第 5 次不成交）  {"after4":{"mat":8,"food":452,"bought":8},"after5":{"mat":8,"food":452,"bought":8},"log":["本批建材已买满 8 件，等下一批商人。","勘探员·阿岩 用 12 食物买下 2 建材（只收食物，本批 8/8）。"]}
+PASS  ④ 装备收购满 3 件后禁用（第 4 件不成交）  {"after3":{"sold":3,"inv":2,"food":40},"after4":{"sold":3,"inv":2,"food":40},"log":["本批装备已收购满 3 件，等下一批商人。","卖出 测试装备3，获得 5 食物（本批装备 3/3）。"]}
+PASS  ⑤ 配给期间食物消耗减半  正常 4/天 → 配给 2/天
+PASS  ⑤ 配给每天多掉 3 心情  不配给 0.5/天 → 配给 -2.5/天
+PASS  ⑤ 开配给即 5 天，走满自动关闭  {"active":false,"days":0,"cd":71,"day":56}
+PASS  ⑤ 冷却 15 天且冷却内不能再开（心情 <20 也开不了）  冷却至第 71 天（当前 56）
+PASS  ⑥ 首次断粮弹「借粮」弹窗（每档只问一次）  弹窗=流浪商人 · 借粮
+PASS  ⑥ 借到 30 食物、5 天后到期  到期第 56 天、食物 27
+PASS  ⑥ 到期开始分期：第 1 期扣 ≤5、未还清不 settled  已还 2/50，食物 0
+PASS  ⑥ 无粮时扣到 0 顺延、逾期心情 −3  逾期=true 心情 65→52.5
+PASS  ⑥ 补粮后继续扣、还清即 settled  {"d1":{"repaid":2,"settled":false,"food":0},"d2":{"repaid":17,"food":25},"d3":{"repaid":37,"food":0,"settled":false},"af":{"repaid":50,"settled":true}}
+PASS  ⑥ 拒绝借粮后不再追问、不扣款  {"asked":true,"taken":false}
+PASS  ⑦ 状态栏显示「配给 N 天」与「借粮 N 天」  📅第 50 天 🍖食物 60 / 40日耗 −4 💊药品 0 / 5 🔫子弹 0 / 5 🧱建材 8 / 25 🙂心情 70 ⚡行动 4 / 4 👥幸存者 4 / 容纳 5 🏠占领 3 / 80 🔬研究 0 / 25 🍽️配给 5 天 🤝借粮 3 天
+PASS  ⑦ 右栏有「配给」按钮并显示状态  配给 5天
+
+=== 刀 2 经济与容量: 18/18 通过 ===
+
+===== cdp_v131_knife3_layout_check.mjs =====
+PASS  ① .cell min-height 走 clamp 区间（44–62px）  47.616px
+PASS  ① .map 去掉 420px 硬底  min-height=0px
+PASS  ① 右栏内容区 overflowY = auto  auto
+PASS  ① 右栏底部常驻「进入下一天」  footerTop=622
+PASS  ① 1366×768 页面不纵向溢出  scrollH=768 vh=768
+PASS  ① 1366×768 地图不出屏  mapBottom=699
+PASS  ② 三天前的日志不显示
+PASS  ② 常驻 5 行  显示 5 行
+PASS  ② 有「展开全部」按钮且提示条数  展开全部 7 条（近 3 天）
+PASS  ② 展开后全部显示（7 条）  展开后 7 行
+PASS  ② 可收起回 5 行  收起（常驻 5 行） / 5 行
+PASS  ③ 超 3 天的 bad 日志仍保留  显示 3 行
+PASS  ④ 战斗 tab 不折叠（6 条全显）  显示 6 行，折叠按钮=false
+PASS  ④ 战斗 tab 只显战斗类
+PASS  ⑤ 日志 120 条硬顶  len=120 最新=测试日志299
+
+=== 刀 3 版面与日志: 15/15 通过 ===
+
+===== cdp_v131_knife4_ui_check.mjs =====
+PASS  ① 状态栏分 4 组（3 条分隔线）  分隔线 3
+PASS  ① 食物行显示「日耗 −N」且与公式一致  🍖食物 20 / 40日耗 −4
+PASS  ① 状态栏仍是一行、不横向溢出  行数=1 溢出=false
+PASS  ② 食物 < 日耗时食物 pill 标红  pill bad need=4
+PASS  ③ 外出人员显示「外出探路(剩N天)」且不再显示可行动  {"away":true,"tag":true,"said":false}
+PASS  ③ 外出人员点不动（不选中，给提示）  勘探员·阿岩 还在外面探路，剩 2 天回来，先选别人吧。
+PASS  ④ 属性分成 战斗/探索/后勤/状态 四行  ["战斗","探索","后勤","状态"]
+PASS  ④ 装备折叠成「装备 2/3」且默认收起  装备 2/3 open=false
+PASS  ⑤ 排序条有 技能点/行动/姓名 + 方向按钮  ["技能点","行动","姓名","↓ 降"]
+PASS  ⑤ 姓名排序可升可降  升=建筑工·木匠陈/勘探员·阿岩/武装人员·铁牛/医护人员·白露 降=医护人员·白露/武装人员·铁牛/勘探员·阿岩/建筑工·木匠陈
+PASS  ⑥ 背包有 4 个排序页签  ["默认","类别","稀有度","装备状态"]
+PASS  ⑥ 类别：近战→远程→防具→其他  35241
+PASS  ⑥ 稀有度：精良在前（2/4/5 在前，1/3 在后）  24513
+PASS  ⑥ 装备状态：未装备在前（已装备的 5 最后）  12345
+PASS  ⑥ 默认：未装备在前 + 类型 + 稀有度  32415
+PASS  ⑦ 建筑面板显示「防御 N（建筑 + 驻扎 + 科技）」  坐标 (3,4) 类型 仓库 状态 已占领 防御 6 （建筑 6 + 驻扎 0 + 科技 0） 僵尸战力 0 当前选中幸存者：无 改造建筑 拆除（返还 1 建材） 驻扎
+PASS  ⑦ 残骸格防御显示 0  坐标 (0,0) 类型 农田（待翻新） 状态 已占领 · 🚧待翻新 翻新 4 建材 · 3 天（翻新后恢复功能并计入上限） 防御 0 （残骸，翻新后恢复） 僵尸战力 0 当前选中幸存者：无 🚧 待翻新：农田 ⚠️ 僵尸会直接穿过残骸；拆
+PASS  ⑦ 残骸格橙色描边  rgb(217, 164, 65)
+
+=== 刀 4（机制部分）: 18/18 通过 ===
+PASS  ⑧ 断粮时确认框有白露提醒  弹窗=确认进入下一天
+PASS  ⑧ 粮食充足时没有白露提醒  弹窗=确认进入下一天
+
+=== 刀 4（断粮提醒）: 20/20 通过 ===
+
+===== cdp_v131_knife5_story_check.mjs =====
+PASS  ① 12 步台词表完整（12 条，who/sel/text 齐全）  条数 12
+PASS  ② 动作首次触发登记（2–9 步都记到 onboardSeen）  ["1","2","3","4","5","6","7","8","9","12"]
+PASS  ② 重复触发不会重复登记
+PASS  ③ 主线 1–9 全部触发 → 教程完成并播第 12 步  {"done":true,"seen12":true}
+PASS  ④ 教程结束后 10/11 步仍补播一次  {"a":true,"b":true,"still":true}
+PASS  ⑤ 科技结局尾声：标题/分类/统计行齐全  {"title":"结局 · 人类的希望","kicker":true,"stats":true,"closable":false}
+PASS  ⑤ 结局弹窗不可关闭（无 ✕）
+PASS  ⑤ 武力/逃离两套尾声文案正确  {"mil":"结局 · 新的文明曙光","milK":true,"esc":"结局 · 带所有人离开","escK":true}
+PASS  ⑥ 开篇三幕：3 幕、幕三 3 张路卡  {"n":3,"routes":3,"titles":["幕一 · 回来","幕二 · 第一夜","幕三 · 三条路"]}
+PASS  ⑧ 事件卡模板：⚠️危机标题 + 红色条 + 头像 + 台词  {"title":"⚠️ 危机 · 测试事件","bar":"rgb(224, 122, 122)","avatar":"牛","text":true}
+PASS  ⑨ M1 侦察首触：剧情卡 + 按代码数值 + 标记位  {"title":"🎬 剧情 · 武装侦察","flag":true,"hasNum":true,"second":0}
+PASS  ⑨ M1 只弹一次  二次弹窗内容长度 0
+PASS  ⑩ M5 驻扎分类首触：列出建筑效果并标记  {"title":"🎬 剧情 · 驻扎不是站岗","flag":true,"hasFarm":true,"hasBar":true}
+PASS  ⑪ 随机事件走事件卡模板（分类标题 + 色条 + 选项）  {"title":"🛒 商队 · 第 25 天","hasBar":true,"hasChoices":true}
+
+=== 刀 5 P1（引擎/结局）: 14/14 通过 ===
+PASS  ⑦ 开局是「开篇」三幕第一屏  开篇 | 开篇 ✕ 第 47 天 幕一 · 回来 小镇安静得不像话。街边的车还停着，门开着
+PASS  ⑦ 幕二/幕三可翻页
+PASS  ⑦ 幕三有三张路卡（不是选择按钮）  路卡 3
+PASS  ⑦ 开始游戏后出现第 1 步气泡（阿岩台词）  1/12按钮：左侧幸存者 岩 阿岩 「头儿，先点我。顶部「行动 X/4」写着今天还能动几个人。」 知道了 跳过引导
+PASS  ⑦ 首次选人触发第 2 步（地图提示）  2/12按钮：地图格子 岩 阿岩 「点基地旁边那圈灰格子，先看看那边有什么。」 知道了 跳过引导
+PASS  ⑦ 无未捕获 JS 异常  errors=0
+
+=== 刀 5 P1（真实模式）: 20/20 通过 ===
+
+===== cdp_v131_knife6_route_check.mjs =====
+PASS  ① 攻城路线：虚线 + 箭头 marker + 目标脉冲  {"hasLine":true,"dash":"6px, 5px","marker":"url(#siege-arrow)","hasPulse":true,"pulseR":"10","inside":true,"moved":true}
+PASS  ① 路线坐标落在面板内且首尾不同  {"hasLine":true,"dash":"6px, 5px","marker":"url(#siege-arrow)","hasPulse":true,"pulseR":"10","inside":true,"moved":true}
+PASS  ② 没有攻城群时覆盖层清空  innerHTML 长度 0
+PASS  ③ M3 攻城路线首触（剧情卡）且只弹一次  {"title":"⚠️ 危机 · 攻城路线","flag":true,"second":0}
+PASS  ④ M4 翻新首触（含 2/4/6 成本说明）  {"title":"🎬 剧情 · 残骸翻新","flag":true,"body":true}
+PASS  ⑤ M2 建材不足按钮可点（aria-disabled 而非 disabled）  {"aria":"true","dis":false,"title":"🎬 剧情 · 建材不够","flag":true}
+PASS  ⑤ M2 点击弹「建材不够」说明  {"aria":"true","dis":false,"title":"🎬 剧情 · 建材不够","flag":true}
+PASS  ⑥ M6 血清首触（10 天/尸潮/开始研制）  {"title":"⚠️ 危机 · 血清研制","flag":true,"hasWave":true,"hasStart":true}
+
+=== 刀 6 攻城路线与机制首触: 8/8 通过 ===
+
+===== cdp_v132_content_check.mjs =====
+PASS  池塘钓鱼 2 天得食物  {"fishTask":true,"fishLog":true,"logTask":true,"logLog":true,"marketText":true,"bought":true,"manualOk":true}
+PASS  树林伐木 2 天得建材  {"fishTask":true,"fishLog":true,"logTask":true,"logLog":true,"marketText":true,"bought":true,"manualOk":true}
+PASS  超市可交易、买入进背包  {"fishTask":true,"fishLog":true,"logTask":true,"logLog":true,"marketText":true,"bought":true,"manualOk":true}
+PASS  科研手册可解锁 lv1 基础科技  {"fishTask":true,"fishLog":true,"logTask":true,"logLog":true,"marketText":true,"bought":true,"manualOk":true}
+
+=== v1.3.2 新内容: 4/4 通过 ===
+
+===== cdp_v131_bug01_tutorial.mjs =====
+PASS 能写入测试存档 | "ok"
+PASS 首波攻城教程能弹出 | "⚠️ 危机 · 攻城路线 → 第一波攻城来袭"
+PASS 首波攻城教程不被同日「新手指引」覆盖 | "之后没有指引领取"
+PASS 次日新手指引恢复（只让位不吞掉） | "次日弹窗「新手指引」"
+PASS 无未捕获 JS 异常 | "errors=0"
+
+BUG-01 回归通过
+
+===== cdp_v13_build_test.mjs =====
+PASS  版本标题 v1.3  重建僵尸大陆 v1.3.2
+PASS  初始建材 8 / 上限 25  {"day":1,"morale":58,"mat":8,"matCap":25,"base":"housing,warehouse,watchtower","bar":false}
+PASS  初始心情 58  morale=58
+PASS  初始基地=住宿/仓库/瞭望塔  housing,warehouse,watchtower
+PASS  开局无酒吧  bar=false
+PASS  状态栏有 🧱 建材 8/25  📅第 1 天 | 🍖食物 30 / 40日耗 −5 | 💊药品 0 / 5 | 🔫子弹 0 / 5 | 🧱建材 8 / 25 | 🙂心情 58 | ⚡行动 4 / 4 | 👥幸存者 4 / 容纳 5 | 🏠占领 3 / 80 | 🔬研究 0 / 25
+PASS  心情档位 65→1.05 40→0.90 20→0.80 90→1.15 95→1.20  {"0":0.75,"10":0.75,"11":0.8,"20":0.8,"40":0.9,"65":1.05,"90":1.15,"95":1.2}
+PASS  心情边界 0→0.75 10→0.75 11→0.80  {"0":0.75,"10":0.75,"11":0.8,"20":0.8,"40":0.9,"65":1.05,"90":1.15,"95":1.2}
+PASS  建筑密度均值 52–58%  avg=54.0% min=41.6% max=66.2%
+PASS  基地/总部格无随机建筑  bad=0
+PASS  11 类野外建筑都会生成  bar,farm,forest,hospital,housing,police,pond,school,supermarket,warehouse,watchtower
+PASS  稀有度战力 常见<少见<稀有  {"common":14,"uncommon":17,"rare":21,"none":15}
+PASS  稀有度系数解析正确（90天远区 14/17/21）  {"common":14,"uncommon":17,"rare":21,"none":15}
+PASS  清除荒地 +1 建材  +1
+PASS  清除建筑格 +2 建材  +2
+PASS  搜刮建筑格首次获得建材  {"first":1,"second":0,"rolled":true}
+PASS  同一格不再重复判定建材  second=0
+PASS  建材不足时改建失败且不扣料  {"fail":true,"ok":true,"invested":2,"refund":true,"mat":9}
+PASS  首建农田扣 2 建材  invested=2
+PASS  取消任务返还一半、当天不能再行动  {"fail":true,"ok":true,"invested":2,"refund":true,"mat":9}
+PASS  翻新扣全额建材并进入 renovate 任务  {"cost10":6,"isRen":true,"before":0,"after":1,"usable":true,"mat":6}
+PASS  翻新完成恢复功能并计入上限  {"cost10":6,"isRen":true,"before":0,"after":1,"usable":true,"mat":6}
+PASS  拆平待翻新 → 荒地  {"pendingToRuin":true,"refund":true,"mat":11}
+PASS  拆除建筑返还 floor(成本/2)  {"pendingToRuin":true,"refund":true,"mat":11}
+PASS  野外残骸拆平返还一半（2.5）  {"mat":2,"building":"ruin","pend":false}
+PASS  建材超上限直接丢弃  {"capped":25,"secondCap":30,"over":0}
+PASS  仓库 2 座时上限 30  cap=30
+PASS  商人买 2 建材 = 12 食物  {"afterBuy":{"food":18,"mat":10},"afterSell":{"food":24,"mat":8}}
+PASS  商人回收 2 建材 = 6 食物  {"afterBuy":{"food":18,"mat":10},"afterSell":{"food":24,"mat":8}}
+PASS  建造中的人不参与单格防御（该格只剩建筑基础）  {"sum":11,"targetType":"occupied","pending":true,"defBefore":6,"baseDef":6,"alive":4}
+PASS  守不住 → 变残骸（不再变僵尸格）  {"sum":11,"targetType":"occupied","pending":true,"defBefore":6,"baseDef":6,"alive":4}
+PASS  进驻事件先掷 75/25（正/负）  {"posFlag":"pos","posed":true,"foodGain":10,"negFlag":"neg","medGain":1}
+PASS  进驻事件正面/负面结算生效  {"posFlag":"pos","posed":true,"foodGain":10,"negFlag":"neg","medGain":1}
+PASS  旧档补 mat=8 / pending=false / rarity=null  {"mat":8,"pending":true,"rarity":true}
+PASS  7 个建材事件已接入  matTruck,matTrader,matSite,matBlueprint,matCollapse,matTheft,matDogs
+PASS  全占：全部翻新完 → true  {"before":true,"withPending":false,"afterRenovate":true}
+PASS  全占：1 格待翻新 → false，翻新后 → true  {"before":true,"withPending":false,"afterRenovate":true}
+PASS  训练：普通人员 3 天 / 学者 2 天  {"normal":3,"scholar":2}
+PASS  市政厅按钮提示「还有 1 格待翻新」  坐标 | (3,4) | 类型 | 仓库 | 状态 | 已占领 | 防御 | 6 （建筑 6 + 驻扎 0 + 科技 0） | 僵尸战力 | 0 | 当前选中幸存者：勘探员·阿岩（可行动） | 改造建筑 | 拆除（返还 1 建材） | 驻扎 | 建造市政厅（10 建材）· 还有 1 格待翻新
+
+=== v1.3 建筑/建材验收: 39/39 通过 ===
+
+===== cdp_v13_ui_review.mjs =====
+PASS  开始界面是开篇三幕第一屏（有翻页/开始按钮）  {"shown":true,"hasStart":true,"acts":true,"title":"开篇","hasX":true}
+PASS  开局新手引导出现且可跳过  {"tip":true,"skip":true,"text":"1/12按钮：左侧幸存者\n岩\n阿岩\n「头儿，先点我。顶部「行动 X/4」写着今天还能动几个人。」\n知道了 跳过引导"}
+PASS  1600×1000 无纵向溢出  scrollH=1000 vh=1000
+PASS  1600×1000 状态栏一行不溢出  rows=1 right=1580/1600
+PASS  1366×768 无纵向溢出  scrollH=768 vh=768 rows=1
+PASS  1366×768 地图/右栏不出屏  mapBottom=699 contBottom=768
+PASS  1920×1080 无溢出且状态栏一行  scrollH=1080 rows=1
+PASS  开局 建材=8/25、心情=58、基地=住宿/仓库/瞭望塔、无酒吧  {"day":1,"food":30,"mat":8,"cap":25,"morale":58,"base":"housing,warehouse,watchtower","bar":false}
+PASS  状态栏含 🧱 建材 8/25  📅第 1 天 🍖食物 30 / 40日耗 −4 💊药品 0 / 5 🔫子弹 0 / 5 🧱建材 8 / 25 🙂心情 58 ⚡行动 4 / 4 👥幸存者 4 / 容纳 5 🏠占领 3 / 80 🔬研究 0 / 25
+PASS  指引弹窗含 v1.3 野外建筑页且有 ✕  {"shown":true,"hasV13":true,"hasX":true,"text":"新手指引\n✕\n第1-2天 · 基础勘探\n教学提示：派发第一份侦察任务。选择1名侦察点数高的幸存者进行“侦察”。系统会揭示所选格子的状态（是否有僵尸、有没有可搜刮"}
+PASS  选人+选格后右栏显示仓库信息  坐标 | (3,4) | 类型 | 仓库 | 状态 | 已占领 | 防御 | 6 （建筑 6 + 驻扎 0 + 科技 0） | 僵尸战力 | 0 | 当前选中幸存者：勘探员·阿岩（可行动） | 改造建筑 | 拆除（返还 1 建材） | 驻扎
+PASS  右侧面板有操作按钮  坐标 | (3,4) | 类型 | 仓库 | 状态 | 已占领 | 防御 | 6 （建筑 6 + 驻扎 0 + 科技 0） | 僵尸战力 | 0 | 当前选中幸存者：勘探员·阿岩（可行动） | 改造建筑 | 拆除（返还 1 建材） | 驻扎
+PASS  改建菜单标注「X 建材 · Y 天」并置灰不足项  {"shown":true,"disabled":6}
+PASS  改建菜单可 ✕ 关闭
+PASS  物品栏弹窗可开可关  {"shown":true,"hasX":true,"text":"物品栏\n✕\n排序：\n默认\n类别\n稀有度\n装备状态\n消耗品：💊 药品 0 / 5　🔫 子弹 0 / 5\n📘 科研手册"}
+PASS  进驻事件弹窗有 ✕ 且能关闭（不卡流程）  {"shown":true,"hasX":true,"title":"🏚️ 进驻 · 农田进驻","closed":true}
+PASS  商人面板出现建材买卖（只收食物）  流浪商人 | ✕ | 商人今天在 (3,4)。 | —— 回收装备（基准价 50%，本批 0/3 件）—— | 背包里没有可卖的装备。 | —— 建材（只收食物）—— | 🧱 买建材 ×2 — 6 食物/件 回收你的建材 — 3 食物/件 仅收食物，不抵药品/子弹 · 本批建材已买 0/8 | —— 资源兑换 —— | 5 食物 → 1 药 1 药 → 5 食物 4 食物 → 1 弹 1 弹 → 4 食物 | 我方：食物 30 / 药品 0 / 子弹 0 / 建材 8/20
+PASS  全程无未捕获 JS 异常
+
+=== v1.3 UI 巡检: 18/18 通过 ===
+
+===== cdp_v13_dup_research_check.mjs =====
+PASS A 可以正常立项主线 | true
+PASS 进行中的项目不再出现在研究菜单 | false
+PASS B 不能重复立项同一主线 | false
+PASS 主线完成攻击科技只 +1 | 1
+PASS 主线标记为已完成 | true
+PASS 重复任务兜底：不会二次叠加 | 1
+PASS 异常重复任务完成后被清理 | true
+PASS D 可以正常立项支线 | true
+PASS 进行中的支线不再出现在工作间菜单 | false
+PASS E 不能重复立项同一支线 | false
+PASS 支线完成标记 | true
+
+全部通过：v1.3-B1 已修复（同一项目不可重复立项、科技不叠加）
+

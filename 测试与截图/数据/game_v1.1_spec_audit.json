@@ -1,0 +1,116 @@
+{
+  "snap": {
+    "day": 1,
+    "food": 30,
+    "foodCapBase": 20,
+    "mood": 58,
+    "population": 4,
+    "foodNeed": 4,
+    "housingCap": 5,
+    "buildings": [
+      "warehouse",
+      "housing",
+      "watchtower"
+    ],
+    "hpMax": [
+      27,
+      21,
+      29,
+      29
+    ],
+    "skillMin": 1,
+    "skillMax": 5,
+    "skillsPlanting": 1,
+    "mapCount": 81,
+    "zombieMin": 2,
+    "zombieMax": 7,
+    "siegeNextIn": 8,
+    "siegeWave": 0
+  },
+  "spec": [
+    {
+      "key": "人口",
+      "actual": "4",
+      "expect": "4",
+      "dev": false,
+      "sev": "中"
+    },
+    {
+      "key": "初始食物/上限",
+      "actual": "30 / 50",
+      "expect": "30 / 50（新手模拟后 +10）",
+      "dev": false,
+      "sev": "高"
+    },
+    {
+      "key": "初始心情",
+      "actual": "58",
+      "expect": "58（v1.3 落 ×1.00 区）",
+      "dev": false,
+      "sev": "低"
+    },
+    {
+      "key": "住宿容量",
+      "actual": "5",
+      "expect": "5（按用户要求放宽：每座+3）",
+      "dev": false,
+      "sev": "中"
+    },
+    {
+      "key": "初始建筑",
+      "actual": "warehouse,shelter,watchtower",
+      "expect": "shelter,warehouse,watchtower（v1.3 酒吧移出）",
+      "dev": false,
+      "sev": "高"
+    },
+    {
+      "key": "初始 HP",
+      "actual": "27/21/29/29",
+      "expect": "20-30",
+      "dev": false,
+      "sev": "高"
+    },
+    {
+      "key": "初始技能区间",
+      "actual": "1-5",
+      "expect": "1-5",
+      "dev": false,
+      "sev": "中"
+    },
+    {
+      "key": "地图格数",
+      "actual": "81",
+      "expect": "81（用户改 9×9）",
+      "dev": false,
+      "sev": "信息"
+    },
+    {
+      "key": "野外僵尸战力",
+      "actual": "2-7",
+      "expect": "1-8（v1.3 野外建筑稀有度 ×0.9~×1.4）",
+      "dev": false,
+      "sev": "高"
+    },
+    {
+      "key": "首波攻城倒计时",
+      "actual": "8天",
+      "expect": "5-8天",
+      "dev": false,
+      "sev": "中"
+    },
+    {
+      "key": "日食物消耗",
+      "actual": "-4",
+      "expect": "-4（Σ贪食2/受伤+1）",
+      "dev": false,
+      "sev": "低"
+    },
+    {
+      "key": "农田种植收获(种植1)",
+      "actual": "10",
+      "expect": "10（10×(1+(种植-1)×0.1)，新版种植3天）",
+      "dev": false,
+      "sev": "中"
+    }
+  ]
+}

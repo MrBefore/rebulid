@@ -1,0 +1,75 @@
+{
+  "results": [
+    {
+      "name": "农田可驻扎",
+      "pass": true,
+      "detail": "结果=clicked"
+    },
+    {
+      "name": "驻扎不消耗行动点",
+      "pass": true,
+      "detail": "阿 | 勘探员·阿岩 近战专家 | 详情 | 驻扎 | HP 21/21 | 攻 3 | 防 2 | 侦 5 | 搜 2 | 领 2 | 种 1 | 建 2 | 研 2 | 行动 是 | 武器 | 无 | 防具 | 无 | 其他 | 无"
+    },
+    {
+      "name": "驻扎期间其他行动被禁用",
+      "pass": true,
+      "detail": "清除 disabled=true"
+    },
+    {
+      "name": "取消驻扎后恢复可行动",
+      "pass": true,
+      "detail": "清除 disabled=false"
+    },
+    {
+      "name": "日食物消耗 = 人数",
+      "pass": true,
+      "detail": "30 → 26（差 -4，期望 -4）"
+    },
+    {
+      "name": "农田种植 3 天收获食物",
+      "pass": true,
+      "detail": "收获=10，期望=10"
+    },
+    {
+      "name": "受伤后每日自愈 3-5",
+      "pass": true,
+      "detail": "11 → 14"
+    },
+    {
+      "name": "招募失败3次失去机会",
+      "pass": true,
+      "detail": "点击=4，按钮消失=true"
+    },
+    {
+      "name": "清除后可占领为荒地",
+      "pass": true,
+      "detail": "清除=clicked，占领=clicked"
+    },
+    {
+      "name": "改建菜单可打开且无报错",
+      "pass": true,
+      "detail": "按钮=clicked 弹窗=true"
+    },
+    {
+      "name": "改造建筑菜单可打开且无报错",
+      "pass": true,
+      "detail": "按钮=clicked 弹窗=true"
+    },
+    {
+      "name": "科技胜利条件 = 主线研究全部完成 + 科研≥20人员手动触发血清研制",
+      "pass": true,
+      "detail": "source regex"
+    },
+    {
+      "name": "三种通关终局动作均可发起",
+      "pass": true,
+      "detail": "武力：全图后发起市政厅10天 | 科技：全部科研后手动血清10天 | 逃离：发起攻克总部10天"
+    },
+    {
+      "name": "全程无未捕获 JS 异常",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "jsErrors": []
+}

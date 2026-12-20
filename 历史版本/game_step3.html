@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>重建僵尸大陆 - 第3步 侦察与战斗</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f0f5ff; color: #333; }
+        h1 { color: #5F6FAF; margin-bottom: 10px; }
+        .layout { display: flex; gap: 20px; }
+        .column { flex: 1; }
+        .panel { background: #fff; padding: 15px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); margin-bottom: 15px; }
+        .status-bar { background: #5F6FAF; color: #fff; padding: 10px 15px; border-radius: 6px; margin-bottom: 15px; font-weight: bold; font-size: 1.1em; }
+        .status-bar span { margin-right: 20px; }
+        .survivor { background: #eef3fb; padding: 10px; border-radius: 6px; margin-bottom: 10px; border-left: 4px solid #5F6FAF; }
+        .survivor-name { font-weight: bold; color: #5F6FAF; }
+        .skills { margin-top: 5px; font-size: 0.9em; color: #666; }
+        .actions { margin-top: 8px; }
+        .action-btn { background: #6070B0; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; margin-right: 6px; font-size: 0.9em; }
+        .action-btn:hover { background: #464666; }
+        .action-btn.selected { background: #4CAF50; }
+        .action-btn.disabled { background: #ccc; color: #888; cursor: not-allowed; }
+        .map { width: 320px; height: 320px; display: grid; grid-template-columns: repeat(8, 1fr); grid-gap: 2px; border: 2px solid #5F6FAF; background: #ddd; }
+        .cell { width: 40px; height: 40px; border: 1px solid #ccc; cursor: pointer; position: relative; }
+        .cell.unoccupied { background: #eee; }
+        .cell.occupied { background: #4CAF50; }
+        .cell.zombie { background: #f44336; }
+        .cell.revealed { background: #fff3cd; border: 2px dashed #ffc107; }
+        .cell.under-attack { background: #9c27b0 !important; border: 2px solid #6a1b9a !important; box-shadow: 0 0 6px #ce93d8; }
+        .cell.occupied.border { border: 3px solid #2e7d32; }
+        .cell:hover { opacity: 0.8; }
+        .cell .zombie-count { position: absolute; top: 2px; left: 2px; font-size: 11px; font-weight: bold; color: #fff; text-shadow: 1px 1px 1px #000; }
+        .cell .cell-type { position: absolute; bottom: 2px; left: 2px; right: 2px; font-size: 9px; text-align: center; white-space: nowrap; overflow: hidden; color: #fff; text-shadow: 1px 1px 1px #000; }
+        .cell .attack-marker { position: absolute; top: 2px; right: 2px; font-size: 12px; color: #fff; text-shadow: 1px 1px 2px #000; }
+        .cell .horde-marker { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 15px; pointer-events: none; z-index: 2; filter: drop-shadow(0 0 2px #000); }
+        .cell .horde-dir { position: absolute; bottom: 1px; right: 1px; font-size: 12px; font-weight: bold; color: #fff; text-shadow: 1px 1px 2px #000; pointer-events: none; z-index: 3; }
+        .cell.horde-threat { box-shadow: inset 0 0 0 2px #ffeb3b, 0 0 6px #ffeb3b; }
+        .cell .recycle-marker { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 18px; pointer-events: none; z-index: 2; animation: pulse-recycle 1.5s infinite; }
+        @keyframes pulse-recycle { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.2); } }
+        .cell-label { font-size: 10px; text-align: center; color: #999; margin-top: 2px; }
+        button#next-day { background: #4CAF50; color: #fff; border: none; padding: 10px 20px; font-size: 1em; border-radius: 6px; cursor: pointer; width: 100%; margin-top: 10px; }
+        button#next-day:hover { background: #45a049; }
+        .log { background: #f9f9f9; padding: 10px; border-radius: 6px; font-size: 0.85em; color: #555; max-height: 200px; overflow-y: auto; border: 1px solid #ddd; }
+        .log-entry { margin-bottom: 4px; padding: 4px; border-bottom: 1px solid #eee; }
+        .log-entry.success { color: #2e7d32; }
+        .log-entry.fail { color: #c62828; }
+        .log-entry.info { color: #1565c0; }
+        .log-entry.warn { color: #e65100; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-content { background: #fff; padding: 20px; border-radius: 8px; max-width: 400px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+        .modal-title { font-size: 1.2em; font-weight: bold; margin-bottom: 10px; color: #5F6FAF; }
+        .modal-body { margin-bottom: 15px; }
+        .modal-row { margin-bottom: 8px; font-size: 0.9em; }
+        .modal-btn { background: #6070B0; color: #fff; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; margin-right: 8px; }
+        .modal-btn:hover { background: #464666; }
+        .rate-green { color: #2e7d32; font-weight: bold; }
+        .rate-red { color: #c62828; font-weight: bold; }
+        .legend { font-size: 0.82em; color: #555; margin-top: 8px; line-height: 1.5; }
+    </style>
+</head>
+<body>
+    <h1>重建僵尸大陆 - 侦察与战斗（第3步）</h1>
+
+    <div class="status-bar">
+        回合数: <span id="day">1</span>
+        食物: <span id="food">100</span>
+        幸福: <span id="happiness">80</span>
+        防御: <span id="defense">50</span>
+    </div>
+
+    <div class="layout">
+        <div class="column">
+            <div class="panel">
+                <h3>幸存者行动分配</h3>
+                <div id="survivors-list"></div>
+                <button id="next-day">进入下一天</button>
+            </div>
+            <div class="panel log">
+                <h4>行动日志</h4>
+                <div id="log"></div>
+            </div>
+        </div>
+        <div class="column">
+            <div class="panel">
+                <h3>小镇地图 (8×8)</h3>
+                <div id="map" class="map"></div>
+                <div class="legend">
+                    绿=已占领，红=僵尸区，黄底=已侦察，紫=夜间反扑被攻破(⚔)<br>
+                    🧟=白天发现的游荡僵尸群（箭头表示逼近方向，可提前防御或主动进攻）<br>
+                    点击僵尸格可侦察/攻击（攻击需先侦察）
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 侦察弹窗 -->
+    <div class="modal" id="recon-modal">
+        <div class="modal-content">
+            <div class="modal-title">侦察报告</div>
+            <div class="modal-body" id="recon-body"></div>
+            <div style="text-align: right;">
+                <button class="modal-btn" onclick="closeRecon()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 战斗确认弹窗 -->
+    <div class="modal" id="attack-modal">
+        <div class="modal-content">
+            <div class="modal-title">攻击确认</div>
+            <div class="modal-body" id="attack-body"></div>
+            <div style="display: flex; gap: 10px;">
+                <button class="modal-btn" onclick="confirmAttack()">确认攻击</button>
+                <button class="modal-btn" onclick="closeAttack()">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 研究确认弹窗 -->
+    <div class="modal" id="research-modal">
+        <div class="modal-content">
+            <div class="modal-title">研究确认</div>
+            <div class="modal-body" id="research-body"></div>
+            <div style="display: flex; gap: 10px;">
+                <button class="modal-btn" onclick="confirmResearch()">确认研究</button>
+                <button class="modal-btn" onclick="closeResearch()">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 训练确认弹窗 -->
+    <div class="modal" id="train-modal">
+        <div class="modal-content">
+            <div class="modal-title">技能训练</div>
+            <div class="modal-body" id="train-body"></div>
+            <div style="display: flex; gap: 10px;">
+                <button class="modal-btn" onclick="confirmTrain()">确认训练</button>
+                <button class="modal-btn" onclick="closeTrain()">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 游戏结束弹窗 -->
+    <div class="modal" id="game-over-modal" style="display:none;">
+        <div class="modal-content">
+            <div class="modal-title">游戏结束</div>
+            <div class="modal-body" id="game-over-body"></div>
+            <div style="margin-top:15px;text-align:center;">
+                <button class="modal-btn" onclick="location.reload()">重新开始</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const state = {
+            day: 1,
+            food: 100,
+            happiness: 80,
+            defense: 50,
+            survivors: [
+                { id: 1, name: '张三', combat: 3, scavenging: 2, medical: 1, engineering: 1, action: null, targetCell: null, status: 'ok', actedToday: false },
+                { id: 2, name: '李四', combat: 2, scavenging: 3, medical: 2, engineering: 2, action: null, targetCell: null, status: 'ok', actedToday: false },
+                { id: 3, name: '王五', combat: 4, scavenging: 1, medical: 1, engineering: 3, action: null, targetCell: null, status: 'ok', actedToday: false }
+            ],
+            map: Array(64).fill(null).map((_, i) => ({
+                id: i,
+                x: i % 8,
+                y: Math.floor(i / 8),
+                type: i < 4 ? 'occupied' : 'zombie',
+                building: i < 4 ? ['警察局','住宅','农场','住宅'][i] : null,
+                explored: i < 4,
+                zombieCount: i < 4 ? 0 : Math.floor(Math.random() * 6) + 3,
+                zombieStrength: i < 4 ? 0 : Math.floor(Math.random() * 5) + 2,
+                underAttack: false,
+                hasWanderingHorde: false,
+                threatDir: null
+            })),
+            researched: [], // 已研究的格子 [{id, progress, completed}]
+            trained: [] // 已训练的格子 [{id, progress}]
+        };
+
+        const ACTIONS = [
+            { key: 'recon', label: '侦察' },
+            { key: 'attack', label: '攻击' },
+            { key: 'recycle', label: '回收改建' },
+            { key: 'recruit', label: '招募' },
+            { key: 'scavenge', label: '搜刮' },
+            { key: 'defend', label: '防御' },
+            { key: 'research', label: '研究' },
+            { key: 'train', label: '训练' }
+        ];
+
+        // 建筑类型定义：每种建筑的效果和显示
+        const BUILDING_TYPES = [
+            { key: 'farm', label: '农场', desc: '每天产出食物 (+8/天)', color: '#8FBC8F', effect: 'food', value: 8 },
+            { key: 'housing', label: '住宅', desc: '增加幸存者容量 (+3人)', color: '#DEB887', effect: 'housing', value: 3 },
+            { key: 'police', label: '警局', desc: '提高防御 (+15)', color: '#4682B4', effect: 'defense', value: 15 },
+            { key: 'mall', label: '商场', desc: '搜刮效率提升 (+20%)', color: '#D2691E', effect: 'scavenge', value: 0.2 },
+            { key: 'lab', label: '实验室', desc: '研究进度加速 (+10%/天)', color: '#9370DB', effect: 'research', value: 10 },
+            { key: 'school', label: '学校', desc: '技能训练效率提升 (+25%)', color: '#FF69B4', effect: 'train', value: 0.25 },
+            { key: 'hospital', label: '医院', desc: '加速伤员恢复 (+30%/天)', color: '#DC143C', effect: 'heal', value: 0.3 },
+            { key: 'bar', label: '酒吧', desc: '每天增加幸福 (+5/天)', color: '#FF8C00', effect: 'happiness', value: 5 }
+        ];
+
+        let selectedSurvivorId = null;
+        let selectedAction = null;
+        let pendingAttackCell = null;
+        let pendingReconCell = null;
+        let pendingRecycleCell = null;
+        let pendingResearchCell = null;
+        let pendingTrainCell = null;
+
+        function getNeighbors(id) {
+            const x = id % 8;
+            const y = Math.floor(id / 8);
+            const dirs = [{dx:0,dy:-1,dir:'up'},{dx:0,dy:1,dir:'down'},{dx:-1,dy:0,dir:'left'},{dx:1,dy:0,dir:'right'}];
+            const res = [];
+            dirs.forEach(d => {
+                const nx = x + d.dx, ny = y + d.dy;
+                if (nx >= 0 && nx < 8 && ny >= 0 && ny < 8) res.push({ id: ny * 8 + nx, dir: d.dir });
+            });
+            return res;
+        }
+
+        function updateWanderingHordes() {
+            // 清除旧的游荡标记
+            state.map.forEach(cell => {
+                cell.hasWanderingHorde = false;
+                cell.threatDir = null;
+            });
+
+            // 根据天数计算游荡僵尸上限（第1-3天不出现，第4天开始出现，之后逐渐增加）
+            let maxHordes;
+            if (state.day <= 3) {
+                maxHordes = 0; // 第1-3天: 无游荡僵尸
+            } else if (state.day === 4) {
+                maxHordes = 1; // 第4天: 开始出现
+            } else if (state.day <= 6) {
+                maxHordes = 2; // 第5-6天: 2只
+            } else if (state.day <= 9) {
+                maxHordes = 3; // 第7-9天: 3只
+            } else if (state.day <= 12) {
+                maxHordes = 4; // 第10-12天: 4只
+            } else if (state.day <= 15) {
+                maxHordes = 5; // 第13-15天: 5只
+            } else {
+                maxHordes = 6; // 第16天+: 6只（可继续扩展）
+            }
+
+            // 找出与已占领区相邻的僵尸格，作为潜在威胁位置（优先级最高）
+            const threatCells = [];
+            state.map.forEach(cell => {
+                if (cell.type !== 'zombie' || cell.zombieCount <= 0) return;
+                const neighbors = getNeighbors(cell.id);
+                const towardOccupied = neighbors.find(n => state.map[n.id].type === 'occupied');
+                if (towardOccupied) {
+                    threatCells.push({ cellId: cell.id, dir: towardOccupied.dir, priority: 3 });
+                }
+            });
+
+            // 边界附近（距离占领区2格）的僵尸格，次优先级
+            state.map.forEach(cell => {
+                if (cell.type !== 'zombie' || cell.zombieCount <= 0) return;
+                if (threatCells.some(t => t.cellId === cell.id)) return;
+                const neighbors = getNeighbors(cell.id);
+                const nearBorder = neighbors.some(n => {
+                    const nCell = state.map[n.id];
+                    if (nCell.type === 'zombie') {
+                        return getNeighbors(n.id).some(nn => state.map[nn.id].type === 'occupied');
+                    }
+                    return false;
+                });
+                if (nearBorder && Math.random() < 0.5) {
+                    let dir = null;
+                    for (const n of neighbors) {
+                        const nCell = state.map[n.id];
+                        if (nCell.type === 'zombie' && getNeighbors(n.id).some(nn => state.map[nn.id].type === 'occupied')) {
+                            dir = n.dir;
+                            break;
+                        }
+                    }
+                    threatCells.push({ cellId: cell.id, dir, priority: 2 });
+                }
+            });
+
+            // 稍远处但僵尸数量多的格子，低优先级
+            state.map.forEach(cell => {
+                if (cell.type !== 'zombie' || cell.zombieCount <= 0) return;
+                if (threatCells.some(t => t.cellId === cell.id)) return;
+                if (cell.zombieCount >= 7 && Math.random() < 0.3) {
+                    const neighbors = getNeighbors(cell.id);
+                    let dir = neighbors[Math.floor(Math.random() * neighbors.length)]?.dir || 'down';
+                    threatCells.push({ cellId: cell.id, dir, priority: 1 });
+                }
+            });
+
+            // 标记游荡僵尸群：优先级高 → 低，不超过 maxHordes
+            threatCells.sort((a,b) => b.priority - a.priority || Math.random() - 0.5);
+            threatCells.slice(0, maxHordes).forEach(t => {
+                const cell = state.map[t.cellId];
+                cell.hasWanderingHorde = true;
+                cell.threatDir = t.dir;
+            });
+        }
+
+        function render() {
+            document.getElementById('day').textContent = state.day;
+            document.getElementById('food').textContent = state.food;
+            document.getElementById('happiness').textContent = state.happiness;
+            document.getElementById('defense').textContent = state.defense;
+
+            const survivorsEl = document.getElementById('survivors-list');
+            survivorsEl.innerHTML = '';
+            state.survivors.forEach(s => {
+                const disabled = s.status !== 'ok' || s.actedToday;
+                let statusTag = '';
+                if (s.status === 'injured') statusTag = ' (受伤中)';
+                else if (s.status === 'dead') statusTag = ' (死亡)';
+                else if (s.actedToday) statusTag = ' (今日已行动)';
+                const div = document.createElement('div');
+                div.className = 'survivor';
+                div.style.opacity = disabled ? '0.6' : '1';
+                div.innerHTML = `
+                    <div class="survivor-name">${s.name}${statusTag}</div>
+                    <div class="skills">战斗 ${s.combat} | 搜寻 ${s.scavenging} | 医疗 ${s.medical} | 工程 ${s.engineering}</div>
+                    <div class="actions">
+                        ${ACTIONS.map(a => {
+                            let btnClass = `action-btn ${s.action === a.key ? 'selected' : ''}`;
+                            if (disabled) btnClass += ' disabled';
+                            return `<button class="${btnClass}" onclick="selectAction(${s.id}, '${a.key}')" ${disabled ? 'disabled' : ''}>${a.label}</button>`;
+                        }).join('')}
+                    </div>
+                `;
+                survivorsEl.appendChild(div);
+            });
+
+            // 招募按钮
+            if (state.survivors.length < 5) {
+                const recruitDiv = document.createElement('div');
+                recruitDiv.style.marginTop = '10px';
+                recruitDiv.innerHTML = `<button class="action-btn" onclick="recruitNewSurvivor()" style="background:#4caf50;color:#fff;width:100%;">+ 招募新幸存者</button>`;
+                survivorsEl.appendChild(recruitDiv);
+            } else {
+                const fullDiv = document.createElement('div');
+                fullDiv.style.marginTop = '10px';
+                fullDiv.style.color = '#999';
+                fullDiv.style.fontSize = '0.85em';
+                fullDiv.textContent = '幸存者已满员 (5/5)';
+                survivorsEl.appendChild(fullDiv);
+            }
+
+            const mapEl = document.getElementById('map');
+            mapEl.innerHTML = '';
+            state.map.forEach(cell => {
+                const cellEl = document.createElement('div');
+                const classes = ['cell', cell.type];
+                if (cell.explored && !cell.underAttack && cell.type === 'zombie') classes.push('revealed');
+                if (cell.underAttack) classes.push('under-attack');
+                if (cell.type === 'zombie' && cell.hasWanderingHorde && !cell.underAttack) classes.push('horde-threat');
+                cellEl.className = classes.join(' ');
+                cellEl.onclick = () => selectCell(cell.id);
+
+                // 已侦察的僵尸格显示数量（原有功能保留）
+                if (cell.type === 'zombie' && cell.explored && cell.zombieCount > 0) {
+                    cellEl.innerHTML += `<div class="zombie-count">Z${cell.zombieCount}</div>`;
+                }
+
+                // 白天游荡僵尸位置标记（新增）：未侦察也可见，方便提前判断进攻位置
+                if (cell.type === 'zombie' && cell.hasWanderingHorde && !cell.underAttack) {
+                    cellEl.innerHTML += `<div class="horde-marker" title="游荡僵尸群">🧟</div>`;
+                    if (cell.threatDir) {
+                        const arrows = { up: '↑', down: '↓', left: '←', right: '→' };
+                        cellEl.innerHTML += `<div class="horde-dir" title="逼近方向">${arrows[cell.threatDir] || ''}</div>`;
+                    }
+                }
+
+                if (cell.underAttack) {
+                    cellEl.innerHTML += `<div class="attack-marker">⚔</div>`;
+                }
+                if (cell.building) {
+                    cellEl.innerHTML += `<div class="cell-type">${cell.building}</div>`;
+                }
+                // 如果是待回收建筑，显示改建选项提示
+                if (cell.type === 'occupied' && cell.building === '待回收建筑') {
+                    cellEl.innerHTML += `<div class="recycle-marker" title="点击改建">♻</div>`;
+                }
+                mapEl.appendChild(cellEl);
+            });
+
+            // 显示建筑改建弹窗
+            if (!document.getElementById('building-modal')) {
+                const modal = document.createElement('div');
+                modal.className = 'modal';
+                modal.id = 'building-modal';
+                modal.innerHTML = `
+                    <div class="modal-content">
+                        <div class="modal-title">建筑改建</div>
+                        <div class="modal-body" id="building-body"></div>
+                        <div style="text-align: right;">
+                            <button class="modal-btn" onclick="closeBuildingModal()">关闭</button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+            }
+
+            // 显示建筑详情弹窗
+            if (!document.getElementById('building-info-modal')) {
+                const modal2 = document.createElement('div');
+                modal2.className = 'modal';
+                modal2.id = 'building-info-modal';
+                modal2.innerHTML = `
+                    <div class="modal-content">
+                        <div class="modal-title">建筑详情</div>
+                        <div class="modal-body" id="building-info-body"></div>
+                        <div style="text-align: right;">
+                            <button class="modal-btn" onclick="closeBuildingInfoModal()">关闭</button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(modal2);
+            }
+        }
+
+        function selectAction(survivorId, actionKey) {
+            const s = state.survivors.find(x => x.id === survivorId);
+            if (!s || s.status !== 'ok' || s.actedToday) return;
+            if (s.action === actionKey) {
+                s.action = null;
+                s.targetCell = null;
+                selectedSurvivorId = null;
+                selectedAction = null;
+            } else {
+                s.action = actionKey;
+                selectedSurvivorId = survivorId;
+                selectedAction = actionKey;
+            }
+            render();
+        }
+
+        function recruitNewSurvivor() {
+            if (state.survivors.length >= 5) {
+                addLog('幸存者已满员，无法招募', 'info');
+                return;
+            }
+            const name = `新幸存者${state.survivors.length + 1}`;
+            const skills = { combat: 2, scavenging: 2, medical: 2, engineering: 2 };
+            state.survivors.push({ id: Date.now(), name, ...skills, action: null, targetCell: null, status: 'ok', actedToday: false });
+            addLog(`招募了新幸存者 ${name}，初始技能：战斗${skills.combat} 搜寻${skills.scavenging} 医疗${skills.medical} 工程${skills.engineering}`, 'success');
+            render();
+        }
+
+        function selectCell(cellId) {
+            const cell = state.map[cellId];
+            const s = state.survivors.find(x => x.id === selectedSurvivorId);
+            if (!s || !selectedAction || s.status !== 'ok' || s.actedToday) return;
+
+            if (selectedAction === 'recon') {
+                pendingReconCell = cellId;
+                cell.explored = true;
+                s.actedToday = true;
+                addLog(`${s.name} 对格子 (${cell.x},${cell.y}) 进行了侦察（消耗1天行动）`, 'info');
+                s.action = null;
+                s.targetCell = null;
+                selectedSurvivorId = null;
+                selectedAction = null;
+                showRecon(cell);
+                render();
+            } else if (selectedAction === 'attack') {
+                if (!cell.explored) {
+                    addLog(`${s.name} 需要先侦察该区域才能攻击`, 'info');
+                    return;
+                }
+                if (cell.type !== 'zombie') {
+                    addLog(`${s.name} 该区域没有僵尸`, 'info');
+                    return;
+                }
+                pendingAttackCell = cellId;
+                showAttackConfirm(s, cell);
+            } else if (selectedAction === 'recycle') {
+                if (cell.type !== 'occupied') {
+                    addLog(`${s.name} 只能改建已占领的建筑`, 'info');
+                    return;
+                }
+                if (cell.building !== '待回收建筑') {
+                    addLog(`${s.name} 该建筑 (${cell.building}) 已改建过，不可再改建`, 'info');
+                    return;
+                }
+                pendingRecycleCell = cellId;
+                showBuildingModal(cell);
+            } else if (selectedAction === 'defend') {
+                const s = state.survivors.find(x => x.id === selectedSurvivorId);
+                if (!s) return;
+                s.targetCell = cellId;
+                s.actedToday = true;
+                addLog(`${s.name} 在格子 (${cell.x},${cell.y}) 进行防御部署`, 'info');
+                s.action = null;
+                s.targetCell = null;
+                selectedSurvivorId = null;
+                selectedAction = null;
+                render();
+            } else if (selectedAction === 'research') {
+                if (!cell.explored) {
+                    addLog(`${s.name} 需要先侦察该区域才能研究`, 'info');
+                    return;
+                }
+                if (!state.researched.find(r => r.id === cell.id)) {
+                    addLog(`${s.name} 该区域尚未进行研究`, 'info');
+                    return;
+                }
+                pendingResearchCell = cellId;
+                showResearchConfirm(s, cell);
+            } else if (selectedAction === 'train') {
+                if (!cell.explored) {
+                    addLog(`${s.name} 需要先侦察该区域才能训练`, 'info');
+                    return;
+                }
+                if (!state.trained.find(t => t.id === cell.id)) {
+                    addLog(`${s.name} 该区域尚未进行技能训练`, 'info');
+                    return;
+                }
+                pendingTrainCell = cellId;
+                showTrainConfirm(s, cell);
+            } else if (selectedAction === 'scavenge') {
+                if (!cell.explored) {
+                    addLog(`${s.name} 需要先侦察该区域才能搜刮`, 'info');
+                    return;
+                }
+                if (cell.building === '待回收建筑') {
+                    addLog(`${s.name} 该区域没有可搜刮的资源`, 'info');
+                    return;
+                }
+                const resource = cell.building === '农场' ? '食物' : cell.building === '住宅' ? '幸存者' : cell.building === '商场' ? '物资' : '资源';
+                const amount = Math.floor(Math.random() * 10) + 5;
+                s.actedToday = true;
+                s.action = null;
+                s.targetCell = null;
+                selectedSurvivorId = null;
+                selectedAction = null;
+                addLog(`${s.name} 在 (${cell.x},${cell.y}) 的${cell.building} 搜刮到 ${amount} 单位${resource}`, 'success');
+                render();
+            } else {
+                s.targetCell = cellId;
+                s.actedToday = true;
+                addLog(`${s.name} 在格子 (${cell.x},${cell.y}) 执行 ${selectedAction}（消耗1天行动）`, 'info');
+                s.action = null;
+                s.targetCell = null;
+                selectedSurvivorId = null;
+                selectedAction = null;
+                render();
+            }
+        }
+
+        function showRecon(cell) {
+            const hordeInfo = cell.hasWanderingHorde ? '<div class="modal-row" style="color:#e65100;font-weight:bold;">⚠ 白天发现游荡僵尸群正在此区域活动！</div>' : '';
+            const body = document.getElementById('recon-body');
+            body.innerHTML = `
+                <div class="modal-row">位置: (${cell.x}, ${cell.y})</div>
+                <div class="modal-row">状态: <span style="color:#1565c0; font-weight:bold">已侦察</span></div>
+                ${hordeInfo}
+                <div class="modal-row">僵尸数量: <span style="color:#c62828; font-weight:bold">${cell.zombieCount}</span></div>
+                <div class="modal-row">僵尸强度: <span style="color:#c62828; font-weight:bold">${cell.zombieStrength}</span></div>
+                <div class="modal-row">建筑类型: ${cell.building || '空地/未知建筑'}</div>
+                <div class="modal-row">可能资源: ${cell.zombieCount > 0 ? '需先清除僵尸' : (cell.building === '农场' ? '食物' : cell.building === '住宅' ? '幸存者空位' : '未知')}</div>
+            `;
+            document.getElementById('recon-modal').style.display = 'flex';
+        }
+
+        function closeRecon() {
+            document.getElementById('recon-modal').style.display = 'none';
+            pendingReconCell = null;
+        }
+
+        function showAttackConfirm(s, cell) {
+            const totalCombat = s.combat;
+            const baseRate = Math.min(95, Math.max(10, Math.round((totalCombat * 10) / (cell.zombieCount * cell.zombieStrength) * 60)));
+            const rate = baseRate;
+            const rateClass = rate >= 90 ? 'rate-green' : 'rate-red';
+
+            document.getElementById('attack-body').innerHTML = `
+                <div class="modal-row">目标: (${cell.x}, ${cell.y}) ${cell.building || '僵尸区'}</div>
+                <div class="modal-row">僵尸数量: ${cell.zombieCount}, 强度: ${cell.zombieStrength}</div>
+                <div class="modal-row">派出幸存者: ${s.name} (战斗 ${s.combat})</div>
+                <div class="modal-row">预估成功率: <span class="${rateClass}">${rate}%</span></div>
+                <div class="modal-row" style="font-size:0.8em; color:#666;">≥90% 为安全攻击，<90% 有较大受伤/死亡风险</div>
+            `;
+            document.getElementById('attack-modal').style.display = 'flex';
+        }
+
+        function closeAttack() {
+            document.getElementById('attack-modal').style.display = 'none';
+            pendingAttackCell = null;
+        }
+
+        function showBuildingModal(cell) {
+            const body = document.getElementById('building-body');
+            let html = '<div class="modal-row" style="margin-bottom:10px;">选择将该建筑改建为：</div>';
+            BUILDING_TYPES.forEach(bt => {
+                html += `
+                    <div class="modal-row" style="padding:8px; border:1px solid #ddd; border-radius:4px; margin-bottom:8px; cursor:pointer; background:#f9f9f9;" onclick="confirmRecycle('${bt.key}')">
+                        <strong style="color:${bt.color};">${bt.label}</strong>
+                        <div style="font-size:0.85em; color:#666;">${bt.desc}</div>
+                    </div>
+                `;
+            });
+            body.innerHTML = html;
+            document.getElementById('building-modal').style.display = 'flex';
+        }
+
+        function closeBuildingModal() {
+            document.getElementById('building-modal').style.display = 'none';
+            pendingRecycleCell = null;
+        }
+
+        function confirmRecycle(buildingKey) {
+            const cell = state.map[pendingRecycleCell];
+            const s = state.survivors.find(x => x.id === selectedSurvivorId);
+            if (!s || !cell) { closeBuildingModal(); return; }
+            const bt = BUILDING_TYPES.find(b => b.key === buildingKey);
+            if (!bt) { closeBuildingModal(); return; }
+            closeBuildingModal();
+
+            cell.building = bt.label;
+            cell.type = 'occupied';
+
+            s.actedToday = true;
+            s.action = null;
+            s.targetCell = null;
+            selectedSurvivorId = null;
+            selectedAction = null;
+
+            addLog(`${s.name} 将 (${cell.x},${cell.y}) 改建为 ${bt.label}。`, 'success');
+            addLog(`${bt.label} 效果：${bt.desc}`, 'info');
+            render();
+        }
+
+        function showBuildingInfoModal(cell) {
+            const body = document.getElementById('building-info-body');
+            const bt = BUILDING_TYPES.find(b => b.label === cell.building);
+            const desc = bt ? bt.desc : '已占领区域';
+            body.innerHTML = `
+                <div class="modal-row">位置: (${cell.x}, ${cell.y})</div>
+                <div class="modal-row">建筑: ${cell.building || '空地'}</div>
+                <div class="modal-row">效果: ${desc}</div>
+            `;
+            document.getElementById('building-info-modal').style.display = 'flex';
+        }
+
+        function closeBuildingInfoModal() {
+            document.getElementById('building-info-modal').style.display = 'none';
+        }
+
+        function showResearchConfirm(s, cell) {
+            const body = document.getElementById('research-body');
+            const existing = state.researched.find(r => r.id === cell.id);
+            const progress = existing ? existing.progress : 0;
+            body.innerHTML = `
+                <div class="modal-row">目标: (${cell.x},${cell.y}) ${cell.building || '僵尸区'}</div>
+                <div class="modal-row">派出幸存者: ${s.name} (工程 ${s.engineering})</div>
+                <div class="modal-row">研究进度: ${progress}/100</div>
+                <div class="modal-row" style="font-size:0.8em; color:#666;">每次研究增加 ${s.engineering * 5}% 进度，达到100%后解锁研究效果</div>
+            `;
+            document.getElementById('research-modal').style.display = 'flex';
+        }
+
+        function closeResearch() {
+            document.getElementById('research-modal').style.display = 'none';
+            pendingResearchCell = null;
+        }
+
+        function confirmResearch() {
+            const cell = state.map[pendingResearchCell];
+            const s = state.survivors.find(x => x.id === selectedSurvivorId);
+            if (!s || !cell) { closeResearch(); return; }
+            closeResearch();
+            let existing = state.researched.find(r => r.id === cell.id);
+            if (!existing) {
+                existing = { id: cell.id, progress: 0 };
+                state.researched.push(existing);
+            }
+            existing.progress += s.engineering * 5;
+            if (existing.progress >= 100) {
+                existing.progress = 100;
+                existing.completed = true;
+                addLog(`研究完成！(${cell.x},${cell.y}) 的研究已解锁。`, 'success');
+            } else {
+                addLog(`${s.name} 在 (${cell.x},${cell.y}) 进行研究，进度 +${s.engineering * 5}%。`, 'info');
+            }
+            s.actedToday = true;
+            s.action = null;
+            s.targetCell = null;
+            selectedSurvivorId = null;
+            selectedAction = null;
+            render();
+        }
+
+        function showTrainConfirm(s, cell) {
+            const body = document.getElementById('train-body');
+            const existing = state.trained.find(t => t.id === cell.id);
+            const progress = existing ? existing.progress : 0;
+            body.innerHTML = `
+                <div class="modal-row">目标: (${cell.x},${cell.y}) ${cell.building || '僵尸区'}</div>
+                <div class="modal-row">派出幸存者: ${s.name}</div>
+                <div class="modal-row">训练进度: ${progress}/100</div>
+                <div class="modal-row" style="font-size:0.8em; color:#666;">每次训练增加进度，达到100%后随机提升一项技能</div>
+            `;
+            document.getElementById('train-modal').style.display = 'flex';
+        }
+
+        function closeTrain() {
+            document.getElementById('train-modal').style.display = 'none';
+            pendingTrainCell = null;
+        }
+
+        function confirmTrain() {
+            const cell = state.map[pendingTrainCell];
+            const s = state.survivors.find(x => x.id === selectedSurvivorId);
+            if (!s || !cell) { closeTrain(); return; }
+            closeTrain();
+            let existing = state.trained.find(t => t.id === cell.id);
+            if (!existing) {
+                existing = { id: cell.id, progress: 0 };
+                state.trained.push(existing);
+            }
+            existing.progress += 20;
+            if (existing.progress >= 100) {
+                existing.progress = 0;
+                const skills = ['combat', 'scavenging', 'medical', 'engineering'];
+                const skill = skills[Math.floor(Math.random() * skills.length)];
+                s[skill] += 1;
+                addLog(`训练完成！${s.name} 的 ${skill} 技能提升到 ${s[skill]}。`, 'success');
+            } else {
+                addLog(`${s.name} 在 (${cell.x},${cell.y}) 进行训练，进度 +20%。`, 'info');
+            }
+            s.actedToday = true;
+            s.action = null;
+            s.targetCell = null;
+            selectedSurvivorId = null;
+            selectedAction = null;
+            render();
+        }
+
+        function confirmAttack() {
+            const cell = state.map[pendingAttackCell];
+            const s = state.survivors.find(x => x.id === selectedSurvivorId);
+            if (!s || !cell) { closeAttack(); return; }
+
+            const totalCombat = s.combat;
+            const baseRate = Math.min(95, Math.max(10, Math.round((totalCombat * 10) / (cell.zombieCount * cell.zombieStrength) * 60)));
+            const roll = Math.floor(Math.random() * 100) + 1;
+
+            closeAttack();
+
+            if (roll <= baseRate) {
+                cell.type = 'occupied';
+                cell.building = cell.building || '待回收建筑';
+                cell.explored = true;
+                cell.zombieCount = 0;
+                cell.zombieStrength = 0;
+                cell.hasWanderingHorde = false;
+                cell.threatDir = null;
+                addLog(`战斗胜利！${s.name} 清空了 (${cell.x},${cell.y})，格子变为可回收状态。`, 'success');
+                grantSkillPoints(s, 'combat', 1);
+            } else {
+                const fatal = Math.random() < 0.25;
+                if (fatal) {
+                    s.status = 'dead';
+                    addLog(`战斗失败！${s.name} 不幸死亡。`, 'fail');
+                } else {
+                    s.status = 'injured';
+                    addLog(`战斗失败！${s.name} 受伤，暂时无法行动。`, 'fail');
+                }
+            }
+
+            s.actedToday = true;
+            s.action = null;
+            s.targetCell = null;
+            selectedSurvivorId = null;
+            selectedAction = null;
+            render();
+        }
+
+        function grantSkillPoints(survivor, skill, amount) {
+            if (survivor && skill && amount > 0) {
+                survivor[skill] += amount;
+                addLog(`${survivor.name} 的 ${skill} 技能提升到 ${survivor[skill]}。`, 'info');
+            }
+        }
+
+        function addLog(msg, type) {
+            const logEl = document.getElementById('log');
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type || ''}`;
+            entry.textContent = `[第${state.day}天] ${msg}`;
+            logEl.prepend(entry);
+        }
+
+        let gameOver = false;
+
+        function showGameOver(title, message) {
+            gameOver = true;
+            const body = document.getElementById('game-over-body');
+            body.innerHTML = `
+                <div class="modal-row" style="font-size:1.5em; text-align:center; margin-bottom:10px; color:#c62828;">${title}</div>
+                <div class="modal-row" style="text-align:center; font-size:1em;">${message}</div>
+                <div class="modal-row" style="text-align:center; margin-top:10px;">回合数: 第 ${state.day} 天</div>
+            `;
+            document.getElementById('game-over-modal').style.display = 'flex';
+        }
+
+        function nextDay() {
+            if (gameOver) return;
+            // 清除上一晚的反扑标记
+            state.map.forEach(cell => { cell.underAttack = false; });
+
+            // 1. 夜间僵尸到来提示
+            addLog('🌙 夜幕降临，僵尸群正在小镇中移动…', 'info');
+
+            // 2. 刷新僵尸：所有僵尸区的僵尸数量/强度略有变化
+            // 前三天不出现新僵尸变化，保持原有状态（第1-3天是安全期）
+            if (state.day > 3) {
+                state.map.forEach(cell => {
+                    if (cell.type === 'zombie') {
+                        const delta = Math.floor(Math.random() * 4) - 1;
+                        cell.zombieCount = Math.max(1, Math.min(10, cell.zombieCount + delta));
+                        cell.zombieStrength = Math.max(1, Math.min(8, cell.zombieStrength + (Math.random() < 0.3 ? 1 : 0)));
+                    }
+                });
+            }
+
+            // 3. 夜间反扑判定：根据防御力计算丢失据点概率（越高防御越安全）
+            // 前三天不触发夜间反扑（安全期），第4天起按防御力计算基准概率
+            let lostCells = 0;
+            const okCount = state.survivors.filter(s => s.status === 'ok').length;
+            // 前三天直接跳过反扑检查
+            if (state.day > 3) {
+                // 计算建筑防御加成（警局建筑提供额外防御）
+                const buildingDefense = state.map.filter(c => c.type === 'occupied' && c.building === '警察局').length * 15;
+                // 基准概率：防御越高越安全，最低5%基准丢失概率
+                // 35-防御值，最低5%，上限上调到80防止极端情况
+                let loseChance = Math.max(5, Math.min(80, 50 - state.defense - okCount * 2 + buildingDefense));
+                // 随天数逐步逼近（第4天起每天+2%概率，上限+10%在第16天）
+                const threatLevel = Math.min(5, Math.floor((state.day - 3) / 2));
+                loseChance += threatLevel * 2;
+                if (loseChance > 95) loseChance = 95;
+                // 有游荡僵尸群紧邻的已占领格更危险
+                state.map.forEach(cell => {
+                    if (cell.type === 'occupied') {
+                        const neighbors = getNeighbors(cell.id);
+                        const adjacentHorde = neighbors.some(n => state.map[n.id].type === 'zombie' && state.map[n.id].hasWanderingHorde);
+                        const chance = Math.min(70, loseChance + (adjacentHorde ? 10 : 0));
+                        if (Math.random() * 100 < chance) {
+                            cell.type = 'zombie';
+                            cell.building = null;
+                            cell.zombieCount = Math.floor(Math.random() * 4) + 2;
+                            cell.zombieStrength = Math.floor(Math.random() * 4) + 2;
+                            cell.explored = true;
+                            cell.underAttack = true;
+                            lostCells++;
+                        }
+                    }
+                });
+            }
+            
+            // 4. 每日建筑效果（农场产食物、酒吧加幸福等，警局防御不再每日累加，仅提供基准防御值）
+            let dailyFood = 0, dailyHappiness = 0;
+            state.map.forEach(cell => {
+                if (cell.type !== 'occupied') return;
+                const bt = BUILDING_TYPES.find(b => b.label === cell.building);
+                if (!bt) return;
+                if (bt.effect === 'food') dailyFood += bt.value;
+                if (bt.effect === 'happiness') dailyHappiness += bt.value;
+            });
+            state.food = Math.max(0, state.food + dailyFood);
+            state.happiness = Math.min(100, state.happiness + dailyHappiness);
+            // state.defense = Math.min(100, state.defense + dailyDefense); // 不再每日累计，防御值保持初始设定
+            const foodLog = dailyFood > 0 ? `建筑生产食物 +${dailyFood}` : '';
+
+            // 5. 消耗食物（按存活幸存者计）
+            const aliveSurvivors = state.survivors.filter(s => s.status !== 'dead');
+            state.food = Math.max(0, state.food - aliveSurvivors.length * 5);
+
+            // 5.5 受伤幸存者概率恢复
+            state.survivors.forEach(s => {
+                if (s.status === 'injured' && Math.random() < 0.3) {
+                    s.status = 'ok';
+                    addLog(`${s.name} 的伤势恢复了，可以重新行动。`, 'info');
+                }
+            });
+
+            state.day += 1;
+
+            // 6. 重置行动与每日行动状态
+            state.survivors.forEach(s => {
+                s.action = null;
+                s.targetCell = null;
+                if (s.status !== 'dead') {
+                    s.actedToday = false;
+                }
+            });
+
+            // 显示夜间反扑结果
+            if (lostCells > 0) {
+                addLog(`夜间反扑！僵尸攻破防线，丢失了 ${lostCells} 个据点。`, 'fail');
+            } else {
+                addLog('夜晚平安无事，一夜过去。', 'info');
+            }
+            addLog(`食物消耗 ${aliveSurvivors.length * 5}${foodLog > 0 ? '（+' + foodLog + '）' : ''}，回合进入第 ${state.day} 天。`);
+
+            // 7. 更新白天可见的游荡僵尸位置，供玩家提前判断和应对
+            updateWanderingHordes();
+            const hordeCount = state.map.filter(c => c.hasWanderingHorde).length;
+            if (hordeCount > 0) {
+                addLog(`白天侦查发现：地图上有 ${hordeCount} 处游荡僵尸群活动，请留意逼近方向。`, 'warn');
+            }
+
+            // 8. 检查胜利/失败条件
+            const allZombiesCleared = state.map.every(cell => cell.type !== 'zombie');
+            const foodEmpty = state.food <= 0;
+            const noSurvivors = state.survivors.every(s => s.status === 'dead');
+            if (allZombiesCleared) {
+                addLog('🎉 恭喜！你清除了所有僵尸，小镇重获新生！', 'success');
+                showGameOver('胜利', '你清除了所有僵尸，小镇重获新生！');
+                return;
+            }
+            if (foodEmpty || noSurvivors) {
+                addLog('😵 游戏结束！食物耗尽/幸存者全灭。下一回合再努力吧。', 'fail');
+                showGameOver('失败', foodEmpty ? '食物耗尽' : '幸存者全灭');
+                return;
+            }
+
+            render();
+        }
+
+        document.getElementById('next-day').onclick = nextDay;
+
+// 暴露全局函数供 HTML onclick 调用
+window.recruitNewSurvivor = recruitNewSurvivor;
+
+        // 初始化：第1天白天也显示游荡僵尸位置
+        updateWanderingHordes();
+        addLog('游戏开始！白天可在地图上观察游荡僵尸群位置，提前防御或主动进攻。', 'info');
+        render();
+    </script>
+</body>
+</html>
