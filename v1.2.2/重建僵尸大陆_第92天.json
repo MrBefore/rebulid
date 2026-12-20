@@ -1,0 +1,3438 @@
+{
+  "v": 1,
+  "ts": 1796364643469,
+  "state": {
+    "day": 92,
+    "food": 80,
+    "foodCapBase": 20,
+    "med": 6,
+    "ammo": 15,
+    "merchant": null,
+    "morale": 99,
+    "survivors": [
+      {
+        "id": "s3li8867",
+        "name": "勘探员·阿岩",
+        "hpMax": 20,
+        "hp": 20,
+        "attack": 6,
+        "defense": 3,
+        "scout": 5,
+        "search": 7,
+        "leadership": 2,
+        "planting": 1,
+        "construction": 2,
+        "research": 2,
+        "status": "ok",
+        "actedToday": false,
+        "assignedCell": null,
+        "task": null,
+        "recruitFails": 0,
+        "attackWins": 11,
+        "equipment": {
+          "weapon": {
+            "type": "weapon",
+            "rarity": "high",
+            "stats": {
+              "attack": 4
+            },
+            "id": "eq_1796273059307_di",
+            "name": "精钢长刀",
+            "equippedBy": "s3li8867"
+          },
+          "armor": {
+            "type": "armor",
+            "rarity": "high",
+            "stats": {
+              "defense": 4
+            },
+            "id": "eq_1796273194571_y3",
+            "name": "军用护甲",
+            "equippedBy": "s3li8867"
+          },
+          "other": {
+            "id": "eq_m_1796272719754_a61",
+            "type": "other",
+            "rarity": "common",
+            "stats": {
+              "scout": 1
+            },
+            "equippedBy": "s3li8867",
+            "name": "望远镜"
+          }
+        },
+        "lastMedDay": 27,
+        "traits": [],
+        "searchWins": 17
+      },
+      {
+        "id": "f4zf0ddt",
+        "name": "医护人员·白露",
+        "hpMax": 30,
+        "hp": 30,
+        "attack": 1,
+        "defense": 2,
+        "scout": 2,
+        "search": 2,
+        "leadership": 2,
+        "planting": 2,
+        "construction": 1,
+        "research": 20,
+        "status": "ok",
+        "actedToday": false,
+        "assignedCell": 13,
+        "task": {
+          "type": "research",
+          "cellId": 13,
+          "projectKey": "c06_ranged_master",
+          "daysLeft": 2,
+          "totalDays": 3
+        },
+        "recruitFails": 0,
+        "attackWins": 1,
+        "equipment": {
+          "weapon": {
+            "id": "eq_m_1796273562270_l6m",
+            "type": "weapon",
+            "rarity": "common",
+            "stats": {
+              "attack": 3
+            },
+            "equippedBy": "f4zf0ddt",
+            "name": "消防斧"
+          },
+          "armor": {
+            "id": "eq_m_1796273562270_m5m",
+            "type": "armor",
+            "rarity": "common",
+            "stats": {
+              "defense": 3
+            },
+            "equippedBy": "f4zf0ddt",
+            "name": "皮质护具"
+          },
+          "other": {
+            "type": "other",
+            "rarity": "high",
+            "stats": {
+              "research": 2
+            },
+            "id": "eq_1796272939996_yp",
+            "name": "实验记录仪",
+            "equippedBy": "f4zf0ddt"
+          }
+        },
+        "traits": [],
+        "searchWins": 1
+      },
+      {
+        "id": "i92qn34x",
+        "name": "武装人员·铁牛",
+        "hpMax": 30,
+        "hp": 30,
+        "attack": 8,
+        "defense": 22,
+        "scout": 1,
+        "search": 1,
+        "leadership": 1,
+        "planting": 1,
+        "construction": 2,
+        "research": 1,
+        "status": "ok",
+        "actedToday": false,
+        "assignedCell": 23,
+        "task": {
+          "type": "station",
+          "cellId": 23,
+          "daysLeft": 1,
+          "totalDays": 1
+        },
+        "recruitFails": 0,
+        "attackWins": 6,
+        "equipment": {
+          "weapon": {
+            "id": "eq_m_1796363913454_gll",
+            "type": "weapon",
+            "rarity": "high",
+            "stats": {
+              "attack": 7
+            },
+            "equippedBy": "i92qn34x",
+            "weaponKind": "ranged",
+            "name": "复合弓"
+          },
+          "armor": {
+            "id": "eq_m_1796363913454_uxa",
+            "type": "armor",
+            "rarity": "high",
+            "stats": {
+              "defense": 4
+            },
+            "equippedBy": "i92qn34x",
+            "name": "警用防弹衣"
+          },
+          "other": null
+        },
+        "traits": [
+          {
+            "id": "glutton",
+            "value": 10
+          }
+        ],
+        "_growth": {
+          "defense": 1
+        }
+      },
+      {
+        "id": "l8zfr6c6",
+        "name": "建筑工·木匠陈",
+        "hpMax": 30,
+        "hp": 30,
+        "attack": 3,
+        "defense": 4,
+        "scout": 1,
+        "search": 3,
+        "leadership": 1,
+        "planting": 2,
+        "construction": 5,
+        "research": 2,
+        "status": "ok",
+        "actedToday": false,
+        "assignedCell": 21,
+        "task": {
+          "type": "train",
+          "stat": "construction",
+          "cellId": 21,
+          "daysLeft": 3,
+          "totalDays": 4
+        },
+        "recruitFails": 0,
+        "attackWins": 3,
+        "equipment": {
+          "weapon": null,
+          "armor": {
+            "type": "armor",
+            "rarity": "common",
+            "stats": {
+              "defense": 3
+            },
+            "id": "eq_1796274058291_cr",
+            "name": "工装防护服",
+            "equippedBy": "l8zfr6c6"
+          },
+          "other": {
+            "id": "eq_m_1796273081891_jn7",
+            "type": "other",
+            "rarity": "common",
+            "stats": {
+              "construction": 1
+            },
+            "equippedBy": "l8zfr6c6",
+            "name": "工具箱"
+          }
+        },
+        "traits": [],
+        "searchWins": 8,
+        "plantWins": 1
+      },
+      {
+        "id": "dc43ixvv",
+        "name": "卫小满",
+        "hpMax": 23,
+        "hp": 23,
+        "attack": 6,
+        "defense": 5,
+        "scout": 3,
+        "search": 6,
+        "leadership": 5,
+        "planting": 3,
+        "construction": 3,
+        "research": 8,
+        "status": "ok",
+        "actedToday": false,
+        "assignedCell": 15,
+        "task": {
+          "type": "plant",
+          "cellId": 15,
+          "daysLeft": 1,
+          "totalDays": 3
+        },
+        "recruitFails": 0,
+        "attackWins": 2,
+        "equipment": {
+          "weapon": {
+            "type": "weapon",
+            "rarity": "common",
+            "stats": {
+              "attack": 3
+            },
+            "id": "eq_1796272947076_dh",
+            "name": "消防斧",
+            "equippedBy": "dc43ixvv"
+          },
+          "armor": {
+            "id": "eq_m_1796354574432_wlr",
+            "type": "armor",
+            "rarity": "common",
+            "stats": {
+              "defense": 3
+            },
+            "equippedBy": "dc43ixvv",
+            "name": "加厚夹克"
+          },
+          "other": {
+            "id": "eq_m_1796361457276_gji",
+            "type": "other",
+            "rarity": "common",
+            "stats": {
+              "leadership": 1
+            },
+            "equippedBy": "dc43ixvv",
+            "name": "对讲机"
+          }
+        },
+        "traits": [],
+        "searchWins": 6,
+        "plantWins": 1
+      },
+      {
+        "id": "krsuywo6",
+        "name": "韩阿强",
+        "hpMax": 28,
+        "hp": 28,
+        "attack": 2,
+        "defense": 1,
+        "scout": 5,
+        "search": 6,
+        "leadership": 5,
+        "planting": 7,
+        "construction": 3,
+        "research": 3,
+        "status": "ok",
+        "actedToday": false,
+        "assignedCell": 33,
+        "task": {
+          "type": "plant",
+          "cellId": 33,
+          "daysLeft": 1,
+          "totalDays": 3
+        },
+        "recruitFails": 0,
+        "attackWins": 5,
+        "equipment": {
+          "weapon": {
+            "id": "eq_m_1796272719754_c6k",
+            "type": "weapon",
+            "rarity": "common",
+            "stats": {
+              "attack": 3
+            },
+            "equippedBy": "krsuywo6",
+            "name": "消防斧"
+          },
+          "armor": {
+            "type": "armor",
+            "rarity": "common",
+            "stats": {
+              "defense": 3
+            },
+            "id": "eq_1796273055875_b2",
+            "name": "自制护胸",
+            "equippedBy": "krsuywo6"
+          },
+          "other": {
+            "id": "eq_m_1796273000524_v2u",
+            "type": "other",
+            "rarity": "common",
+            "stats": {
+              "planting": 1
+            },
+            "equippedBy": "krsuywo6",
+            "name": "种子袋"
+          }
+        },
+        "traits": [],
+        "searchWins": 10,
+        "plantWins": 7
+      },
+      {
+        "id": "vp6ldn0u",
+        "name": "王小北",
+        "hpMax": 29,
+        "hp": 29,
+        "attack": 5,
+        "defense": 4,
+        "scout": 5,
+        "search": 6,
+        "leadership": 4,
+        "planting": 4,
+        "construction": 5,
+        "research": 6,
+        "status": "ok",
+        "actedToday": false,
+        "assignedCell": 29,
+        "task": {
+          "type": "build",
+          "cellId": 29,
+          "targetKey": "farm",
+          "daysLeft": 1,
+          "totalDays": 2
+        },
+        "recruitFails": 0,
+        "attackWins": 0,
+        "traits": [
+          {
+            "id": "leader",
+            "value": 1
+          }
+        ],
+        "equipment": {
+          "weapon": {
+            "id": "eq_m_1796272875307_jgp",
+            "type": "weapon",
+            "rarity": "common",
+            "stats": {
+              "attack": 3
+            },
+            "equippedBy": "vp6ldn0u",
+            "name": "猎弓"
+          },
+          "armor": {
+            "type": "armor",
+            "rarity": "common",
+            "stats": {
+              "defense": 3
+            },
+            "id": "eq_1796354478024_47",
+            "name": "皮质护具",
+            "equippedBy": "vp6ldn0u"
+          },
+          "other": null
+        },
+        "searchWins": 3,
+        "plantWins": 7
+      }
+    ],
+    "capacityBase": 2,
+    "map": [
+      {
+        "id": 0,
+        "x": 0,
+        "y": 0,
+        "zone": "far",
+        "isBase": false,
+        "type": "occupied",
+        "building": "school",
+        "explored": false,
+        "scouted": true,
+        "zombie": 0,
+        "zombieMax": 13,
+        "lootFood": 0,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": true,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null,
+        "searchCount": 4,
+        "lootEmpty": true,
+        "scoutProgress": 0
+      },
+      {
+        "id": 1,
+        "x": 1,
+        "y": 0,
+        "zone": "far",
+        "isBase": false,
+        "type": "occupied",
+        "building": "housing",
+        "explored": false,
+        "scouted": true,
+        "zombie": 0,
+        "zombieMax": 13,
+        "lootFood": 0,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": true,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null,
+        "searchCount": 4,
+        "lootEmpty": true
+      },
+      {
+        "id": 2,
+        "x": 2,
+        "y": 0,
+        "zone": "far",
+        "isBase": false,
+        "type": "ruin",
+        "building": null,
+        "explored": false,
+        "scouted": true,
+        "zombie": 0,
+        "zombieMax": 19,
+        "lootFood": 4,
+        "survivorFound": true,
+        "recruitTries": 0,
+        "cleared": true,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null,
+        "searchCount": 3
+      },
+      {
+        "id": 3,
+        "x": 3,
+        "y": 0,
+        "zone": "far",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 19,
+        "zombieMax": 19,
+        "lootFood": 15,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 4,
+        "x": 4,
+        "y": 0,
+        "zone": "far",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 19,
+        "zombieMax": 19,
+        "lootFood": 23,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 5,
+        "x": 5,
+        "y": 0,
+        "zone": "far",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 19,
+        "zombieMax": 19,
+        "lootFood": 25,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 6,
+        "x": 6,
+        "y": 0,
+        "zone": "far",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 19,
+        "zombieMax": 19,
+        "lootFood": 19,
+        "survivorFound": true,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 7,
+        "x": 7,
+        "y": 0,
+        "zone": "far",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 19,
+        "zombieMax": 19,
+        "lootFood": 25,
+        "survivorFound": true,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 8,
+        "x": 8,
+        "y": 0,
+        "zone": "far",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 19,
+        "zombieMax": 19,
+        "lootFood": 25,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 9,
+        "x": 0,
+        "y": 1,
+        "zone": "far",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 19,
+        "zombieMax": 19,
+        "lootFood": 19,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 10,
+        "x": 1,
+        "y": 1,
+        "zone": "mid",
+        "isBase": false,
+        "type": "occupied",
+        "building": "police",
+        "explored": false,
+        "scouted": true,
+        "zombie": 0,
+        "zombieMax": 8,
+        "lootFood": 0,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": true,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null,
+        "searchCount": 4,
+        "lootEmpty": true,
+        "scoutProgress": 3
+      },
+      {
+        "id": 11,
+        "x": 2,
+        "y": 1,
+        "zone": "mid",
+        "isBase": false,
+        "type": "occupied",
+        "building": "warehouse",
+        "explored": false,
+        "scouted": true,
+        "zombie": 0,
+        "zombieMax": 10,
+        "lootFood": 0,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": true,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null,
+        "searchCount": 5,
+        "lootEmpty": true,
+        "scoutProgress": 0
+      },
+      {
+        "id": 12,
+        "x": 3,
+        "y": 1,
+        "zone": "mid",
+        "isBase": false,
+        "type": "occupied",
+        "building": "warehouse",
+        "explored": false,
+        "scouted": true,
+        "zombie": 0,
+        "zombieMax": 10,
+        "lootFood": 0,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": true,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null,
+        "searchCount": 4,
+        "lootEmpty": true
+      },
+      {
+        "id": 13,
+        "x": 4,
+        "y": 1,
+        "zone": "mid",
+        "isBase": false,
+        "type": "occupied",
+        "building": "lab",
+        "explored": false,
+        "scouted": true,
+        "zombie": 0,
+        "zombieMax": 6,
+        "lootFood": 0,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": true,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null,
+        "searchCount": 4,
+        "lootEmpty": true,
+        "scoutProgress": 0
+      },
+      {
+        "id": 14,
+        "x": 5,
+        "y": 1,
+        "zone": "mid",
+        "isBase": false,
+        "type": "occupied",
+        "building": "watchtower",
+        "explored": false,
+        "scouted": true,
+        "zombie": 0,
+        "zombieMax": 8,
+        "lootFood": 0,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": true,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null,
+        "searchCount": 4,
+        "lootEmpty": true,
+        "scoutProgress": 0
+      },
+      {
+        "id": 15,
+        "x": 6,
+        "y": 1,
+        "zone": "mid",
+        "isBase": false,
+        "type": "occupied",
+        "building": "farm",
+        "explored": false,
+        "scouted": true,
+        "zombie": 0,
+        "zombieMax": 10,
+        "lootFood": 0,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": true,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null,
+        "searchCount": 5,
+        "lootEmpty": true
+      },
+      {
+        "id": 16,
+        "x": 7,
+        "y": 1,
+        "zone": "mid",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 18,
+        "zombieMax": 18,
+        "lootFood": 17,
+        "survivorFound": true,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 17,
+        "x": 8,
+        "y": 1,
+        "zone": "far",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 19,
+        "zombieMax": 19,
+        "lootFood": 16,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 18,
+        "x": 0,
+        "y": 2,
+        "zone": "far",
+        "isBase": false,
+        "type": "occupied",
+        "building": "hospital",
+        "explored": false,
+        "scouted": true,
+        "zombie": 0,
+        "zombieMax": 15,
+        "lootFood": 0,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": true,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null,
+        "searchCount": 5,
+        "lootEmpty": true
+      },
+      {
+        "id": 19,
+        "x": 1,
+        "y": 2,
+        "zone": "mid",
+        "isBase": false,
+        "type": "occupied",
+        "building": "watchtower",
+        "explored": false,
+        "scouted": true,
+        "zombie": 0,
+        "zombieMax": 14,
+        "lootFood": 0,
+        "survivorFound": false,
+        "recruitTries": 3,
+        "cleared": true,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null,
+        "searchCount": 4,
+        "lootEmpty": true,
+        "scoutProgress": 0
+      },
+      {
+        "id": 20,
+        "x": 2,
+        "y": 2,
+        "zone": "mid",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 18,
+        "zombieMax": 18,
+        "lootFood": 18,
+        "survivorFound": true,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 21,
+        "x": 3,
+        "y": 2,
+        "zone": "mid",
+        "isBase": false,
+        "type": "occupied",
+        "building": "school",
+        "explored": false,
+        "scouted": true,
+        "zombie": 0,
+        "zombieMax": 6,
+        "lootFood": 0,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": true,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null,
+        "searchCount": 5,
+        "lootEmpty": true
+      },
+      {
+        "id": 22,
+        "x": 4,
+        "y": 2,
+        "zone": "mid",
+        "isBase": false,
+        "type": "occupied",
+        "building": "housing",
+        "explored": false,
+        "scouted": true,
+        "zombie": 0,
+        "zombieMax": 6,
+        "lootFood": 0,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": true,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null,
+        "searchCount": 5,
+        "lootEmpty": true
+      },
+      {
+        "id": 23,
+        "x": 5,
+        "y": 2,
+        "zone": "mid",
+        "isBase": false,
+        "type": "occupied",
+        "building": "police",
+        "explored": false,
+        "scouted": true,
+        "zombie": 0,
+        "zombieMax": 4,
+        "lootFood": 0,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": true,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null,
+        "searchCount": 4,
+        "lootEmpty": true
+      },
+      {
+        "id": 24,
+        "x": 6,
+        "y": 2,
+        "zone": "mid",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 18,
+        "zombieMax": 18,
+        "lootFood": 19,
+        "survivorFound": true,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 25,
+        "x": 7,
+        "y": 2,
+        "zone": "mid",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 18,
+        "zombieMax": 18,
+        "lootFood": 20,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 26,
+        "x": 8,
+        "y": 2,
+        "zone": "far",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 19,
+        "zombieMax": 19,
+        "lootFood": 21,
+        "survivorFound": true,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 27,
+        "x": 0,
+        "y": 3,
+        "zone": "far",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 19,
+        "zombieMax": 19,
+        "lootFood": 17,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 28,
+        "x": 1,
+        "y": 3,
+        "zone": "mid",
+        "isBase": false,
+        "type": "occupied",
+        "building": "watchtower",
+        "explored": false,
+        "scouted": true,
+        "zombie": 0,
+        "zombieMax": 10,
+        "lootFood": 0,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": true,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null,
+        "searchCount": 5,
+        "lootEmpty": true,
+        "scoutProgress": 0
+      },
+      {
+        "id": 29,
+        "x": 2,
+        "y": 3,
+        "zone": "mid",
+        "isBase": false,
+        "type": "occupied",
+        "building": "ruin",
+        "explored": false,
+        "scouted": true,
+        "zombie": 0,
+        "zombieMax": 14,
+        "lootFood": 0,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": true,
+        "buildProject": {
+          "targetKey": "farm",
+          "daysLeft": 2,
+          "totalDays": 2
+        },
+        "isPoliceHQ": false,
+        "hqAssault": null,
+        "searchCount": 4,
+        "lootEmpty": true
+      },
+      {
+        "id": 30,
+        "x": 3,
+        "y": 3,
+        "zone": "near",
+        "isBase": false,
+        "type": "occupied",
+        "building": "lab",
+        "explored": false,
+        "scouted": true,
+        "zombie": 0,
+        "zombieMax": 4,
+        "lootFood": 0,
+        "survivorFound": false,
+        "recruitTries": 3,
+        "cleared": true,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null,
+        "searchCount": 5,
+        "lootEmpty": true
+      },
+      {
+        "id": 31,
+        "x": 4,
+        "y": 3,
+        "zone": "near",
+        "isBase": false,
+        "type": "occupied",
+        "building": "hospital",
+        "explored": false,
+        "scouted": true,
+        "zombie": 0,
+        "zombieMax": 2,
+        "lootFood": 0,
+        "survivorFound": false,
+        "recruitTries": 3,
+        "cleared": true,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null,
+        "searchCount": 4,
+        "lootEmpty": true
+      },
+      {
+        "id": 32,
+        "x": 5,
+        "y": 3,
+        "zone": "near",
+        "isBase": false,
+        "type": "occupied",
+        "building": "warehouse",
+        "explored": false,
+        "scouted": true,
+        "zombie": 0,
+        "zombieMax": 2,
+        "lootFood": 0,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": true,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null,
+        "searchCount": 4,
+        "lootEmpty": true
+      },
+      {
+        "id": 33,
+        "x": 6,
+        "y": 3,
+        "zone": "mid",
+        "isBase": false,
+        "type": "occupied",
+        "building": "farm",
+        "explored": false,
+        "scouted": true,
+        "zombie": 0,
+        "zombieMax": 4,
+        "lootFood": 0,
+        "survivorFound": false,
+        "recruitTries": 3,
+        "cleared": true,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null,
+        "searchCount": 4,
+        "lootEmpty": true
+      },
+      {
+        "id": 34,
+        "x": 7,
+        "y": 3,
+        "zone": "mid",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 18,
+        "zombieMax": 18,
+        "lootFood": 19,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 35,
+        "x": 8,
+        "y": 3,
+        "zone": "far",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 19,
+        "zombieMax": 19,
+        "lootFood": 25,
+        "survivorFound": true,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 36,
+        "x": 0,
+        "y": 4,
+        "zone": "far",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 19,
+        "zombieMax": 19,
+        "lootFood": 25,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 37,
+        "x": 1,
+        "y": 4,
+        "zone": "mid",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 18,
+        "zombieMax": 18,
+        "lootFood": 23,
+        "survivorFound": true,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 38,
+        "x": 2,
+        "y": 4,
+        "zone": "mid",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 18,
+        "zombieMax": 18,
+        "lootFood": 21,
+        "survivorFound": true,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 39,
+        "x": 3,
+        "y": 4,
+        "zone": "near",
+        "isBase": true,
+        "type": "occupied",
+        "building": "warehouse",
+        "explored": true,
+        "scouted": true,
+        "zombie": 0,
+        "zombieMax": 0,
+        "lootFood": 0,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": true,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 40,
+        "x": 4,
+        "y": 4,
+        "zone": "near",
+        "isBase": true,
+        "type": "occupied",
+        "building": "housing",
+        "explored": true,
+        "scouted": true,
+        "zombie": 0,
+        "zombieMax": 0,
+        "lootFood": 0,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": true,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 41,
+        "x": 5,
+        "y": 4,
+        "zone": "near",
+        "isBase": true,
+        "type": "occupied",
+        "building": "bar",
+        "explored": true,
+        "scouted": true,
+        "zombie": 0,
+        "zombieMax": 0,
+        "lootFood": 0,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": true,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 42,
+        "x": 6,
+        "y": 4,
+        "zone": "mid",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 18,
+        "zombieMax": 18,
+        "lootFood": 21,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 43,
+        "x": 7,
+        "y": 4,
+        "zone": "mid",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 18,
+        "zombieMax": 18,
+        "lootFood": 25,
+        "survivorFound": true,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 44,
+        "x": 8,
+        "y": 4,
+        "zone": "far",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 19,
+        "zombieMax": 19,
+        "lootFood": 19,
+        "survivorFound": true,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 45,
+        "x": 0,
+        "y": 5,
+        "zone": "far",
+        "isBase": false,
+        "type": "zombie",
+        "building": "police_hq",
+        "explored": false,
+        "scouted": false,
+        "zombie": 145,
+        "zombieMax": 145,
+        "lootFood": 23,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": true,
+        "hqAssault": null
+      },
+      {
+        "id": 46,
+        "x": 1,
+        "y": 5,
+        "zone": "mid",
+        "isBase": false,
+        "type": "ruin",
+        "building": null,
+        "explored": false,
+        "scouted": true,
+        "zombie": 0,
+        "zombieMax": 18,
+        "lootFood": 0,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": true,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null,
+        "searchCount": 5,
+        "lootEmpty": true
+      },
+      {
+        "id": 47,
+        "x": 2,
+        "y": 5,
+        "zone": "mid",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 18,
+        "zombieMax": 18,
+        "lootFood": 25,
+        "survivorFound": true,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 48,
+        "x": 3,
+        "y": 5,
+        "zone": "near",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 16,
+        "zombieMax": 16,
+        "lootFood": 18,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 49,
+        "x": 4,
+        "y": 5,
+        "zone": "near",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 16,
+        "zombieMax": 16,
+        "lootFood": 19,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 50,
+        "x": 5,
+        "y": 5,
+        "zone": "near",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 16,
+        "zombieMax": 16,
+        "lootFood": 18,
+        "survivorFound": true,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 51,
+        "x": 6,
+        "y": 5,
+        "zone": "mid",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 18,
+        "zombieMax": 18,
+        "lootFood": 21,
+        "survivorFound": true,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 52,
+        "x": 7,
+        "y": 5,
+        "zone": "mid",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 18,
+        "zombieMax": 18,
+        "lootFood": 17,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 53,
+        "x": 8,
+        "y": 5,
+        "zone": "far",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 19,
+        "zombieMax": 19,
+        "lootFood": 20,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 54,
+        "x": 0,
+        "y": 6,
+        "zone": "far",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 19,
+        "zombieMax": 19,
+        "lootFood": 20,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 55,
+        "x": 1,
+        "y": 6,
+        "zone": "mid",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 18,
+        "zombieMax": 18,
+        "lootFood": 18,
+        "survivorFound": true,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 56,
+        "x": 2,
+        "y": 6,
+        "zone": "mid",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 18,
+        "zombieMax": 18,
+        "lootFood": 25,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 57,
+        "x": 3,
+        "y": 6,
+        "zone": "mid",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 18,
+        "zombieMax": 18,
+        "lootFood": 18,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 58,
+        "x": 4,
+        "y": 6,
+        "zone": "mid",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 18,
+        "zombieMax": 18,
+        "lootFood": 20,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 59,
+        "x": 5,
+        "y": 6,
+        "zone": "mid",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 18,
+        "zombieMax": 18,
+        "lootFood": 20,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 60,
+        "x": 6,
+        "y": 6,
+        "zone": "mid",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 18,
+        "zombieMax": 18,
+        "lootFood": 25,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 61,
+        "x": 7,
+        "y": 6,
+        "zone": "mid",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 18,
+        "zombieMax": 18,
+        "lootFood": 25,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 62,
+        "x": 8,
+        "y": 6,
+        "zone": "far",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 19,
+        "zombieMax": 19,
+        "lootFood": 19,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 63,
+        "x": 0,
+        "y": 7,
+        "zone": "far",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 19,
+        "zombieMax": 19,
+        "lootFood": 19,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 64,
+        "x": 1,
+        "y": 7,
+        "zone": "mid",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 18,
+        "zombieMax": 18,
+        "lootFood": 22,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 65,
+        "x": 2,
+        "y": 7,
+        "zone": "mid",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 18,
+        "zombieMax": 18,
+        "lootFood": 24,
+        "survivorFound": true,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 66,
+        "x": 3,
+        "y": 7,
+        "zone": "mid",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 18,
+        "zombieMax": 18,
+        "lootFood": 18,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 67,
+        "x": 4,
+        "y": 7,
+        "zone": "mid",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 18,
+        "zombieMax": 18,
+        "lootFood": 18,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 68,
+        "x": 5,
+        "y": 7,
+        "zone": "mid",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 18,
+        "zombieMax": 18,
+        "lootFood": 20,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 69,
+        "x": 6,
+        "y": 7,
+        "zone": "mid",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 18,
+        "zombieMax": 18,
+        "lootFood": 24,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 70,
+        "x": 7,
+        "y": 7,
+        "zone": "mid",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 18,
+        "zombieMax": 18,
+        "lootFood": 20,
+        "survivorFound": true,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 71,
+        "x": 8,
+        "y": 7,
+        "zone": "far",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 19,
+        "zombieMax": 19,
+        "lootFood": 16,
+        "survivorFound": true,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 72,
+        "x": 0,
+        "y": 8,
+        "zone": "far",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 19,
+        "zombieMax": 19,
+        "lootFood": 19,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 73,
+        "x": 1,
+        "y": 8,
+        "zone": "far",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 19,
+        "zombieMax": 19,
+        "lootFood": 18,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 74,
+        "x": 2,
+        "y": 8,
+        "zone": "far",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 19,
+        "zombieMax": 19,
+        "lootFood": 23,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 75,
+        "x": 3,
+        "y": 8,
+        "zone": "far",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 19,
+        "zombieMax": 19,
+        "lootFood": 23,
+        "survivorFound": true,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 76,
+        "x": 4,
+        "y": 8,
+        "zone": "far",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 19,
+        "zombieMax": 19,
+        "lootFood": 18,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 77,
+        "x": 5,
+        "y": 8,
+        "zone": "far",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 19,
+        "zombieMax": 19,
+        "lootFood": 24,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 78,
+        "x": 6,
+        "y": 8,
+        "zone": "far",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 19,
+        "zombieMax": 19,
+        "lootFood": 16,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 79,
+        "x": 7,
+        "y": 8,
+        "zone": "far",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 19,
+        "zombieMax": 19,
+        "lootFood": 17,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      },
+      {
+        "id": 80,
+        "x": 8,
+        "y": 8,
+        "zone": "far",
+        "isBase": false,
+        "type": "zombie",
+        "building": null,
+        "explored": false,
+        "scouted": false,
+        "zombie": 19,
+        "zombieMax": 19,
+        "lootFood": 18,
+        "survivorFound": false,
+        "recruitTries": 0,
+        "cleared": false,
+        "buildProject": null,
+        "isPoliceHQ": false,
+        "hqAssault": null
+      }
+    ],
+    "selectedSurvivorId": "s3li8867",
+    "selectedCellId": 2,
+    "log": [
+      {
+        "day": 92,
+        "msg": "(4,1)防御成功，击退攻城僵尸（战力 30，防御 240.2）。",
+        "type": "good"
+      },
+      {
+        "day": 92,
+        "msg": "第14波攻城来袭！3 只僵尸从地图边缘出现（单只战力 30，含 快速）。",
+        "type": "bad"
+      },
+      {
+        "day": 91,
+        "msg": "搜刮发现 high other，已放入背包。",
+        "type": "good"
+      },
+      {
+        "day": 91,
+        "msg": "发现可招募的幸存者！",
+        "type": "good"
+      },
+      {
+        "day": 91,
+        "msg": "勘探员·阿岩 搜刮成功，获得 3 食物。",
+        "type": "good"
+      },
+      {
+        "day": 91,
+        "msg": "建筑工·木匠陈 在学校(3,2)开始训练建造，需4天。",
+        "type": "good"
+      },
+      {
+        "day": 91,
+        "msg": "医护人员·白露 在研究所开始研究「协同射击」，预计 3 天。",
+        "type": "good"
+      },
+      {
+        "day": 91,
+        "msg": "王小北 开始在(2,3)改建农田，需2天。",
+        "type": ""
+      },
+      {
+        "day": 91,
+        "msg": "医护人员·白露 完成研究「火药改良」：全员攻击 +2。",
+        "type": "good"
+      },
+      {
+        "day": 90,
+        "msg": "王小北 占领 (2,3)，建立新据点。",
+        "type": "good"
+      },
+      {
+        "day": 90,
+        "msg": "韩阿强 在农田(6,3)开始种植，需3天。",
+        "type": "good"
+      },
+      {
+        "day": 90,
+        "msg": "卫小满 在农田(6,1)开始种植，需3天。",
+        "type": "good"
+      },
+      {
+        "day": 90,
+        "msg": "建筑工·木匠陈 搜到 1 子弹。",
+        "type": "good"
+      },
+      {
+        "day": 90,
+        "msg": "发现可招募的幸存者！",
+        "type": "good"
+      },
+      {
+        "day": 90,
+        "msg": "建筑工·木匠陈 搜刮成功，获得 7 食物。",
+        "type": "good"
+      },
+      {
+        "day": 90,
+        "msg": "与流浪商人完成兑换。",
+        "type": "good"
+      },
+      {
+        "day": 90,
+        "msg": "与流浪商人完成兑换。",
+        "type": "good"
+      },
+      {
+        "day": 90,
+        "msg": "与流浪商人完成兑换。",
+        "type": "good"
+      },
+      {
+        "day": 90,
+        "msg": "勘探员·阿岩 用 38 食物 买下 改装猎枪。",
+        "type": "good"
+      },
+      {
+        "day": 90,
+        "msg": "医护人员·白露 病倒，失去 6 HP。",
+        "type": "bad"
+      },
+      {
+        "day": 90,
+        "msg": "王小北 完成种植，收获 28 食物。",
+        "type": "good"
+      },
+      {
+        "day": 90,
+        "msg": "卫小满 完成种植，收获 25 食物。",
+        "type": "good"
+      },
+      {
+        "day": 90,
+        "msg": "流浪商人来到 (6,2) 附近，今天可以交易。",
+        "type": "good"
+      },
+      {
+        "day": 89,
+        "msg": "发现可招募的幸存者！",
+        "type": "good"
+      },
+      {
+        "day": 89,
+        "msg": "建筑工·木匠陈 搜刮成功，获得 8 食物。",
+        "type": "good"
+      },
+      {
+        "day": 89,
+        "msg": "发现幸存者信号！",
+        "type": "good"
+      },
+      {
+        "day": 89,
+        "msg": "勘探员·阿岩、韩阿强 清除 (2,0) 成功！区域已清空。",
+        "type": "good"
+      },
+      {
+        "day": 89,
+        "msg": "韩阿强 完成研究「战术防御体系」：全员防御 +3。",
+        "type": "good"
+      },
+      {
+        "day": 88,
+        "msg": "勘探员·阿岩、建筑工·木匠陈 侦察 (2,0) 失败，未获得情报。",
+        "type": "warn"
+      },
+      {
+        "day": 87,
+        "msg": "医护人员·白露 在研究所开始研究「火药改良」，预计 4 天。",
+        "type": "good"
+      },
+      {
+        "day": 87,
+        "msg": "1,5区域物资已搜刮殆尽。",
+        "type": "warn"
+      },
+      {
+        "day": 87,
+        "msg": "建筑工·木匠陈 搜刮成功，获得 3 食物。",
+        "type": "good"
+      },
+      {
+        "day": 87,
+        "msg": "勘探员·阿岩 搜刮成功，获得 3 食物。",
+        "type": "good"
+      },
+      {
+        "day": 87,
+        "msg": "卫小满 在农田(6,3)开始种植，需3天。",
+        "type": "good"
+      },
+      {
+        "day": 87,
+        "msg": "王小北 在农田(6,1)开始种植，需3天。",
+        "type": "good"
+      },
+      {
+        "day": 87,
+        "msg": "(0,2)防御成功，击退攻城僵尸（战力 26，防御 208.8）。",
+        "type": "good"
+      },
+      {
+        "day": 87,
+        "msg": "卫小满 完成研究「战术防御体系」：全员防御 +3。",
+        "type": "good"
+      },
+      {
+        "day": 87,
+        "msg": "医护人员·白露 完成研究「弓弩制造」：全员攻击 +1。",
+        "type": "good"
+      },
+      {
+        "day": 87,
+        "msg": "流浪商人来到 (2,6) 附近，今天可以交易。",
+        "type": "good"
+      },
+      {
+        "day": 86,
+        "msg": "王小北 搜刮成功，获得 3 食物。",
+        "type": "good"
+      },
+      {
+        "day": 86,
+        "msg": "勘探员·阿岩 搜刮成功，获得 7 食物。",
+        "type": "good"
+      },
+      {
+        "day": 86,
+        "msg": "建筑工·木匠陈 搜刮成功，获得 8 食物。",
+        "type": "good"
+      },
+      {
+        "day": 86,
+        "msg": "预警：下一波攻城会多 1 只僵尸。",
+        "type": "warn"
+      },
+      {
+        "day": 86,
+        "msg": "第13波攻城来袭！2 只僵尸从地图边缘出现（单只战力 28）。",
+        "type": "bad"
+      },
+      {
+        "day": 86,
+        "msg": "王小北 完成种植，收获 25 食物。",
+        "type": "good"
+      },
+      {
+        "day": 86,
+        "msg": "建筑工·木匠陈 完成种植，收获 23 食物。",
+        "type": "good"
+      },
+      {
+        "day": 85,
+        "msg": "勘探员·阿岩 清除 (1,5) 成功！区域已清空。",
+        "type": "good"
+      },
+      {
+        "day": 85,
+        "msg": "武装人员·铁牛 驻扎在警察局(5,2)。",
+        "type": "good"
+      },
+      {
+        "day": 85,
+        "msg": "勘探员·阿岩 完成学校建造/改造。",
+        "type": "good"
+      },
+      {
+        "day": 84,
+        "msg": "武装人员·铁牛 装备 警用防弹衣（防御 +4）",
+        "type": ""
+      },
+      {
+        "day": 84,
+        "msg": "武装人员·铁牛 卸下 防刺背心，放回背包。",
+        "type": ""
+      },
+      {
+        "day": 84,
+        "msg": "王小北 装备 皮质护具（防御 +3）",
+        "type": ""
+      },
+      {
+        "day": 84,
+        "msg": "武装人员·铁牛 装备 复合弓（攻击 +7）",
+        "type": ""
+      },
+      {
+        "day": 84,
+        "msg": "武装人员·铁牛 卸下 复合弓",
+        "type": ""
+      },
+      {
+        "day": 84,
+        "msg": "王小北 装备 猎弓（攻击 +3）",
+        "type": ""
+      },
+      {
+        "day": 84,
+        "msg": "武装人员·铁牛 卸下 猎弓",
+        "type": ""
+      },
+      {
+        "day": 84,
+        "msg": "武装人员·铁牛 装备 复合弓（攻击 +7）",
+        "type": ""
+      },
+      {
+        "day": 84,
+        "msg": "武装人员·铁牛 卸下 猎弓，放回背包。",
+        "type": ""
+      },
+      {
+        "day": 84,
+        "msg": "武装人员·铁牛 用 20 食物 买下 钉刺球棒。",
+        "type": "good"
+      },
+      {
+        "day": 84,
+        "msg": "武装人员·铁牛 用 39 食物 买下 警用防弹衣。",
+        "type": "good"
+      },
+      {
+        "day": 84,
+        "msg": "与流浪商人完成兑换。",
+        "type": "good"
+      },
+      {
+        "day": 84,
+        "msg": "与流浪商人完成兑换。",
+        "type": "good"
+      },
+      {
+        "day": 84,
+        "msg": "与流浪商人完成兑换。",
+        "type": "good"
+      },
+      {
+        "day": 84,
+        "msg": "与流浪商人完成兑换。",
+        "type": "good"
+      },
+      {
+        "day": 84,
+        "msg": "与流浪商人完成兑换。",
+        "type": "good"
+      },
+      {
+        "day": 84,
+        "msg": "武装人员·铁牛 用 43 食物 买下 复合弓。",
+        "type": "good"
+      },
+      {
+        "day": 84,
+        "msg": "武装人员·铁牛 取消驻扎，恢复可行动状态。",
+        "type": "good"
+      },
+      {
+        "day": 84,
+        "msg": "流浪商人来到 (4,5) 附近，今天可以交易。",
+        "type": "good"
+      },
+      {
+        "day": 83,
+        "msg": "建筑工·木匠陈 在农田(6,3)开始种植，需3天。",
+        "type": "good"
+      },
+      {
+        "day": 83,
+        "msg": "王小北 在农田(6,1)开始种植，需3天。",
+        "type": "good"
+      },
+      {
+        "day": 83,
+        "msg": "韩阿强 在研究所开始研究「战术防御体系」，预计 6 天。",
+        "type": "good"
+      },
+      {
+        "day": 83,
+        "msg": "医护人员·白露 在研究所开始研究「弓弩制造」，预计 4 天。",
+        "type": "good"
+      },
+      {
+        "day": 83,
+        "msg": "(0,2)防御成功，击退攻城僵尸（战力 26，防御 172.79999999999998）。",
+        "type": "good"
+      },
+      {
+        "day": 83,
+        "msg": "韩阿强 完成瞭望塔建造/改造。",
+        "type": "good"
+      },
+      {
+        "day": 83,
+        "msg": "建筑工·木匠陈 完成仓库建造/改造。",
+        "type": "good"
+      },
+      {
+        "day": 83,
+        "msg": "医护人员·白露 完成研究「组合战术」：全员攻击 +1。",
+        "type": "good"
+      },
+      {
+        "day": 82,
+        "msg": "王小北 侦察 (2,0) 失败，未获得情报。",
+        "type": "warn"
+      },
+      {
+        "day": 82,
+        "msg": "勘探员·阿岩 开始改造(0,0)为学校，需3天。",
+        "type": ""
+      },
+      {
+        "day": 82,
+        "msg": "卫小满 在研究所开始研究「战术防御体系」，预计 5 天。",
+        "type": "good"
+      },
+      {
+        "day": 82,
+        "msg": "建筑工·木匠陈 开始在(3,1)改建仓库，需1天。",
+        "type": ""
+      },
+      {
+        "day": 81,
+        "msg": "2,3区域物资已搜刮殆尽。",
+        "type": "warn"
+      },
+      {
+        "day": 81,
+        "msg": "王小北 搜刮成功，获得 3 食物。",
+        "type": "good"
+      },
+      {
+        "day": 81,
+        "msg": "韩阿强 开始在(1,2)改建瞭望塔，需2天。",
+        "type": ""
+      },
+      {
+        "day": 81,
+        "msg": "卫小满 占领 (1,2)，建立新据点。",
+        "type": "good"
+      },
+      {
+        "day": 81,
+        "msg": "建筑工·木匠陈 清除失败，但成功撤退未受伤。",
+        "type": "warn"
+      },
+      {
+        "day": 81,
+        "msg": "勘探员·阿岩 搜到 1 子弹。",
+        "type": "good"
+      },
+      {
+        "day": 81,
+        "msg": "1,2区域物资已搜刮殆尽。",
+        "type": "warn"
+      },
+      {
+        "day": 81,
+        "msg": "勘探员·阿岩 搜刮成功，获得 3 食物。",
+        "type": "good"
+      },
+      {
+        "day": 81,
+        "msg": "建筑工·木匠陈 病倒，失去 7 HP。",
+        "type": "bad"
+      },
+      {
+        "day": 81,
+        "msg": "(6,3)防御成功，击退攻城僵尸（战力 26，防御 170.6）。",
+        "type": "good"
+      },
+      {
+        "day": 81,
+        "msg": "(6,1)防御成功，击退攻城僵尸（战力 26，防御 170.6）。",
+        "type": "good"
+      },
+      {
+        "day": 81,
+        "msg": "王小北 完成种植，收获 25 食物。",
+        "type": "good"
+      },
+      {
+        "day": 81,
+        "msg": "韩阿强 完成种植，收获 37 食物。",
+        "type": "good"
+      },
+      {
+        "day": 81,
+        "msg": "卫小满 完成研究「变异体弱点图谱」：全员防御 +2。",
+        "type": "good"
+      },
+      {
+        "day": 81,
+        "msg": "勘探员·阿岩 在瞭望塔侦察进度：3/3 格已解锁。",
+        "type": "good"
+      },
+      {
+        "day": 81,
+        "msg": "流浪商人来到 (5,5) 附近，今天可以交易。",
+        "type": "good"
+      },
+      {
+        "day": 80,
+        "msg": "建筑工·木匠陈 搜到 1 子弹。",
+        "type": "good"
+      },
+      {
+        "day": 80,
+        "msg": "建筑工·木匠陈 搜刮成功，获得 3 食物。",
+        "type": "good"
+      },
+      {
+        "day": 80,
+        "msg": "医护人员·白露 在研究所开始研究「组合战术」，预计 3 天。",
+        "type": "good"
+      },
+      {
+        "day": 80,
+        "msg": "第12波攻城来袭！4 只僵尸从地图边缘出现（单只战力 26）。",
+        "type": "bad"
+      },
+      {
+        "day": 80,
+        "msg": "建筑工·木匠陈 完成制作，获得 1 子弹。",
+        "type": "good"
+      },
+      {
+        "day": 80,
+        "msg": "医护人员·白露 完成研究「风险控制手册」：侦察/搜刮失败时 10% 不受伤害。",
+        "type": "good"
+      },
+      {
+        "day": 78,
+        "msg": "建筑工·木匠陈 在警察局开始制作子弹，需2天。",
+        "type": "good"
+      },
+      {
+        "day": 78,
+        "msg": "勘探员·阿岩 在瞭望塔(0,0)开始侦察，需3天。",
+        "type": "good"
+      },
+      {
+        "day": 78,
+        "msg": "勘探员·阿岩 装备 军用护甲（防御 +4）",
+        "type": ""
+      },
+      {
+        "day": 78,
+        "msg": "勘探员·阿岩 卸下 军用护甲",
+        "type": ""
+      },
+      {
+        "day": 78,
+        "msg": "勘探员·阿岩 卸下 军用护甲，放回背包。",
+        "type": ""
+      },
+      {
+        "day": 78,
+        "msg": "王小北 在农田(6,3)开始种植，需3天。",
+        "type": "good"
+      },
+      {
+        "day": 78,
+        "msg": "韩阿强 在农田(6,1)开始种植，需3天。",
+        "type": "good"
+      },
+      {
+        "day": 78,
+        "msg": "王小北 完成种植，收获 23 食物。",
+        "type": "good"
+      },
+      {
+        "day": 78,
+        "msg": "韩阿强 完成种植，收获 35 食物。",
+        "type": "good"
+      },
+      {
+        "day": 78,
+        "msg": "建筑工·木匠陈 完成制作，获得 1 子弹。",
+        "type": "good"
+      },
+      {
+        "day": 78,
+        "msg": "勘探员·阿岩 在瞭望塔侦察进度：3/3 格已解锁。",
+        "type": "good"
+      },
+      {
+        "day": 78,
+        "msg": "流浪商人来到 (5,5) 附近，今天可以交易。",
+        "type": "good"
+      },
+      {
+        "day": 77,
+        "msg": "卫小满 在研究所开始研究「变异体弱点图谱」，预计 4 天。",
+        "type": "good"
+      },
+      {
+        "day": 77,
+        "msg": "卫小满 在瞭望塔侦察进度：3/3 格已解锁。",
+        "type": "good"
+      },
+      {
+        "day": 76,
+        "msg": "医护人员·白露 在研究所开始研究「风险控制手册」，预计 4 天。",
+        "type": "good"
+      },
+      {
+        "day": 76,
+        "msg": "建筑工·木匠陈 在警察局开始制作子弹，需2天。",
+        "type": "good"
+      },
+      {
+        "day": 76,
+        "msg": "支援商队，获得一件武器。",
+        "type": "good"
+      },
+      {
+        "day": 76,
+        "msg": "建筑工·木匠陈 完成制药，获得 1 药品。",
+        "type": "good"
+      },
+      {
+        "day": 76,
+        "msg": "医护人员·白露 完成研究「情报整合」：全员侦察 +1。",
+        "type": "good"
+      },
+      {
+        "day": 75,
+        "msg": "勘探员·阿岩 在瞭望塔(0,0)开始侦察，需3天。",
+        "type": "good"
+      },
+      {
+        "day": 75,
+        "msg": "王小北 在农田(6,1)开始种植，需3天。",
+        "type": "good"
+      },
+      {
+        "day": 75,
+        "msg": "韩阿强 在农田(6,3)开始种植，需3天。",
+        "type": "good"
+      },
+      {
+        "day": 75,
+        "msg": "(3,4)防御成功，击退攻城僵尸（战力 24，防御 148.60000000000002）。",
+        "type": "good"
+      },
+      {
+        "day": 75,
+        "msg": "王小北 完成种植，收获 23 食物。",
+        "type": "good"
+      },
+      {
+        "day": 75,
+        "msg": "韩阿强 完成种植，收获 35 食物。",
+        "type": "good"
+      },
+      {
+        "day": 75,
+        "msg": "勘探员·阿岩 在瞭望塔侦察进度：3/3 格已解锁。",
+        "type": "good"
+      },
+      {
+        "day": 75,
+        "msg": "流浪商人来到 (2,2) 附近，今天可以交易。",
+        "type": "good"
+      },
+      {
+        "day": 74,
+        "msg": "卫小满 在瞭望塔(5,1)开始侦察，需3天。",
+        "type": "good"
+      },
+      {
+        "day": 74,
+        "msg": "建筑工·木匠陈 在医院开始制药，需2天。",
+        "type": "good"
+      },
+      {
+        "day": 74,
+        "msg": "建筑工·木匠陈 取消驻扎，恢复可行动状态。",
+        "type": "good"
+      },
+      {
+        "day": 74,
+        "msg": "卫小满 完成研究「感染机理分析」：全员防御 +2。",
+        "type": "good"
+      },
+      {
+        "day": 73,
+        "msg": "建筑工·木匠陈 驻扎在医院(4,3)。",
+        "type": "good"
+      },
+      {
+        "day": 73,
+        "msg": "医护人员·白露 在研究所开始研究「情报整合」，预计 3 天。",
+        "type": "good"
+      },
+      {
+        "day": 73,
+        "msg": "(4,1)防御成功，击退攻城僵尸（战力 36，防御 128.8）。",
+        "type": "good"
+      },
+      {
+        "day": 73,
+        "msg": "(6,1)防御成功，击退攻城僵尸（战力 24，防御 125.6）。",
+        "type": "good"
+      },
+      {
+        "day": 73,
+        "msg": "医护人员·白露 完成研究「长柄武器」：全员攻击 +2。",
+        "type": "good"
+      },
+      {
+        "day": 72,
+        "msg": "王小北 在农田(6,1)开始种植，需3天。",
+        "type": "good"
+      },
+      {
+        "day": 72,
+        "msg": "韩阿强 在农田(6,3)开始种植，需3天。",
+        "type": "good"
+      },
+      {
+        "day": 72,
+        "msg": "勘探员·阿岩 在瞭望塔(0,0)开始侦察，需3天。",
+        "type": "good"
+      },
+      {
+        "day": 72,
+        "msg": "建筑工·木匠陈 清除失败并受伤（-7 HP）！",
+        "type": "bad"
+      },
+      {
+        "day": 72,
+        "msg": "(6,1)防御成功，击退攻城僵尸（战力 24，防御 125.6）。",
+        "type": "good"
+      },
+      {
+        "day": 72,
+        "msg": "(3,1)防御成功，击退攻城僵尸（战力 24，防御 123.4）。",
+        "type": "good"
+      },
+      {
+        "day": 72,
+        "msg": "第11波攻城来袭！5 只僵尸从地图边缘出现（单只战力 24，含 坦克）。",
+        "type": "bad"
+      },
+      {
+        "day": 72,
+        "msg": "王小北 完成种植，收获 20 食物。",
+        "type": "good"
+      },
+      {
+        "day": 72,
+        "msg": "韩阿强 完成种植，收获 32 食物。",
+        "type": "good"
+      },
+      {
+        "day": 72,
+        "msg": "建筑工·木匠陈 完成研究「水培气雾栽培」：农田产量 +30%。",
+        "type": "good"
+      },
+      {
+        "day": 72,
+        "msg": "勘探员·阿岩 在瞭望塔侦察进度：3/3 格已解锁。",
+        "type": "good"
+      },
+      {
+        "day": 72,
+        "msg": "流浪商人来到 (5,5) 附近，今天可以交易。",
+        "type": "good"
+      },
+      {
+        "day": 71,
+        "msg": "收获 10 食物，心情 +5。",
+        "type": "good"
+      },
+      {
+        "day": 69,
+        "msg": "卫小满 在研究所开始研究「感染机理分析」，预计 5 天。",
+        "type": "good"
+      },
+      {
+        "day": 69,
+        "msg": "医护人员·白露 在研究所开始研究「长柄武器」，预计 4 天。",
+        "type": "good"
+      },
+      {
+        "day": 69,
+        "msg": "勘探员·阿岩 在瞭望塔(0,0)开始侦察，需3天。",
+        "type": "good"
+      },
+      {
+        "day": 69,
+        "msg": "王小北 在农田(6,1)开始种植，需3天。",
+        "type": "good"
+      },
+      {
+        "day": 69,
+        "msg": "韩阿强 在农田(6,3)开始种植，需3天。",
+        "type": "good"
+      },
+      {
+        "day": 69,
+        "msg": "韩阿强 装备 自制护胸（防御 +3）",
+        "type": ""
+      },
+      {
+        "day": 69,
+        "msg": "韩阿强 卸下 自制护胸，放回背包。",
+        "type": ""
+      },
+      {
+        "day": 69,
+        "msg": "王小北 完成种植，收获 18 食物。",
+        "type": "good"
+      },
+      {
+        "day": 69,
+        "msg": "韩阿强 完成种植，收获 29 食物。",
+        "type": "good"
+      },
+      {
+        "day": 69,
+        "msg": "医护人员·白露 完成研究「路径规划」：全员侦察 +1。",
+        "type": "good"
+      },
+      {
+        "day": 69,
+        "msg": "勘探员·阿岩 在瞭望塔侦察进度：3/3 格已解锁。",
+        "type": "good"
+      },
+      {
+        "day": 69,
+        "msg": "流浪商人来到 (4,5) 附近，今天可以交易。",
+        "type": "good"
+      },
+      {
+        "day": 68,
+        "msg": "卫小满 搜刮成功，获得 6 食物。",
+        "type": "good"
+      },
+      {
+        "day": 67,
+        "msg": "卫小满 招募失败，对方拒绝加入，且不再愿意尝试。",
+        "type": "bad"
+      },
+      {
+        "day": 67,
+        "msg": "(5,4)防御成功，击退攻城僵尸（战力 26，防御 123.4）。",
+        "type": "good"
+      },
+      {
+        "day": 67,
+        "msg": "(0,2)防御成功，击退攻城僵尸（战力 22，防御 121.19999999999999）。",
+        "type": "good"
+      },
+      {
+        "day": 67,
+        "msg": "卫小满 完成研究「刀斧改良」：全员攻击 +1。",
+        "type": "good"
+      },
+      {
+        "day": 66,
+        "msg": "勘探员·阿岩 在瞭望塔(1,3)开始侦察，需3天。",
+        "type": "good"
+      },
+      {
+        "day": 66,
+        "msg": "建筑工·木匠陈 在研究所开始研究「水培气雾栽培」，预计 6 天。",
+        "type": "good"
+      },
+      {
+        "day": 66,
+        "msg": "医护人员·白露 在研究所开始研究「路径规划」，预计 3 天。",
+        "type": "good"
+      },
+      {
+        "day": 66,
+        "msg": "王小北 在农田(6,1)开始种植，需3天。",
+        "type": "good"
+      },
+      {
+        "day": 66,
+        "msg": "韩阿强 在农田(6,3)开始种植，需3天。",
+        "type": "good"
+      },
+      {
+        "day": 66,
+        "msg": "这片区域完全看不清，无法行动。",
+        "type": "warn"
+      },
+      {
+        "day": 66,
+        "msg": "预警：下一波攻城会多 1 只僵尸。",
+        "type": "warn"
+      },
+      {
+        "day": 66,
+        "msg": "医护人员·白露 完成研究「僵尸生物学入门」：全员防御 +1。",
+        "type": "good"
+      },
+      {
+        "day": 66,
+        "msg": "流浪商人来到 (2,2) 附近，今天可以交易。",
+        "type": "good"
+      },
+      {
+        "day": 65,
+        "msg": "发现可招募的幸存者！",
+        "type": "good"
+      },
+      {
+        "day": 65,
+        "msg": "韩阿强 搜刮成功，获得 8 食物。",
+        "type": "good"
+      },
+      {
+        "day": 65,
+        "msg": "建筑工·木匠陈 侦察 (2,0) 失败，未获得情报。",
+        "type": "warn"
+      },
+      {
+        "day": 65,
+        "msg": "王小北 招募失败，对方拒绝加入。",
+        "type": "warn"
+      },
+      {
+        "day": 65,
+        "msg": "勘探员·阿岩 招募失败，对方拒绝加入。",
+        "type": "warn"
+      },
+      {
+        "day": 65,
+        "msg": "(6,1)防御成功，击退攻城僵尸（战力 26，防御 110.8）。",
+        "type": "good"
+      },
+      {
+        "day": 65,
+        "msg": "王小北 完成住宿区建造/改造。",
+        "type": "good"
+      },
+      {
+        "day": 64,
+        "msg": "王小北 开始在(1,0)改建住宿区，需1天。",
+        "type": ""
+      },
+      {
+        "day": 64,
+        "msg": "韩阿强 占领 (1,0)，建立新据点。",
+        "type": "good"
+      },
+      {
+        "day": 64,
+        "msg": "发现幸存者信号！",
+        "type": "good"
+      },
+      {
+        "day": 64,
+        "msg": "勘探员·阿岩、建筑工·木匠陈 清除 (1,2) 成功！区域已清空。",
+        "type": "good"
+      },
+      {
+        "day": 64,
+        "msg": "第10波攻城来袭！3 只僵尸从地图边缘出现（单只战力 22，含 召唤/召唤）。",
+        "type": "bad"
+      },
+      {
+        "day": 64,
+        "msg": "建筑工·木匠陈 完成医院建造/改造。",
+        "type": "good"
+      },
+      {
+        "day": 63,
+        "msg": "王小北 搜刮成功，获得 3 食物。",
+        "type": "good"
+      },
+      {
+        "day": 63,
+        "msg": "韩阿强 搜刮成功，获得 5 食物。",
+        "type": "good"
+      },
+      {
+        "day": 63,
+        "msg": "勘探员·阿岩 搜刮成功，获得 8 食物。",
+        "type": "good"
+      },
+      {
+        "day": 63,
+        "msg": "卫小满 在研究所开始研究「刀斧改良」，预计 4 天。",
+        "type": "good"
+      },
+      {
+        "day": 63,
+        "msg": "卫小满 装备 消防斧（攻击 +3）",
+        "type": ""
+      },
+      {
+        "day": 63,
+        "msg": "卫小满 卸下 消防斧",
+        "type": ""
+      },
+      {
+        "day": 63,
+        "msg": "卫小满 卸下 消防斧，放回背包。",
+        "type": ""
+      },
+      {
+        "day": 63,
+        "msg": "医护人员·白露 在研究所开始研究「僵尸生物学入门」，预计 3 天。",
+        "type": "good"
+      },
+      {
+        "day": 63,
+        "msg": "流浪商人来到 (6,5) 附近，今天可以交易。",
+        "type": "good"
+      },
+      {
+        "day": 62,
+        "msg": "韩阿强、王小北 清除 (2,3) 成功！区域已清空。",
+        "type": "good"
+      }
+    ],
+    "logTab": "all",
+    "gameOver": null,
+    "noFoodDays": 0,
+    "siege": {
+      "nextIn": 7,
+      "wave": 14,
+      "activeGroups": [
+        {
+          "cellId": 51,
+          "power": 28,
+          "kind": "normal",
+          "moveEvery": 2,
+          "moveTimer": 1,
+          "targetCellId": 79
+        },
+        {
+          "cellId": 51,
+          "power": 28,
+          "kind": "normal",
+          "moveEvery": 2,
+          "moveTimer": 1,
+          "targetCellId": 79
+        },
+        {
+          "cellId": 70,
+          "power": 24,
+          "kind": "fast",
+          "moveEvery": 1,
+          "moveTimer": 0,
+          "targetCellId": 80
+        },
+        {
+          "cellId": 61,
+          "power": 30,
+          "kind": "normal",
+          "moveEvery": 1,
+          "moveTimer": 0,
+          "targetCellId": 71
+        }
+      ],
+      "extraNext": 0
+    },
+    "research": {
+      "totalOutput": 0,
+      "serum": null,
+      "completed": 24
+    },
+    "tech": {
+      "done": {
+        "b01_tower_base": true,
+        "f01_soil": true,
+        "b04_bigwh": true,
+        "b05_modwh": true,
+        "l01_scout_terrain": true,
+        "l04_search_id": true,
+        "b02_tower_auto": true,
+        "f02_rotation": true,
+        "b03_tower_net": true,
+        "f03_greenhouse": true,
+        "l05_search_pack": true,
+        "d01_zbio": true,
+        "c01_melee_basic": true,
+        "l02_scout_path": true,
+        "f04_hydro": true,
+        "c02_melee_adv": true,
+        "d02_infect": true,
+        "l03_scout_intel": true,
+        "l06_adv_risk": true,
+        "d03_mutant": true,
+        "c03_melee_master": true,
+        "c04_ranged_basic": true,
+        "d04_tacdef": true,
+        "c05_ranged_adv": true
+      },
+      "atk": 7,
+      "def": 11,
+      "scout": 3,
+      "search": 3,
+      "farmMult": 2,
+      "warehouseMult": 2,
+      "failNoDamage": true,
+      "tower": 20
+    },
+    "stats": {
+      "scout": 10,
+      "attack": 31,
+      "scavenge": 92,
+      "build": 22,
+      "recruit": 2,
+      "siege": 38
+    },
+    "lastTutorialDay": 41,
+    "onboardDone": true,
+    "buildGuideDone": true,
+    "siegeTutorialShown": true,
+    "cityhall": null,
+    "winFlags": {
+      "military": false,
+      "tech": false,
+      "escape": false
+    },
+    "storyShown": true,
+    "inventory": [
+      {
+        "type": "armor",
+        "rarity": "common",
+        "stats": {
+          "defense": 3
+        },
+        "id": "eq_1796272686850_e2",
+        "name": "防刺背心",
+        "equippedBy": "i92qn34x"
+      },
+      {
+        "id": "eq_m_1796272719754_c6k",
+        "type": "weapon",
+        "rarity": "common",
+        "stats": {
+          "attack": 3
+        },
+        "equippedBy": "krsuywo6",
+        "name": "消防斧"
+      },
+      {
+        "id": "eq_m_1796272719754_a61",
+        "type": "other",
+        "rarity": "common",
+        "stats": {
+          "scout": 1
+        },
+        "equippedBy": "s3li8867",
+        "name": "望远镜"
+      },
+      {
+        "id": "eq_m_1796272875307_jgp",
+        "type": "weapon",
+        "rarity": "common",
+        "stats": {
+          "attack": 3
+        },
+        "equippedBy": "vp6ldn0u",
+        "name": "猎弓"
+      },
+      {
+        "type": "other",
+        "rarity": "high",
+        "stats": {
+          "research": 2
+        },
+        "id": "eq_1796272939996_yp",
+        "name": "实验记录仪",
+        "equippedBy": "f4zf0ddt"
+      },
+      {
+        "type": "weapon",
+        "rarity": "common",
+        "stats": {
+          "attack": 3
+        },
+        "id": "eq_1796272947076_dh",
+        "name": "消防斧",
+        "equippedBy": "dc43ixvv"
+      },
+      {
+        "id": "eq_m_1796273000524_v2u",
+        "type": "other",
+        "rarity": "common",
+        "stats": {
+          "planting": 1
+        },
+        "equippedBy": "krsuywo6",
+        "name": "种子袋"
+      },
+      {
+        "type": "armor",
+        "rarity": "common",
+        "stats": {
+          "defense": 3
+        },
+        "id": "eq_1796273055875_b2",
+        "name": "自制护胸",
+        "equippedBy": "krsuywo6"
+      },
+      {
+        "type": "weapon",
+        "rarity": "high",
+        "stats": {
+          "attack": 4
+        },
+        "id": "eq_1796273059307_di",
+        "name": "精钢长刀",
+        "equippedBy": "s3li8867"
+      },
+      {
+        "id": "eq_m_1796273081891_jn7",
+        "type": "other",
+        "rarity": "common",
+        "stats": {
+          "construction": 1
+        },
+        "equippedBy": "l8zfr6c6",
+        "name": "工具箱"
+      },
+      {
+        "type": "armor",
+        "rarity": "high",
+        "stats": {
+          "defense": 4
+        },
+        "id": "eq_1796273194571_y3",
+        "name": "军用护甲",
+        "equippedBy": "s3li8867"
+      },
+      {
+        "id": "eq_m_1796273562270_m5m",
+        "type": "armor",
+        "rarity": "common",
+        "stats": {
+          "defense": 3
+        },
+        "equippedBy": "f4zf0ddt",
+        "name": "皮质护具"
+      },
+      {
+        "id": "eq_m_1796273562270_l6m",
+        "type": "weapon",
+        "rarity": "common",
+        "stats": {
+          "attack": 3
+        },
+        "equippedBy": "f4zf0ddt",
+        "name": "消防斧"
+      },
+      {
+        "type": "armor",
+        "rarity": "common",
+        "stats": {
+          "defense": 3
+        },
+        "id": "eq_1796274058291_cr",
+        "name": "工装防护服",
+        "equippedBy": "l8zfr6c6"
+      },
+      {
+        "type": "armor",
+        "rarity": "common",
+        "stats": {
+          "defense": 3
+        },
+        "id": "eq_1796354478024_47",
+        "name": "皮质护具",
+        "equippedBy": "vp6ldn0u"
+      },
+      {
+        "id": "eq_m_1796354574432_wlr",
+        "type": "armor",
+        "rarity": "common",
+        "stats": {
+          "defense": 3
+        },
+        "equippedBy": "dc43ixvv",
+        "name": "加厚夹克"
+      },
+      {
+        "id": "eq_m_1796361457276_gji",
+        "type": "other",
+        "rarity": "common",
+        "stats": {
+          "leadership": 1
+        },
+        "equippedBy": "dc43ixvv",
+        "name": "对讲机"
+      },
+      {
+        "id": "eq_ev_1796362232419",
+        "type": "weapon",
+        "rarity": "common",
+        "stats": {
+          "attack": 3
+        },
+        "weaponKind": "melee",
+        "equippedBy": null,
+        "name": "自制长矛"
+      },
+      {
+        "id": "eq_m_1796363913454_gll",
+        "type": "weapon",
+        "rarity": "high",
+        "stats": {
+          "attack": 7
+        },
+        "equippedBy": "i92qn34x",
+        "weaponKind": "ranged",
+        "name": "复合弓"
+      },
+      {
+        "id": "eq_m_1796363913454_uxa",
+        "type": "armor",
+        "rarity": "high",
+        "stats": {
+          "defense": 4
+        },
+        "equippedBy": "i92qn34x",
+        "name": "警用防弹衣"
+      },
+      {
+        "id": "eq_m_1796363913454_0mz",
+        "type": "weapon",
+        "rarity": "common",
+        "stats": {
+          "attack": 3
+        },
+        "equippedBy": null,
+        "weaponKind": "melee",
+        "name": "钉刺球棒"
+      },
+      {
+        "id": "eq_m_1796364537132_3rz",
+        "type": "weapon",
+        "rarity": "high",
+        "stats": {
+          "attack": 7
+        },
+        "equippedBy": null,
+        "weaponKind": "ranged",
+        "name": "改装猎枪"
+      },
+      {
+        "type": "other",
+        "rarity": "high",
+        "stats": {
+          "scout": 2
+        },
+        "id": "eq_1796364609301_lc",
+        "name": "高倍望远镜",
+        "equippedBy": null
+      }
+    ],
+    "selectedSurvivorIds": [
+      "s3li8867"
+    ],
+    "eventNextIn": 3
+  }
+}
