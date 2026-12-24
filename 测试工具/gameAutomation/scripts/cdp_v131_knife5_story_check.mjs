@@ -1,5 +1,6 @@
-// 刀 5 验收（P1）：开篇三幕 + 13 步动作触发引擎 + 三套结局尾声
-// 用法：$env:GAME_DIR="D:\Work\重建僵尸大陆\v1.3.1"; $env:GAME_FILE="game_v1.3.1.html"
+// 刀 5 验收（P1）：开篇三幕 + 动作触发引擎 + 三套结局尾声
+// v1.4.1 口径：12 条台词（主线 1–5 + 收尾 12；6–11 机制首触）；开篇=秘密任务；治愈结局
+// 用法：$env:GAME_DIR="D:\Work\重建僵尸大陆\v1.4.1"; $env:GAME_FILE="game_v1.4.1.html"
 //   node scripts/cdp_v131_knife5_story_check.mjs
 import { openGame, createChecker, sleep } from "./lib/cdpHarness.mjs";
 
@@ -18,46 +19,45 @@ try {
     const k = Object.keys(t.ONBOARD_LINES);
     return { n: k.length, complete: Object.values(t.ONBOARD_LINES).every(l => l.who && l.sel && l.text) };
   })()`);
-  check("① 13 步台词表完整（13 条，who/sel/text 齐全）", lines.n === 13 && lines.complete, `条数 ${lines.n}`);
+  check("① 12 条台词表完整（12 条，who/sel/text 齐全）", lines.n === 12 && lines.complete, `条数 ${lines.n}`);
 
-  // ② 动作首次触发：主线 1–9 各触发一次、重复触发不重复播
+  // ② 动作首次触发：主线 选人→格子→侦察→清除→搜刮 各触发一次、重复触发不重复播
   const trig = await game.eval(`(() => {
     const t = window.__test, s = t.state();
     s.onboardSeen = {}; s.onboardDone = false;
     t.onboardTest.start();
-    const keys = ["pickSurvivor","pickCell","scout","attack","scavenge","station","plant","research","tower"];
+    const keys = ["pickSurvivor","pickCell","scout","attack","scavenge"];
     keys.forEach(k => t.onboardTest.fire(k));
     const seen1 = Object.keys(s.onboardSeen).slice().sort((a,b)=>a-b);
     t.onboardTest.fire("scout");
     return { seen1, seen2: Object.keys(s.onboardSeen).slice().sort((a,b)=>a-b), done: s.onboardDone };
   })()`);
-  check("② 动作首次触发登记（2–10 步都记到 onboardSeen）",
-    ["2","3","4","5","6","7","8","9","10"].every(k => trig.seen1.includes(k)), JSON.stringify(trig.seen1));
+  check("② 主线动作触发登记（2–5 + 12 步记到 onboardSeen）",
+    ["2","3","4","5","12"].every(k => trig.seen1.includes(k)), JSON.stringify(trig.seen1));
   check("② 重复触发不会重复登记", JSON.stringify(trig.seen1) === JSON.stringify(trig.seen2));
 
-  // ③ 主线走完 1–9 → onboardDone（12 步台词在完成时播）
+  // ③ 主线走完（选人→格子→侦察→清除→搜刮）→ onboardDone（第 12 步收尾）
   const complete = await game.eval(`(() => {
     const t = window.__test, s = t.state();
     s.onboardSeen = {}; s.onboardDone = false;
     t.onboardTest.start();
-    ["pickSurvivor","pickCell","scout","attack","scavenge","station","plant","research","tower"].forEach(k => t.onboardTest.fire(k));
-    const r = { done: s.onboardDone, seen13: !!s.onboardSeen[13] };
+    ["pickSurvivor","pickCell","scout","attack","scavenge"].forEach(k => t.onboardTest.fire(k));
+    const r = { done: s.onboardDone, seen12: !!s.onboardSeen[12] };
     t.onboardTest.stop();
     return r;
   })()`);
-  check("③ 主线 1–10 全部触发 → 教程完成并播第 13 步", complete.done === true && complete.seen13 === true, JSON.stringify(complete));
+  check("③ 主线 5 步走完 → 教程完成并播第 12 步", complete.done === true && complete.seen12 === true, JSON.stringify(complete));
 
-  // ④ 延迟播报：教程结束后，警局(10)/商人(11) 仍能补播一次
+  // ④ 机制首触：教程结束后 6–11 步仍各补播一次（station/plant/research/tower/police/merchant）
   const delayed = await game.eval(`(() => {
     const t = window.__test, s = t.state();
     s.onboardDone = true; s.onboardSeen = {};
+    ["station","plant","research","tower","police","merchant"].forEach(k => t.onboardEvent(k));
+    const keys = Object.keys(s.onboardSeen).slice().sort((a,b)=>a-b);
     t.onboardEvent("police");
-    const a = !!s.onboardSeen[11];
-    t.onboardEvent("police");
-    t.onboardEvent("merchant");
-    return { a, b: !!s.onboardSeen[12], still: !!s.onboardSeen[11] };
+    return { keys, still: JSON.stringify(Object.keys(s.onboardSeen).slice().sort((a,b)=>a-b)) === JSON.stringify(keys) };
   })()`);
-  check("④ 教程结束后 11/12 步仍补播一次", delayed.a && delayed.b, JSON.stringify(delayed));
+  check("④ 教程结束后 6–11 步机制首触补播一次", ["6","7","8","9","10","11"].every(k => delayed.keys.includes(k)) && delayed.still, JSON.stringify(delayed));
 
   // ⑤ 三套结局尾声：标题/正文/统计行/不可关闭
   const ending = await game.eval(`(() => {
@@ -67,22 +67,26 @@ try {
     const h = document.querySelector("#modal .modal-head h3");
     const body = document.getElementById("modal").innerText;
     const closeBtn = document.querySelector("#modal .modal-x");
-    return { title: h ? h.innerText.trim() : "", kicker: /科技结局/.test(body), stats: /\\d+ 天 · 幸存 \\d+ 人 · 控制 \\d+ 格/.test(body), closable: !!closeBtn };
+    return { title: h ? h.innerText.trim() : "", kicker: /治愈结局/.test(body), stats: /\\d+ 天 · 幸存 \\d+ 人 · 控制 \\d+ 格/.test(body), closable: !!closeBtn };
   })()`);
-  check("⑤ 科技结局尾声：标题/分类/统计行齐全",
-    ending.title.includes("人类的希望") && ending.kicker && ending.stats, JSON.stringify(ending));
+  check("⑤ 治愈结局尾声：标题/分类/统计行齐全",
+    ending.title.includes("血清研制完成") && ending.kicker && ending.stats, JSON.stringify(ending));
   check("⑤ 结局弹窗不可关闭（无 ✕）", ending.closable === false);
 
   const ending2 = await game.eval(`(() => {
-    const t = window.__test; t.closeModal(); t.win("military");
+    const t = window.__test, s = t.state(); t.closeModal(); t.win("military");
     const h = document.querySelector("#modal .modal-head h3"); const b = document.getElementById("modal").innerText;
     t.closeModal(); t.win("escape");
     const h2 = document.querySelector("#modal .modal-head h3"); const b2 = document.getElementById("modal").innerText;
     t.closeModal();
-    return { mil: h ? h.innerText.trim() : "", milK: /武力结局/.test(b), esc: h2 ? h2.innerText.trim() : "", escK: /逃离结局/.test(b2) };
+    s.survivors[0].status = "dead"; t.win("escape");
+    const h3 = document.querySelector("#modal .modal-head h3"); const b3 = document.getElementById("modal").innerText;
+    t.closeModal(); s.survivors[0].status = "ok";
+    return { mil: h ? h.innerText.trim() : "", milK: /武力结局/.test(b), esc: h2 ? h2.innerText.trim() : "", escK: /逃离结局/.test(b2),
+      lost: h3 ? h3.innerText.trim() : "", lostK: /带着活着的人走/.test(b3) };
   })()`);
-  check("⑤ 武力/逃离两套尾声文案正确",
-    ending2.mil.includes("新的文明曙光") && ending2.milK && ending2.esc.includes("带所有人离开") && ending2.escK,
+  check("⑤ 武力/逃离（无阵亡）/逃离（有阵亡）文案正确",
+    ending2.mil.includes("小镇重新立了起来") && ending2.milK && ending2.esc.includes("带所有人离开") && ending2.escK && ending2.lostK,
     JSON.stringify(ending2));
 
   // ⑥ 开篇三幕文案（数据层）
@@ -167,7 +171,7 @@ try {
   await sleep(300);
   const t1 = await title();
   const b1 = await bodyText();
-  check("⑦ 开局是「开篇」三幕第一屏", t1 === "开篇" && /幕一 · 回来/.test(b1), `${t1} | ${b1.slice(0, 40)}`);
+  check("⑦ 开局是「开篇」三幕第一屏", t1 === "开篇" && /幕一 · 秘密任务/.test(b1), `${t1} | ${b1.slice(0, 40)}`);
   await clickLabel("继续"); await sleep(250);
   const b2 = await bodyText();
   await clickLabel("继续"); await sleep(250);
@@ -177,13 +181,13 @@ try {
   check("⑦ 幕三有三张路卡（不是选择按钮）", routeCards === 3, `路卡 ${routeCards}`);
   await clickLabel("开始游戏"); await sleep(500);
   const tip = await g2.eval(`(() => { const t = document.getElementById("onboard-tip"); return t ? t.innerText.replace(/\\s+/g," ") : ""; })()`);
-  check("⑦ 开始游戏后出现第 1 步气泡（阿岩台词）", /1\/13/.test(tip) && /阿岩/.test(tip) && /先点我/.test(tip), tip.slice(0, 80));
+  check("⑦ 开始游戏后出现第 1 步气泡（阿岩台词）", /1\/12/.test(tip) && /阿岩/.test(tip) && /先点一名幸存者/.test(tip), tip.slice(0, 80));
 
   // 点一名幸存者 → 第 2 步
   await g2.eval(`document.querySelector(".survivor-card").click()`);
   await sleep(350);
   const tip2 = await g2.eval(`(() => { const t = document.getElementById("onboard-tip"); return t ? t.innerText.replace(/\\s+/g," ") : ""; })()`);
-  check("⑦ 首次选人触发第 2 步（地图提示）", /2\/13/.test(tip2) && /灰格/.test(tip2), tip2.slice(0, 80));
+  check("⑦ 首次选人触发第 2 步（地图提示）", /2\/12/.test(tip2) && /灰格/.test(tip2), tip2.slice(0, 80));
 
   const errs = await g2.eval(`(window.__errs || []).length`);
   check("⑦ 无未捕获 JS 异常", errs === 0, `errors=${errs}`);

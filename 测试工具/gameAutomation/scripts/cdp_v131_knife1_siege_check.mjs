@@ -314,13 +314,13 @@ const r15 = await g.eval(`(() => {
   s.day = 10; s.siege.wave = 0; s.siege.nextIn = 0; s.siege.idleLogged = false;
   t.game.nextDay();
   const log = s.log.slice(0, 6).map(x => x.msg).join(" ");
-  const m = log.match(/从地图边缘 ([^ ]+) 出现/);
+  const m = log.match(/从核心 9×9 外圈 ([^ ]+) 出现/);
   const coords = m ? m[1].split("、").map(p => p.split(",").map(Number)) : [];
   const onEdge = coords.length > 0 && coords.every(([x, y]) => x === 1 || x === 9 || y === 1 || y === 9);
   return { n: s.siege.wave, onEdge, coords, log };
 })()`);
 check("⑮ 固定 9×9 外圈刷出、日志写坐标（7）",
-  r15.n === 1 && r15.onEdge && /地图边缘 \d,\d/.test(r15.log), JSON.stringify(r15));
+  r15.n === 1 && r15.onEdge && /核心 9×9 外圈 \d,\d/.test(r15.log), JSON.stringify(r15));
 
 // ⑯ 8：点攻城僵尸可查详情（战力/目标/目标格防御）
 const r16 = await g.eval(`(() => {
@@ -395,7 +395,7 @@ check("⑱ 单只 power = round(each × 变种倍率)，与公式一致（含 K�
   JSON.stringify({ many: r18.many.ok, mid: r18.mid.ok, few: r18.few.ok, K: r18.many.K }));
 check("⑲ 单只上限 45（D300 高波次仍 ≤45，坦克最高 68）", r18.cap.expectEach === 45 && r18.cap.each === 45 && r18.cap.ok,
   `cap each=${r18.cap.each} expectEach=${r18.cap.expectEach} ok=${r18.cap.ok} n=${r18.cap.n}`);
-check("⑳ 刷怪日志不再出现「占领区涌入」", !/占领区涌入/.test(r18.many.log) && /地图边缘/.test(r18.many.log), r18.many.log);
+check("⑳ 刷怪日志不再出现「占领区涌入」", !/占领区涌入/.test(r18.many.log) && /核心 9×9 外圈/.test(r18.many.log), r18.many.log);
 
 const ok = summary("刀 1 攻城口径");
 process.exitCode = ok ? 0 : 1;

@@ -27,8 +27,8 @@ try {
     const total = window.__test.techProjects.filter(p => !p.side).length;
     return { total };
   })()`);
-  check("开篇文案「研究 25 项」与主线项目数一致",
-    srcTxt.includes("研究 25 项科技") && !srcTxt.includes("研究 11 项") && research25.total === 25,
+  check("开篇文案「25 项主线研究」与主线项目数一致",
+    srcTxt.includes("25 项主线研究") && !srcTxt.includes("研究 11 项") && research25.total === 25,
     `主线 ${research25.total} 项`);
   const storyTitleDup = await g.eval(`(() => {
     const html = document.body.innerHTML; // <script> 文本也在里面
@@ -84,8 +84,8 @@ try {
   const modalTitles = await g.eval(`(() => {
     const m = document.querySelector("#modal");
     if (!m) return { open: false, hits: 0, act1: false };
-    // 刀5 起开篇是三幕：标题「开篇」只出现一次，正文第一句是「幕一 · 回来」
-    return { open: true, hits: (m.innerText.match(/开篇/g) || []).length, act1: /幕一 · 回来/.test(m.innerText) };
+    // v1.4.1 起开篇是三幕：标题「开篇」只出现一次，正文第一句是「幕一 · 秘密任务」
+    return { open: true, hits: (m.innerText.match(/开篇/g) || []).length, act1: /幕一 · 秘密任务/.test(m.innerText) };
   })()`);
   check("开篇弹窗标题只出现一次（三幕第一屏）", modalTitles.open && modalTitles.hits === 1 && modalTitles.act1,
     `标题 ${modalTitles.hits} 次｜幕一=${modalTitles.act1}`);
