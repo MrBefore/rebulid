@@ -261,8 +261,9 @@ button.small { padding:2px 6px; font-size:11px; }
     <div class="map" id="map"></div>
     <svg class="siege-svg" id="siege-svg" aria-hidden="true"></svg>
     <div class="legend">
-      <span><i class="dot" style="background:#242e22;border:1px solid #4a5f3f"></i>清晰·已占领</span>
+      <span><i class="dot" style="background:#242e22;border:1px solid #4a5f3f"></i>清晰·已控制</span>
       <span><i class="dot" style="background:#332524;border:1px solid #6d3a36"></i>清晰·僵尸区</span>
+      <span><i class="dot" style="background:#1c2419;border:1px solid #33402c"></i>🌲树林(浅亮·可伐木)</span>
       <span><i class="dot" style="background:#1a1c20;border:1px dashed #2e302a"></i>模糊</span>
       <span><i class="dot" style="background:#141518"></i>不可见</span>
       <span>🏠建筑</span><span>🧟僵尸区</span><span>⭐警局总部</span><span>💰商人</span><span>🔎可搜刮</span><span>📭已搜空</span><span>⚔️攻城</span><span>●人物</span>
@@ -373,7 +374,7 @@ const TUTORIAL_STORY = {
     },
     {
       h4: "怎么玩（30秒）",
-      content: "① 点左侧一名幸存者 → ② 点地图上的一个格子 → ③ 在右侧「行动与信息」里点侦察/清除/搜刮/招募等按钮（每人每天只能行动一次）。清空格子后可以「占领」，荒地上能改建农田/研究所/警察局。④ 所有人行动完点「进入下一天」，注意食物消耗和随机攻城。目标三选一：占领全图（警局总部格除外）建市政厅、研究 25 项科技后研制血清、或攻克警局总部逃离。"
+      content: "① 点左侧一名幸存者 → ② 点地图上的一个格子 → ③ 在右侧「行动与信息」里点侦察/清除/搜刮/招募等按钮（每人每天只能行动一次）。清空并侦察后，荒地上能改建农田/研究所/警察局。④ 所有人行动完点「进入下一天」，注意食物消耗和随机攻城。目标三选一：控制 80% 可占领区块建市政厅、研究 25 项科技后研制血清、或攻克警局总部逃离。"
     },
     {
       h4: "v1.2.2 新玩法",
@@ -468,7 +469,7 @@ const PROLOGUE_ACTS = [
     title: "幕三 · 三条路",
     body: "你们可以占满这座镇，可以做出解药，也可以抢下警局总部那架直升机。\n三条路都很难，但总得选一条。",
     routes: [
-      { t: "🏛️ 武力", b: "除警局总部外每一格都占领并翻新完，再花 10 天建市政厅。" },
+      { t: "🏛️ 武力", b: "控制可占领区块的 80%，再花 10 天建市政厅。" },
       { t: "🧪 科技", b: "把 25 项主线研究做完，派研究 ≥20 的人花 10 天做血清。" },
       { t: "🚁 逃离", b: "打到地图边缘的警局总部，守 10 天，带所有人走。" }
     ]
@@ -2737,7 +2738,7 @@ const game = {
       const days = Math.max(1, BUILDINGS[k].buildDays - Math.floor(effectiveStat(s, "construction") / 5));
       return `<button ${(full || noMat) ? "disabled" : 'class="primary"'} onclick="game.startBuild('${k}')">${BUILDINGS[k].name} · ${eff} 建材${eff < cost ? `（图纸 -${cost - eff}）` : ""} · ${days}天 · ${buildCapText(k)}${full ? " · 已达上限" : ""}${noMat ? ` · 建材 ${state.mat||0}/${eff}` : ""}</button>`;
     }).join("");
-    openModal("改建建筑", `<div class="row">我方建材 <b>🧱 ${state.mat||0}/${matCap()}</b> · 选择要改建为的建筑类型（上限只约束建造，野外占领可超出）：</div><div class="choices">${rows}</div>`);
+    openModal("改建建筑", `<div class="row">我方建材 <b>🧱 ${state.mat||0}/${matCap()}</b> · 选择要改建为的建筑类型（上限只约束建造；野外建筑清空+侦察后直接可用）：</div><div class="choices">${rows}</div>`);
   },
   openRebuildMenu() {
     const c = selectedCell();
@@ -2822,7 +2823,7 @@ const game = {
     if (!canAct(s) || !c || !isControlled(c) || (c.building && c.building !== "ruin") || !BUILDINGS[k]) return;
     if (BUILDINGS[k].wildOnly) return;
     if (!canBuildType(k)) {
-      log(`已达到${BUILDINGS[k].name}建造上限（${buildCapText(k)}）。野外占领同类不受此限制。`, "warn");
+      log(`已达到${BUILDINGS[k].name}建造上限（${buildCapText(k)}）。野外已控制的同类建筑不受此限制。`, "warn");
       closeModal();
       return;
     }
@@ -2850,7 +2851,7 @@ const game = {
     if (BUILDINGS[k] && BUILDINGS[k].wildOnly) return;
     if (c.building === k) { closeModal(); return; }
     if (!canBuildType(k)) {
-      log(`已达到${BUILDINGS[k].name}建造上限（${buildCapText(k)}），不能改造过去。野外占领同类不受此限制。`, "warn");
+      log(`已达到${BUILDINGS[k].name}建造上限（${buildCapText(k)}），不能改造过去。野外已控制的同类建筑不受此限制。`, "warn");
       closeModal();
       return;
     }
@@ -4482,12 +4483,11 @@ window.onboardDismiss = onboardDismiss;
 
 // ---------- 第2天建造引导 ----------
 const BUILD_GUIDE_STEPS = [
-  { sel: "#map", wait: "clearedCell", btn: "地图格子（已清空）", text: "先点一块「已清空」的格子（地图上显示「可搜刮/回收」）。" },
-  { sel: "#selection-info", wait: "claim", btn: "占领", text: "点「占领」，把它变成自己的地块。" },
-  { sel: "#survivor-list", wait: "other", btn: "左侧幸存者", text: "换一名还没行动的幸存者（占领已用掉刚才那位的行动）。" },
-  { sel: "#selection-info", wait: "toRuin", btn: "拆平", text: "如果显示「🚧 待翻新」，点「拆平」把它变回荒地；已经是荒地就继续。" },
-  { sel: "#survivor-list", wait: "other", btn: "左侧幸存者", text: "再换一名还没行动的幸存者。" },
-  { sel: "#selection-info", wait: "buildFarm", btn: "改建 → 农田", text: "点「改建」→ 选「农田」。农田 3 天后建成，派「种植」手产粮。" },
+  { sel: "#map", wait: "clearedCell", btn: "地图格子（已清空）", text: "先点一块「已清空」的格子（地图上显示「可搜刮」）。" },
+  { sel: "#survivor-list", wait: "other", btn: "左侧幸存者", text: "选一名还没行动的幸存者。" },
+  { sel: "#selection-info", wait: "scouted", btn: "侦察", text: "点「侦察」，把这格变成可操作（已清空+已侦察才能改建/驻扎）。" },
+  { sel: "#survivor-list", wait: "other", btn: "左侧幸存者", text: "换一名还没行动的幸存者来建造。" },
+  { sel: "#selection-info", wait: "buildFarm", btn: "改建 / 改造建筑 → 农田", text: "点「改建」（荒地/空地）或「改造建筑」（已有建筑），目标选「农田」。3 天后建成，派「种植」手产粮。" },
 ];
 let buildIdx = -1;
 let buildClaimer = null;
@@ -4499,12 +4499,6 @@ function startBuildGuide() {
 }
 function showBuildGuideStep() {
   let step = BUILD_GUIDE_STEPS[buildIdx];
-  // 已经是荒地的，直接跳过「拆平」这一步
-  while (step && step.wait === "toRuin") {
-    const cc = state.selectedCellId != null ? getCell(state.selectedCellId) : null;
-    if (cc && cc.type === "occupied" && cc.building === "ruin") { buildIdx++; step = BUILD_GUIDE_STEPS[buildIdx]; }
-    else break;
-  }
   if (!step) { endBuildGuide(); return; }
   const footer = `<div class="onboard-progress"><i style="width:${Math.round((buildIdx + 1) / BUILD_GUIDE_STEPS.length * 100)}%"></i></div>
     <div style="margin-top:8px;font-size:12px;color:#9aa3b8;">完成操作后自动继续 · <a href="#" onclick="endBuildGuide();return false;" style="color:#e8c07a;">跳过</a></div>`;
@@ -4520,12 +4514,11 @@ function checkBuildGuideProgress() {
   const c = state.selectedCellId != null ? getCell(state.selectedCellId) : null;
   const sid = state.selectedSurvivorId;
   let ok = false;
-  if (step.wait === "clearedCell") ok = !!(c && c.type !== "occupied" && c.cleared);
-  else if (step.wait === "claim") {
-    ok = !!(c && c.type === "occupied" && sid != null);
+  if (step.wait === "clearedCell") ok = !!(c && c.type !== "occupied" && c.type !== "forest" && c.cleared);
+  else if (step.wait === "scouted") {
+    ok = !!(c && c.scouted && c.cleared);
     if (ok) buildClaimer = sid;
-  } else if (step.wait === "toRuin") ok = !!(c && c.type === "occupied" && c.building === "ruin");
-  else if (step.wait === "other") {
+  } else if (step.wait === "other") {
     const sv = sid != null ? getSurvivor(sid) : null;
     ok = !!(sv && sid !== buildClaimer && !sv.task && !sv.actedToday && sv.status !== "dead");
   }
