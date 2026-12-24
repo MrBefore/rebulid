@@ -333,6 +333,7 @@ const LOG_KEEP_DAYS = 3;
 const LOG_FOLD_LINES = 5;
 const LOG_BAD_KEEP = 10;
 let logExpanded = false;
+let ambushFeedback = null; // v1.4：突袭结果提示（弹窗内显示，点开突袭时清空）
 
 function log(msg, type="") {
   state.log.unshift({day: state.day, msg, type});
@@ -362,41 +363,11 @@ function renderLog() {
 const V122_GUIDE = "特性：每人初始 1 个，点数到 15 觉醒第二个。商人每 3 天来一次，可买装备/兑换资源。心情 10 点一档影响属性。";
 const V13_GUIDE = "野外建筑：清空+侦察后直接可用（无需占领/翻新），稀有度越高僵尸越强。建材：清除、搜刮、伐木、拆房、商人可得。";
 
-const TUTORIAL_STORY = {
-  title: "重建僵尸大陆 · 开篇剧情",
-  sections: [
-    {
-      h4: "世界背景",
-      content: "当僵尸病毒席卷全城，人们被迫撤离，留下的只有一栋栋空荡荡的大楼与满街的僵尸。你是少数幸存者之一，带领队友返回废城，不再是为了逃生，而是为了重建。"
-    },
-    {
-      h4: "初始状况",
-      content: "安全区：废城东南角的一栋三层住宅楼，1层作为据点，2-3层尚可居住。初始幸存者：4人，各有专长（勘探、医疗、武装、建筑）。资源储备：简陋的食物储备、临时搭建的庇护所、有限的武器。威胁：周围街区的游荡僵尸，以及更深处的“精英僵尸”。"
-    },
-    {
-      h4: "怎么玩（30秒）",
-      content: "① 点左侧一名幸存者 → ② 点地图上的一个格子 → ③ 在右侧「行动与信息」里点侦察/清除/搜刮/招募等按钮（每人每天只能行动一次）。清空并侦察后，荒地上能改建农田/研究所/警察局。④ 所有人行动完点「进入下一天」，注意食物消耗和随机攻城。目标三选一：控制 80% 可占领区块建市政厅、研究 25 项科技后研制血清、或攻克警局总部逃离。"
-    },
-    {
-      h4: "v1.2.2 新玩法",
-      content: V122_GUIDE
-    },
-    {
-      h4: "v1.3 新玩法",
-      content: V13_GUIDE
-    },
-    {
-      h4: "通关愿景",
-      content: "不再是单纯的清除，而是重建。清除所有小镇僵尸，或击败警局 boss，解锁直升机，带领幸存者走向新的天地。"
-    }
-  ]
-};
-
 const TUTORIAL_BY_DAY = [
   {
     day: 0,
     title: "第0天 · 返回阶段",
-    hint: "点左侧幸存者，再点地图格子，右侧选【侦察】或【清除】。基地 3 格已控制，树林可直接伐木。",
+    hint: "点左侧幸存者，再点地图格子，右侧选【侦察】或【清除】。基地 3 格已控制；树林要探到相邻格才会出现，出现后可直接伐木。",
     goal: "熟悉界面与地图。"
   },
   {
@@ -438,9 +409,10 @@ const TUTORIAL_BY_DAY = [
 ];
 
 const GUIDE_SECTIONS = [
-  { title: "地图与迷雾", body: "11×11 地图：核心 9×9 随机删格变成树林，外圈也是树林。灰格只可侦察/清除；树林可直接伐木。" },
+  { title: "地图与迷雾", body: "11×11 地图：核心 9×9 随机删格变成树林，外圈也是树林。灰格可【侦察】或【清除】；清除不自动侦察，仍需侦察才能搜刮/改建/驻扎。树林不直接显示，相邻格侦察/控制后才出现（中等亮度），出现后可伐木。" },
+  { title: "侦察/清除成功率", body: "侦察与清除的按钮、右侧面板都会显示当前成功率（Σ点数 vs 难度/战力）；首次侦察/首次清除必定成功；失败会在日志写明原因，可多选最多 3 人组队再试。" },
   { title: "搜刮与改建", body: "清空+侦察后可直接搜刮、改建、驻扎；建筑按类型可用（训练/种植/钓鱼/交易等）。" },
-  { title: "尸潮与防御", body: "尸潮从核心 9×9 外圈刷出。防御只算被攻格：建筑基础+本格驻扎+外援（最多2人）+科技。可提前突袭尸群。" },
+  { title: "尸潮与防御", body: "尸潮从核心 9×9 外圈刷出；可提前【突袭尸群】削弱。防御只算被攻格：建筑基础+本格驻扎+外援（最多2人）+科技；清完+侦察的荒地也可驻扎。" },
   { title: "80% 与通关", body: "控制可占领区块 80% 可建市政厅（10 天）；科技=25 项研究+血清；逃离=攻克警局总部。" },
   { title: "特性/商人/心情", body: "特性点数 15 觉醒；商人每 3 天来；心情 10 点一档影响属性。" },
   { title: "食物与建材", body: "食物上限 25+仓库×12×科技（满配≈151）。建材上限 20+仓库×5。" }
@@ -463,15 +435,15 @@ const PROLOGUE_ACTS = [
   {
     kicker: "第 1 夜",
     title: "幕二 · 第一夜",
-    body: "东南角那栋三层住宅还能住。一楼当据点，二三楼漏风，但挡得住风。\n食物够撑三天。外面的僵尸，已经闻到活人的味道了。"
+    body: "镇中心那栋三层住宅还能住。一楼当据点，二三楼漏风，但挡得住风。\n食物够撑三天。外面的僵尸，已经闻到活人的味道了。"
   },
   {
     kicker: "三条路",
     title: "幕三 · 三条路",
-    body: "你们可以占满这座镇，可以做出解药，也可以抢下警局总部那架直升机。\n三条路都很难，但总得选一条。",
+    body: "你们可以控制这座镇可占领区块的八成，可以做出解药，也可以抢下警局总部那架直升机。\n三条路都很难，但总得选一条。",
     routes: [
       { t: "🏛️ 武力", b: "控制可占领区块的 80%，再花 10 天建市政厅。" },
-      { t: "🧪 科技", b: "把 25 项主线研究做完，派研究 ≥20 的人花 10 天做血清。" },
+      { t: "🧪 科技", b: "研究 25 项科技（主线），再派研究 ≥20 的人花 10 天做血清。" },
       { t: "🚁 逃离", b: "打到地图边缘的警局总部，守 10 天，带所有人走。" }
     ]
   }
@@ -1394,7 +1366,8 @@ function maybeExplainScout() {
   state.mechanicScoutExplained = true;
   openEventCard("story", "武装侦察", "阿岩",
     "侦察不光能看清格子。咱们动作快、眼毒，还能顺手摸走点吃的，顺便把那地儿的尸群吓退几分。",
-    `<div class="row">首侦察一格：该格僵尸战力 −2~5 点，带回 4~6 食物（还可能缴获 1 发子弹）。</div>
+    `<div class="row">首侦察一格：成功率看面板/按钮（首次侦察必定成功）；成功则该格僵尸战力 −2~5 点、带回 4~6 食物，还可能缴获 1 发子弹。</div>
+      <div class="row muted" style="font-size:12px;">失败：扣当天行动 + 心情 −1；可多选最多 3 人组队提高成功率。</div>
      <div class="choices"><button class="primary" onclick="game.closeModal()">我懂了</button></div>`);
 }
 // M5：驻扎分类首触（数值按代码）
@@ -1409,7 +1382,7 @@ function maybeExplainStation(c) {
   state.mechanicStationTypesShown = true;
   const rows = STATION_TABLE.map(([b, op, eff]) => `<div class="row"><b>${b}</b> · ${op}：${eff}</div>`).join("");
   openEventCard("story", "驻扎不是站岗", "白露",
-    "驻扎不光是站岗——不同建筑的驻扎效果不一样，站上去就等于把那个人按在这个效果上。",
+    "驻扎只负责防御——站上去就把人按在这格的防守上；种田、科研、训练、钓鱼、交易走各自按钮。",
     rows + `<div class="choices"><button class="primary" onclick="game.closeModal()">知道了</button></div>`);
 }
 
@@ -1426,8 +1399,8 @@ function maybeExplainRenovate(cell) {
   if (state.mechanicRenovateShown) return;
   state.mechanicRenovateShown = true;
   openEventCard("story", "残骸翻新", "陈",
-    "守不住的建筑会变残骸——地块还在，但要花建材翻新才能恢复功能。",
-    `<div class="row">翻新成本 2/4/6 建材、2/3/5 天；也可以「拆平」变荒地。残骸期间不计入食物/建材上限，防御按 0 算。</div>
+    "基地 3 格守不住会变残骸，花建材翻新恢复；野外已操作格被攻占会变僵尸占领，清完僵尸变荒地。",
+    `<div class="row">残骸翻新成本 2/4/6 建材、2/3/5 天；也可以「拆平」变荒地。残骸期间不计入食物/建材上限，防御按 0 算；野外格被攻占不会变残骸，清完后是荒地。</div>
      <div class="choices"><button class="primary" onclick="game.closeModal()">知道了</button></div>`);
 }
 function maybeExplainMaterial() {
@@ -3005,6 +2978,7 @@ const game = {
       // 攻击成长：主导者每 3 次 +1；从属也计，但封顶 5
       gainTeamStat(team, "attack", "attackWins");
       state.morale = clamp(state.morale + 2, 0, 100);
+      onboardEvent("attack"); // v1.4 新手链：侦察→清除→搜刮（第 4/5 步）
       // v1.4：清完且已侦察的野外建筑首次可用 → 进驻事件
       if (c.scouted && wasBuilding && !wasCaptured) maybeTriggerEntryEvent(c.building, c);
     } else {
@@ -3687,24 +3661,35 @@ const game = {
       <div class="choices"><button class="primary" onclick="game.closeModal()">知道了</button></div>`);
   },
   // v1.4：提前突袭尸群——选中 1~3 名可行动队员（Ctrl 多选），耗当天行动；成功削弱该只，失败队员受伤
-  openAmbush() {
+  openAmbush(keepFeedback) {
+    if (!keepFeedback) ambushFeedback = null;
     const c = selectedCell();
     if (!c) return;
     const groups = state.siege.activeGroups.filter(g => g.cellId === c.id);
-    if (!groups.length) { log("这一格没有可以突袭的尸群。", "warn"); return; }
+    if (!groups.length) {
+      if (ambushFeedback) {
+        openModal("突袭尸群", `${ambushFeedback}<div class="row muted" style="font-size:12px;">这一格已没有尸群。</div>
+          <div class="choices"><button class="primary" onclick="game.closeModal()">关闭</button></div>`);
+        return;
+      }
+      log("这一格没有可以突袭的尸群。", "warn");
+      return;
+    }
     const team = selectedTeam();
     const okTeam = team.length >= 1 && team.length <= 3 && team.every(canOut);
     const atk = okTeam ? Math.round(teamStat(team, "attack")) : 0;
     const kindName = { fast: "快速", tank: "坦克", summon: "召唤" };
     const rows = groups.map((g, i) => {
       const pct = okTeam ? Math.round(successChance(atk, g.power)) : 0;
+      const cut = Math.round(atk * 0.6);
       return `<div class="row" style="border-top:1px solid #3a3a33;padding-top:6px;">
         <b>${i + 1}. ${kindName[g.kind] || "普通"}僵尸</b> · 战力 <b>${g.power}</b>
-        ${okTeam ? `· 成功率 <b>${pct}%</b>（攻击和 ${atk}）` : ""}
+        ${okTeam ? `· 成功率 <b>${pct}%</b>（攻击和 ${atk} vs 战力 ${g.power}）· 成功削弱 −${cut}` : ""}
         <button class="small" ${okTeam ? "" : "disabled"} onclick="game.ambush(${i})">突袭</button>
       </div>`;
     }).join("");
-    openModal("突袭尸群", `${rows}
+    const fb = ambushFeedback ? `${ambushFeedback}<div class="divider"></div>` : "";
+    openModal("突袭尸群", `${fb}${rows}
       <div class="row muted" style="font-size:12px;">先在地图上选中 1~3 名可行动幸存者（Ctrl 多选）。每次突袭耗当天行动；成功削弱该只尸群，失败队员受伤、尸群战力不变。${okTeam ? "" : "<br><b>当前未选出可行动队伍。</b>"}</div>
       <div class="choices"><button class="primary" onclick="game.closeModal()">关闭</button></div>`);
   },
@@ -3717,19 +3702,23 @@ const game = {
     const team = selectedTeam();
     if (!team.length || team.length > 3 || !team.every(canOut)) { log("需要选中 1~3 名可行动幸存者（Ctrl 多选）。", "warn"); return; }
     const atk = Math.round(teamStat(team, "attack"));
-    const pct = successChance(atk, g.power);
+    const powerBefore = g.power;
+    const pct = successChance(atk, powerBefore);
+    const names = team.map(x => x.name).join("、");
     team.forEach(s => { s.actedToday = true; });
     if (roll(pct)) {
       const cut = Math.max(0, Math.round(atk * 0.6));
       g.power -= cut;
       if (g.power <= 0) {
         state.siege.activeGroups = state.siege.activeGroups.filter(x => x !== g);
-        log(`${team.map(x=>x.name).join("、")} 突袭 (${c.x},${c.y}) 的尸群成功，将其击溃！`, "good");
+        log(`${names} 突袭 (${c.x},${c.y}) 的尸群成功，将其击溃（成功率 ${Math.round(pct)}%：攻击和 ${atk} vs 战力 ${powerBefore}，削弱 −${cut}）。`, "good");
+        ambushFeedback = `<div class="row" style="color:#9be7a8;font-weight:bold;">✅ 突袭成功：尸群被击溃！（战力 ${powerBefore} → 0，削弱 −${cut}；成功率 ${Math.round(pct)}%，攻击和 ${atk}）</div>`;
       } else {
-        log(`${team.map(x=>x.name).join("、")} 突袭 (${c.x},${c.y}) 的尸群成功，尸群战力 −${cut}（现 ${g.power}）。`, "good");
+        log(`${names} 突袭 (${c.x},${c.y}) 的尸群成功，尸群战力 −${cut}（现 ${g.power}）。`, "good");
+        ambushFeedback = `<div class="row" style="color:#9be7a8;font-weight:bold;">✅ 突袭成功：该尸群战力 ${powerBefore} → ${g.power}（削弱 −${cut}；成功率 ${Math.round(pct)}%，攻击和 ${atk}）。</div>`;
       }
     } else {
-      log(`${team.map(x=>x.name).join("、")} 突袭 (${c.x},${c.y}) 的尸群失败。`, "warn");
+      log(`${names} 突袭 (${c.x},${c.y}) 的尸群失败（成功率 ${Math.round(pct)}%：攻击和 ${atk} vs 战力 ${powerBefore}）。`, "warn");
       team.forEach(s => {
         let dmg = damageTo(s, g.power);
         if (dmg > 0 && state.tech.failNoDamage && Math.random() < 0.1) dmg = 0;
@@ -3737,9 +3726,10 @@ const game = {
         if (s.hp <= 0) { s.status = "dead"; s.hp = 0; state.morale = clamp(state.morale - 10, 0, 100); }
         log(dmg === 0 ? `${s.name} 突袭失败，但未受伤。` : `${s.name} 突袭失败并受伤（-${dmg} HP）！`, dmg === 0 ? "warn" : "bad");
       });
+      ambushFeedback = `<div class="row" style="color:#e88a8a;font-weight:bold;">❌ 突袭失败（成功率 ${Math.round(pct)}%：攻击和 ${atk} vs 战力 ${powerBefore}）：队员受伤，尸群战力不变（仍 ${g.power}）。</div>`;
     }
     renderAll();
-    if (state.siege.activeGroups.some(x => x.cellId === c.id)) this.openAmbush(); else closeModal();
+    this.openAmbush(true);
   },
   requestNextDay() {
     if (state.gameOver) return;
@@ -4398,22 +4388,23 @@ const game = {
 // 主线 1–9 步都是「做完这个动作 → 用角色台词预告下一步」；第 10/11 步是教程外延迟播报（只播一次）。
 const ONBOARD_LINES = {
   1:  { who: "阿岩", sel: "#survivor-list", btn: "左侧幸存者", text: "头儿，先点我。顶部「行动 X/4」写着今天还能动几个人。" },
-  2:  { who: "阿岩", sel: "#map",          btn: "地图格子", text: "点基地旁边那圈灰格子，先看看那边有什么。" },
-  3:  { who: "阿岩", sel: "#selection-info", btn: "侦察", text: "点「侦察」。Ctrl 多选几个人一起，成功率更高。" },
-  4:  { who: "陈",   sel: "#selection-info", btn: "搜刮", text: "侦察完了就能动手。先去搜刮？搜完就空了，别指望第二次。" },
-  5:  { who: "白露", sel: "#selection-info", btn: "驻扎", text: "驻扎只能防守——站上去，今天就不能再做别的了。" },
-  6:  { who: "陈",   sel: "#selection-info", btn: "种植", text: "农田交给我种：每轮 3 天，收一次粮，两次成功涨 1 点种植。" },
-  7:  { who: "阿岩", sel: "#selection-info", btn: "科研", text: "研究所里有活干。研究完一项，我的科研点就涨一点。" },
-  8:  { who: "白露", sel: "#selection-info", btn: "驻扎（瞭望塔）", text: "瞭望塔驻扎可防周围 9 格；驻扎时不能再侦察，侦察要单独派人。" },
-  9:  { who: "铁牛", sel: "#selection-info", btn: "驻扎（警局）", text: "警局驻扎的人，能给这一格加防御，人越多守得越稳。" },
-  10: { who: "白露", sel: "#map",          btn: "交易", text: "商人每 3 天来一次，建材和装备都能换，只收食物——别把药换了。", delayed: true },
-  11: { who: "铁牛", sel: "#log",          btn: "查看日志", text: "尸群挑目标下手：研究所、学校、警局最招恨，记得提前把人站上去。", delayed: true },
-  12: { who: "阿岩", sel: "#next-day-btn", btn: "进入下一天", text: "准备好了，头儿。开始第一天。" }
+  2:  { who: "阿岩", sel: "#map",          btn: "地图格子", text: "点基地旁边那圈格子（灰格/已显示的树林），先看看那边有什么。" },
+  3:  { who: "阿岩", sel: "#selection-info", btn: "侦察（成功率%）", text: "点「侦察」。面板和按钮会显示成功率，Ctrl 多选几个人一起更高。" },
+  4:  { who: "阿岩", sel: "#selection-info", btn: "清除（成功率%）", text: "侦察完就知道战力了。点「清除」打掉僵尸（成功率看面板/按钮）；清完这格就能搜刮/改建。" },
+  5:  { who: "陈",   sel: "#selection-info", btn: "搜刮", text: "清空+侦察后就能搜刮——搜完就空了，别指望第二次。" },
+  6:  { who: "白露", sel: "#selection-info", btn: "驻扎", text: "驻扎只能防守——站上去，今天就不能再做别的了。" },
+  7:  { who: "陈",   sel: "#selection-info", btn: "种植", text: "农田交给我种：每轮 3 天，收一次粮，两次成功涨 1 点种植。" },
+  8:  { who: "阿岩", sel: "#selection-info", btn: "科研", text: "研究所里有活干。研究完一项，我的科研点就涨一点。" },
+  9:  { who: "白露", sel: "#selection-info", btn: "驻扎（瞭望塔）", text: "瞭望塔驻扎可防周围 9 格；驻扎时不能再侦察，侦察要单独派人。" },
+  10: { who: "铁牛", sel: "#selection-info", btn: "驻扎（警局）", text: "警局驻扎的人，能给这一格加防御，人越多守得越稳。" },
+  11: { who: "白露", sel: "#map",          btn: "交易", text: "商人每 3 天来一次，建材和装备都能换，只收食物——别把药换了。", delayed: true },
+  12: { who: "铁牛", sel: "#log",          btn: "查看日志", text: "尸群挑目标下手：研究所、学校、警局最招恨，记得提前把人站上去。", delayed: true },
+  13: { who: "阿岩", sel: "#next-day-btn", btn: "进入下一天", text: "准备好了，头儿。开始第一天。" }
 };
-const ONBOARD_MAIN = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+const ONBOARD_MAIN = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const ONBOARD_BY_KEY = {
-  pickSurvivor: 2, pickCell: 3, scout: 4, scavenge: 5,
-  station: 6, plant: 7, research: 8, tower: 9, police: 10, merchant: 11
+  pickSurvivor: 2, pickCell: 3, scout: 4, attack: 5, scavenge: 6,
+  station: 7, plant: 8, research: 9, tower: 10, police: 11, merchant: 12
 };
 let onboardActive = false;
 let onboardShown = new Set();
@@ -4476,7 +4467,7 @@ function showOnboardLine(n) {
       <div class="avatar">${line.who.slice(-1)}</div>
       <div><b style="color:var(--accent2);">${line.who}</b><div style="margin-top:2px;">「${line.text}」</div></div>
     </div>`;
-  showGuideTip(line.sel, `${n}/12`, html, footer);
+  showGuideTip(line.sel, `${n}/${Object.keys(ONBOARD_LINES).length}`, html, footer);
 }
 // 动作首次发生时调用；主链只在教程期间生效，10/11 步教程结束后也能补播一次
 function onboardEvent(key) {
@@ -4499,7 +4490,7 @@ function finishOnboarding(withLastLine) {
   onboardActive = false;
   state.onboardDone = true;
   if (withLastLine && wasActive) {
-    showOnboardLine(12);
+    showOnboardLine(13);
     setTimeout(() => {
       ["onboard-spot", "onboard-tip", "onboard-arrow"].forEach(id => { const el = $(id); if (el) el.remove(); });
     }, 3600);
@@ -4524,9 +4515,9 @@ window.onboardDismiss = onboardDismiss;
 
 // ---------- 第2天建造引导 ----------
 const BUILD_GUIDE_STEPS = [
-  { sel: "#map", wait: "clearedCell", btn: "地图格子（已清空）", text: "先点一块「已清空」的格子（地图上显示「可搜刮」）。" },
+  { sel: "#map", wait: "clearedCell", btn: "地图格子（已清空）", text: "先点一块已清除的格子（地图上显示「可搜刮」或「已清除 · 待侦察」）。" },
   { sel: "#survivor-list", wait: "other", btn: "左侧幸存者", text: "选一名还没行动的幸存者。" },
-  { sel: "#selection-info", wait: "scouted", btn: "侦察", text: "点「侦察」，把这格变成可操作（已清空+已侦察才能改建/驻扎）。" },
+  { sel: "#selection-info", wait: "scouted", btn: "侦察（成功率%）", text: "点「侦察」，把这格变成可操作（已清空+已侦察才能改建/驻扎）。" },
   { sel: "#survivor-list", wait: "other", btn: "左侧幸存者", text: "换一名还没行动的幸存者来建造。" },
   { sel: "#selection-info", wait: "buildFarm", btn: "改建 / 改造建筑 → 农田", text: "点「改建」（荒地/空地）或「改造建筑」（已有建筑），目标选「农田」。3 天后建成，派「种植」手产粮。" },
 ];
@@ -4604,9 +4595,10 @@ function showScoutResult(c, s) {
   const suggestion = c.zombie > 0
     ? (pct >= 60 ? "可以清除。" : "成功率偏低，建议换攻击更高的人或组队。")
     : "已清空，侦察后可直接搜刮/改建。";
+  const firstAtk = state.stats.attack === 0;
   openModal("侦察结果", `
     <div class="row"><b>坐标 (${c.x},${c.y})</b> · 僵尸战力 <b>${c.zombie}</b></div>
-    <div class="row">${s.name} 清除成功率约 <b>${pct}%</b>。${suggestion}</div>
+    <div class="row">${s.name} 清除成功率约 <b>${pct}%</b>${firstAtk ? "（首次清除必定成功 100%）" : ""}。${suggestion}</div>
     <div class="choices"><button class="primary" onclick="game.closeModal()">知道了</button></div>
   `);
 }

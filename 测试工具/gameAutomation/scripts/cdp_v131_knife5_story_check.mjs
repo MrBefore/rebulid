@@ -1,4 +1,4 @@
-// 刀 5 验收（P1）：开篇三幕 + 12 步动作触发引擎 + 三套结局尾声
+// 刀 5 验收（P1）：开篇三幕 + 13 步动作触发引擎 + 三套结局尾声
 // 用法：$env:GAME_DIR="D:\Work\重建僵尸大陆\v1.3.1"; $env:GAME_FILE="game_v1.3.1.html"
 //   node scripts/cdp_v131_knife5_story_check.mjs
 import { openGame, createChecker, sleep } from "./lib/cdpHarness.mjs";
@@ -18,21 +18,21 @@ try {
     const k = Object.keys(t.ONBOARD_LINES);
     return { n: k.length, complete: Object.values(t.ONBOARD_LINES).every(l => l.who && l.sel && l.text) };
   })()`);
-  check("① 12 步台词表完整（12 条，who/sel/text 齐全）", lines.n === 12 && lines.complete, `条数 ${lines.n}`);
+  check("① 13 步台词表完整（13 条，who/sel/text 齐全）", lines.n === 13 && lines.complete, `条数 ${lines.n}`);
 
   // ② 动作首次触发：主线 1–9 各触发一次、重复触发不重复播
   const trig = await game.eval(`(() => {
     const t = window.__test, s = t.state();
     s.onboardSeen = {}; s.onboardDone = false;
     t.onboardTest.start();
-    const keys = ["pickSurvivor","pickCell","scout","scavenge","station","plant","research","tower"];
+    const keys = ["pickSurvivor","pickCell","scout","attack","scavenge","station","plant","research","tower"];
     keys.forEach(k => t.onboardTest.fire(k));
     const seen1 = Object.keys(s.onboardSeen).slice().sort((a,b)=>a-b);
     t.onboardTest.fire("scout");
     return { seen1, seen2: Object.keys(s.onboardSeen).slice().sort((a,b)=>a-b), done: s.onboardDone };
   })()`);
-  check("② 动作首次触发登记（2–9 步都记到 onboardSeen）",
-    ["2","3","4","5","6","7","8","9"].every(k => trig.seen1.includes(k)), JSON.stringify(trig.seen1));
+  check("② 动作首次触发登记（2–10 步都记到 onboardSeen）",
+    ["2","3","4","5","6","7","8","9","10"].every(k => trig.seen1.includes(k)), JSON.stringify(trig.seen1));
   check("② 重复触发不会重复登记", JSON.stringify(trig.seen1) === JSON.stringify(trig.seen2));
 
   // ③ 主线走完 1–9 → onboardDone（12 步台词在完成时播）
@@ -40,24 +40,24 @@ try {
     const t = window.__test, s = t.state();
     s.onboardSeen = {}; s.onboardDone = false;
     t.onboardTest.start();
-    ["pickSurvivor","pickCell","scout","scavenge","station","plant","research","tower"].forEach(k => t.onboardTest.fire(k));
-    const r = { done: s.onboardDone, seen12: !!s.onboardSeen[12] };
+    ["pickSurvivor","pickCell","scout","attack","scavenge","station","plant","research","tower"].forEach(k => t.onboardTest.fire(k));
+    const r = { done: s.onboardDone, seen13: !!s.onboardSeen[13] };
     t.onboardTest.stop();
     return r;
   })()`);
-  check("③ 主线 1–9 全部触发 → 教程完成并播第 12 步", complete.done === true && complete.seen12 === true, JSON.stringify(complete));
+  check("③ 主线 1–10 全部触发 → 教程完成并播第 13 步", complete.done === true && complete.seen13 === true, JSON.stringify(complete));
 
   // ④ 延迟播报：教程结束后，警局(10)/商人(11) 仍能补播一次
   const delayed = await game.eval(`(() => {
     const t = window.__test, s = t.state();
     s.onboardDone = true; s.onboardSeen = {};
     t.onboardEvent("police");
-    const a = !!s.onboardSeen[10];
+    const a = !!s.onboardSeen[11];
     t.onboardEvent("police");
     t.onboardEvent("merchant");
-    return { a, b: !!s.onboardSeen[11], still: !!s.onboardSeen[10] };
+    return { a, b: !!s.onboardSeen[12], still: !!s.onboardSeen[11] };
   })()`);
-  check("④ 教程结束后 10/11 步仍补播一次", delayed.a && delayed.b, JSON.stringify(delayed));
+  check("④ 教程结束后 11/12 步仍补播一次", delayed.a && delayed.b, JSON.stringify(delayed));
 
   // ⑤ 三套结局尾声：标题/正文/统计行/不可关闭
   const ending = await game.eval(`(() => {
@@ -177,13 +177,13 @@ try {
   check("⑦ 幕三有三张路卡（不是选择按钮）", routeCards === 3, `路卡 ${routeCards}`);
   await clickLabel("开始游戏"); await sleep(500);
   const tip = await g2.eval(`(() => { const t = document.getElementById("onboard-tip"); return t ? t.innerText.replace(/\\s+/g," ") : ""; })()`);
-  check("⑦ 开始游戏后出现第 1 步气泡（阿岩台词）", /1\/12/.test(tip) && /阿岩/.test(tip) && /先点我/.test(tip), tip.slice(0, 80));
+  check("⑦ 开始游戏后出现第 1 步气泡（阿岩台词）", /1\/13/.test(tip) && /阿岩/.test(tip) && /先点我/.test(tip), tip.slice(0, 80));
 
   // 点一名幸存者 → 第 2 步
   await g2.eval(`document.querySelector(".survivor-card").click()`);
   await sleep(350);
   const tip2 = await g2.eval(`(() => { const t = document.getElementById("onboard-tip"); return t ? t.innerText.replace(/\\s+/g," ") : ""; })()`);
-  check("⑦ 首次选人触发第 2 步（地图提示）", /2\/12/.test(tip2) && /灰格子/.test(tip2), tip2.slice(0, 80));
+  check("⑦ 首次选人触发第 2 步（地图提示）", /2\/13/.test(tip2) && /灰格/.test(tip2), tip2.slice(0, 80));
 
   const errs = await g2.eval(`(window.__errs || []).length`);
   check("⑦ 无未捕获 JS 异常", errs === 0, `errors=${errs}`);

@@ -253,5 +253,36 @@ try {
   check("K5 清除失败日志写明成功率与建议",
     /失败（成功率 \d+%：Σ攻击 1 vs 战力 30）/.test(K.failLog) && /组队|提升攻击/.test(K.failLog), K.failLog);
 
+  // L. 突袭尸群结果反馈：弹窗内显示成功/失败与战力变化
+  const L = await game.eval(`(() => {
+    const T = window.__test; T.newGame(); T.closeModal();
+    const s = T.state();
+    const hero = s.survivors[0]; hero.attack = 10; hero.traits = []; hero.equipment = { weapon: null, armor: null, other: null };
+    s.morale = 58;
+    const cell = s.map.find(c => c.type !== "forest" && !c.isBase && !c.isPoliceHQ);
+    s.siege.activeGroups = [{ cellId: cell.id, power: 20, kind: "normal", moveEvery: 2, moveTimer: 0, targetCellId: null }];
+    s.selectedSurvivorId = hero.id; s.selectedSurvivorIds = [hero.id]; s.selectedCellId = cell.id;
+    const oldR = Math.random; Math.random = () => 0;
+    let okText = "";
+    try { T.game.openAmbush(); T.game.ambush(0); okText = (document.querySelector("#modal") || {}).innerText || ""; } finally { Math.random = oldR; }
+    const afterPower = s.siege.activeGroups[0] ? s.siege.activeGroups[0].power : 0;
+    T.newGame(); T.closeModal();
+    const s2 = T.state();
+    const h2 = s2.survivors[0]; h2.attack = 1; h2.traits = []; h2.equipment = { weapon: null, armor: null, other: null };
+    s2.morale = 58;
+    const c2 = s2.map.find(c => c.type !== "forest" && !c.isBase && !c.isPoliceHQ);
+    s2.siege.activeGroups = [{ cellId: c2.id, power: 30, kind: "normal", moveEvery: 2, moveTimer: 0, targetCellId: null }];
+    s2.selectedSurvivorId = h2.id; s2.selectedSurvivorIds = [h2.id]; s2.selectedCellId = c2.id;
+    const oldR2 = Math.random; Math.random = () => 0.999;
+    let failText = "";
+    try { T.game.openAmbush(); T.game.ambush(0); failText = (document.querySelector("#modal") || {}).innerText || ""; } finally { Math.random = oldR2; }
+    const failPower = s2.siege.activeGroups[0] ? s2.siege.activeGroups[0].power : -1;
+    return { okText, afterPower, failText, failPower };
+  })()`);
+  check("L1 突袭成功弹窗显示结果与削弱", /突袭成功/.test(L.okText) && /削弱 −\d+/.test(L.okText) && L.afterPower === 14,
+    JSON.stringify({ afterPower: L.afterPower, text: L.okText.slice(0, 120) }));
+  check("L2 突袭失败弹窗显示失败原因且战力不变", /突袭失败/.test(L.failText) && /尸群战力不变/.test(L.failText) && L.failPower === 30,
+    JSON.stringify({ failPower: L.failPower, text: L.failText.slice(0, 120) }));
+
   if (!summary("v1.4 规则")) process.exitCode = 1;
 } finally { await game.close(); }
