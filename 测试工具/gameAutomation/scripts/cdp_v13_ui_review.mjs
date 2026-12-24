@@ -100,9 +100,9 @@ try {
   await game.eval(`game.openTutorial()`);
   await sleep(200);
   const tut = await game.eval(`(() => { const m = document.querySelector('#modal'); return { shown: getComputedStyle(document.querySelector('#modal-mask')).display !== 'none',
-    hasV13: /v1\\.3|野外建筑/.test(m.innerText), hasX: !!m.querySelector('.modal-x'), text: m.innerText.slice(0, 80) }; })()`);
+    hasV13: /地图与迷雾|尸潮与防御|搜刮与改建/.test(m.innerText), hasX: !!m.querySelector('.modal-x'), text: m.innerText.slice(0, 80) }; })()`);
   await shot("v13_ui_5_guide.png");
-  check("指引弹窗含 v1.3 野外建筑页且有 ✕", tut.shown && tut.hasV13 && tut.hasX, JSON.stringify(tut).slice(0, 160));
+  check("指引弹窗含 v1.4 分条指引且有 ✕", tut.shown && tut.hasV13 && tut.hasX, JSON.stringify(tut).slice(0, 160));
   await game.eval(`game.closeModal()`);
 
   // 选人 + 选格

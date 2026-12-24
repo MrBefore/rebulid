@@ -13,7 +13,7 @@ try {
 
   // 1. 版本 / 初始状态
   const title = await game.eval(`document.title`);
-  check("版本标题 v1.3", /v1\.3/.test(title), title);
+  check("版本标题 v1.3/v1.4", /v1\.(3|4)/.test(title), title);
 
   const st0 = await t(`const s=T.state(); return {day:s.day, morale:s.morale, mat:s.mat, matCap:T.matCap(), base:s.map.filter(c=>c.isBase).map(c=>c.building).sort().join(","), bar:s.map.some(c=>c.type==='occupied'&&c.building==='bar')};`);
   check("初始建材 8 / 上限 25", st0.mat === 8 && st0.matCap === 25, JSON.stringify(st0));
@@ -38,6 +38,7 @@ try {
       for (const c of m){
         if (c.isBase) { if (c.building!=='housing'&&c.building!=='warehouse'&&c.building!=='watchtower') bad++; continue; }
         if (c.isPoliceHQ) { if (c.building!=='police_hq') bad++; continue; }
+        if (c.type==='forest') continue; // v1.4：树林不参与野外建筑密度
         den++;
         if (c.building) { b++; typeCount[c.building]=(typeCount[c.building]||0)+1; }
       }
@@ -172,6 +173,7 @@ try {
     T.maybeTriggerEntryEvent('farm', s.map[0]);
     const posFlag=s.visitedEvents.farm; const posed=document.querySelector('#modal') && document.querySelector('#modal').innerText.includes('进驻');
     Math.random=old;
+    s.food=0; // v1.4：食物上限 37，先清零避免 +10 被上限截断
     const f0=s.food; T.game.entryChoice('farm','pos','A'); const foodGain=s.food-f0;
     s.visitedEvents={}; Math.random=()=>0.9; T.maybeTriggerEntryEvent('hospital', s.map[0]); Math.random=old;
     const negFlag=s.visitedEvents.hospital;
@@ -194,19 +196,25 @@ try {
     return {ids:['matTruck','matTrader','matSite','matBlueprint','matCollapse','matTheft','matDogs'].join(',')};`);
   check("7 个建材事件已接入", mev.ids.split(",").length === 7, mev.ids);
 
-  // 15. 全占口径（🚧 不算）+ 训练 3 天
+  // 15. v1.4 80% 口径（可占领区块的 80%；残骸/未侦察不算）+ 训练 3 天
   const occ = await t(`
     T.newGame(); const s=T.state();
-    const cells=s.map.filter(c=>!c.isPoliceHQ);
-    cells.forEach(c=>{ c.type='occupied'; c.cleared=true; c.pendingRenovation=false; c.building=c.building||'farm'; });
-    const before=T.allButHQOccupied();
-    cells[0].pendingRenovation=true;
+    const all=s.map.filter(c=>c.type!=='forest' && !c.isPoliceHQ);
+    all.forEach(c=>{ if(c.isBase) return; c.type='zombie'; c.cleared=false; c.scouted=false; c.pendingRenovation=false; c.zombie=0; });
+    const N=T.conquerableCount(), TH=Math.ceil(N*0.8);
+    const others=all.filter(c=>!c.isBase);
+    for (let i=0;i<TH-4;i++){ others[i].cleared=true; others[i].scouted=true; }
+    const below=T.allButHQOccupied();
+    others[TH-4].cleared=true; others[TH-4].scouted=true;
+    const atThreshold=T.allButHQOccupied();
+    const baseCell=s.map.find(c=>c.isBase);
+    baseCell.pendingRenovation=true;
     const withPending=T.allButHQOccupied();
-    cells[0].pendingRenovation=false;
+    baseCell.pendingRenovation=false;
     const afterRenovate=T.allButHQOccupied();
-    return {before, withPending, afterRenovate};`);
-  check("全占：全部翻新完 → true", occ.before === true, JSON.stringify(occ));
-  check("全占：1 格待翻新 → false，翻新后 → true", occ.withPending === false && occ.afterRenovate === true, JSON.stringify(occ));
+    return {below, atThreshold, withPending, afterRenovate, N, TH};`);
+  check("80% 门槛：差 1 格 → false；达 80% → true", occ.below === false && occ.atThreshold === true, JSON.stringify(occ));
+  check("80% 门槛：达标后又变残骸 → false，翻新后 → true", occ.withPending === false && occ.afterRenovate === true, JSON.stringify(occ));
 
   const tr = await t(`
     T.newGame(); const s=T.state();

@@ -27,7 +27,7 @@ let SUITES = [
 ];
 
 // v1.2.2 的装备显示改为浮窗：用详情测试替换旧显示测试
-const isV122 = /v1\.2\.2|v1\.3/.test(process.env.GAME_FILE || "");
+const isV122 = /v1\.2\.2|v1\.3|v1\.4/.test(process.env.GAME_FILE || "");
 if (isV122) {
   SUITES = SUITES.filter(s => s.file !== "cdp_v121_stat_display_test.mjs");
   SUITES.push({ name: "详情", file: "cdp_v122_detail_test.mjs" });

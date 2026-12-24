@@ -69,6 +69,9 @@ try {
       guide ? `教程 ${seq[idx].at}ms → 指引 ${guide.at}ms（间隔 ${guide.at - seq[idx].at}ms）` : "之后没有指引领取");
 
     // 5) 点掉教程，再进一天 → 指引应补上（只让位一天）
+    // v1.4 攻城教学拆 2 页：先翻页再关
+    await game.eval(`(() => { const b=[...document.querySelectorAll('#modal button')].find(x=>x.innerText.includes('下一页')); if(b) b.click(); return !!b; })()`);
+    await sleep(200);
     await game.eval(`(() => { const b=[...document.querySelectorAll('#modal button')].find(x=>x.innerText.includes('知道了')); if(b) b.click(); return !!b; })()`);
     await sleep(300);
     await game.eval(`window.game.nextDay()`);

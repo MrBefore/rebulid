@@ -1,10 +1,10 @@
-// 刀 1 验收：防御与攻城口径（单格防御 / 破格残骸 / 加权目标 / 防御成长）
+// 刀 1 验收（v1.4 口径）：防御与攻城口径（单格防御 / 破格残骸 / 加权目标 / 防御成长 / 固定外圈刷怪 / 动态 K）
 // 用法（在 测试工具\gameAutomation 下）：
-//   $env:GAME_DIR="D:\Work\重建僵尸大陆\v1.3.1"; $env:GAME_FILE="game_v1.3.1.html"
+//   $env:GAME_DIR="D:\Work\重建僵尸大陆\v1.4"; $env:GAME_FILE="game_v1.4.html"
 //   node scripts/cdp_v131_knife1_siege_check.mjs
 import { openGame, createChecker } from "./lib/cdpHarness.mjs";
 
-const g = await openGame();
+const g = await openGame({ query: "?test=1&seed=20261224" });
 const { check, summary } = createChecker();
 
 // 页面内沙盘工具：重置新局 + 清图 + 造格/放僵尸群/驻扎（只在测试里用）
@@ -15,24 +15,34 @@ await g.eval(`(() => {
       const s = t.state();
       s.day = 100; s.food = 5000; s.morale = 100; s.eventNextIn = 999; s.siege.nextIn = 999;
       s.siege.activeGroups = [];
+      // v1.4：除基地 3 格外，全部还原成未侦察/未清除的野外格（不形成 controlled 岛）
       s.map.forEach(c => {
-        if (c.isBase) return;
-        if (c.type === "occupied") { c.type = "zombie"; c.building = null; c.pendingRenovation = false; }
-        c.cleared = true; c.zombie = 1; c.explored = true; c.scouted = true;
+        if (c.isBase || c.type === "forest" || c.isPoliceHQ) return;
+        c.type = "zombie"; c.building = null; c.pendingRenovation = false;
+        c.cleared = false; c.scouted = false; c.zombie = 1; c.explored = false;
       });
       return s;
     },
     cell(s, x, y) { return s.map.find(c => c.x === x && c.y === y); },
+    // v1.4 测试用「我方建筑格」（type=occupied，被破走残骸——等价于基地格）
     occupy(s, x, y, building) {
       const c = this.cell(s, x, y);
       c.type = "occupied"; c.building = building; c.pendingRenovation = false;
       c.cleared = true; c.zombie = 0; c.explored = true; c.scouted = true;
-      c.buildProject = null; c.isBase = false;
+      c.buildProject = null; c.isBase = false; c.isPoliceHQ = false;
+      return c;
+    },
+    // v1.4 野外可操作格（清空+侦察）——被破后僵尸占领、不直接变残骸
+    wild(s, x, y, building) {
+      const c = this.cell(s, x, y);
+      c.type = "zombie"; c.building = building || null; c.pendingRenovation = false;
+      c.cleared = true; c.zombie = 0; c.scouted = true; c.explored = true;
+      c.buildProject = null; c.isBase = false; c.isPoliceHQ = false;
       return c;
     },
     group(s, x, y, power, targetId) {
       const c = this.cell(s, x, y);
-      c.type = "zombie"; c.cleared = true; c.zombie = 1;
+      c.type = "zombie"; c.cleared = false; c.zombie = 1; c.scouted = false;
       const grp = { cellId: c.id, power, moveEvery: 1, moveTimer: 0, targetCellId: targetId };
       s.siege.activeGroups = [grp];
       return grp;
@@ -111,7 +121,6 @@ const r4 = await g.eval(`(() => {
   const after3 = sv.defense, grow3 = sv.defGrow, wins3 = sv.defWins;
   for (let i = 0; i < 3; i++) { H.group(s, 0, 1, 5, farm.id); t.game.nextDay(); }
   const after6 = sv.defense, grow6 = sv.defGrow;
-  // 封顶：成长已 10 次，再守 3 次不再涨
   sv.defGrow = 10; sv.defWins = 0;
   const beforeCap = sv.defense;
   for (let i = 0; i < 3; i++) { H.group(s, 0, 1, 5, farm.id); t.game.nextDay(); }
@@ -124,13 +133,16 @@ check("④ 再守 3 波再 +1（每 3 次一轮）", r4.after6 === r4.before + 2
 check("④ 成长到 10 次后封顶不再涨", r4.afterCap === r4.beforeCap,
   `defGrow=10 后守 3 次：${r4.beforeCap}→${r4.afterCap}（defWins=${r4.winsCap}）`);
 
-// ⑤ 同一波 3 只不会全打同一格（抽目标 500 波）；欲望偏置：研究所 > 住宿
+// ⑤ 同一波 3 只不会全打同一格（抽目标 500 波）；欲望偏置：研究所 > 农田 > 住宿
 const r5 = await g.eval(`(() => {
   const H = window.__k1, t = window.__test;
   const s = H.seed();
   H.occupy(s, 1, 1, "lab");
   H.occupy(s, 2, 2, "farm");
   H.occupy(s, 6, 6, "school");
+  // v1.4：测试只留这三格 + 基地 3 格作为目标池（清掉随机野外建筑被误当目标的干扰）
+  s.map.forEach(c => { if (!c.isBase && c.type === "occupied") { c.building = "ruin"; } });
+  H.occupy(s, 1, 1, "lab"); H.occupy(s, 2, 2, "farm"); H.occupy(s, 6, 6, "school");
   let viol = 0, nulls = 0;
   const byBuilding = {};
   for (let w = 0; w < 500; w++) {
@@ -146,11 +158,11 @@ const r5 = await g.eval(`(() => {
   return { viol, nulls, byBuilding };
 })()`);
 check("⑤ 同波同格 ≤2 只（跑 500 波无违例）", r5.viol === 0, `违例 ${r5.viol}`);
-check("⑤ 目标按欲望加权（研究所 > 农田 > 住宿/瞭望塔）",
+check("⑤ 目标按欲望加权（研究所 > 农田 > 住宿）",
   r5.byBuilding.lab > r5.byBuilding.farm && r5.byBuilding.farm > (r5.byBuilding.housing || 0),
   JSON.stringify(r5.byBuilding));
 
-// ⑥ 路上遇到第一个占领格就停下打（不改扑远处目标）
+// ⑥ 路上遇到第一个可操作格就停下打（不改扑远处目标）
 const r6 = await g.eval(`(() => {
   const H = window.__k1, t = window.__test;
   const s = H.seed();
@@ -161,7 +173,7 @@ const r6 = await g.eval(`(() => {
   return { farPend: far.pendingRenovation, midPend: mid.pendingRenovation,
            groups: s.siege.activeGroups.length, log: H.logTail(3) };
 })()`);
-check("⑥ 撞上路上第一个占领格就停下打（远处目标未被打）",
+check("⑥ 撞上路上第一个可操作格就停下打（远处目标未被打）",
   r6.midPend === true && r6.farPend === false,
   `路中格破=${r6.midPend} 远目标破=${r6.farPend}`);
 
@@ -225,26 +237,26 @@ check("⑨ 警局驻人后本格防御 ×1.15", rawWithMan > 0 && r9.withMan.pow
 check("⑨ 残骸格防御 = 0", r9.ruinPower === 0, `实际 ${r9.ruinPower}`);
 check("⑨ 地图 tooltip 显示该格防御拆项", /防御 \d+（建筑 \d+ \+ 驻扎 \d+ \+ 科技 \d+/.test(r9.tip || ""), r9.tip);
 
-// ⑩ 旧档兼容：攻城群目标指向僵尸格 → 载入后置空（走最近占领格兜底）
+// ⑩ 旧档兼容：攻城群目标指向未控制格 → 载入后置空（走最近可操作格兜底）
 const r10 = await g.eval(`(() => {
   const H = window.__k1, t = window.__test;
   const s = H.seed();
-  const zombieCell = H.cell(s, 0, 0);
+  const zombieCell = H.cell(s, 2, 2);
   s.siege.activeGroups = [{ cellId: zombieCell.id, power: 5, moveEvery: 1, moveTimer: 0, targetCellId: zombieCell.id }];
   const clone = JSON.parse(JSON.stringify(s));
   t.applyLoadedState(clone);
   const g0 = window.__test.state().siege.activeGroups[0];
   return { before: zombieCell.id, after: g0 ? g0.targetCellId : "no-group" };
 })()`);
-check("⑩ 旧档目标指向僵尸格 → 载入后置空", r10.after === null, `targetCellId ${r10.before}→${r10.after}`);
+check("⑩ 旧档目标指向未控制格 → 载入后置空", r10.after === null, `targetCellId ${r10.before}→${r10.after}`);
 
 // ⑪ 1A：相邻格驻扎可支援本格（本格 100%，外援最多 2 人）
 const r11 = await g.eval(`(() => {
   const H = window.__k1, t = window.__test;
   const s = H.seed();
   s.morale = 58;
-  const housing = H.cell(s, 4, 4);
-  const wh = H.cell(s, 3, 4);
+  const housing = H.cell(s, 5, 5); // 基地 住宿
+  const wh = H.cell(s, 4, 5);      // 基地 仓库
   wh.type = "occupied"; wh.building = "warehouse"; wh.pendingRenovation = false;
   const sv = s.survivors[0]; sv.status = "alive"; sv.defense = 8;
   sv.traits = []; sv.equipment = { weapon: null, armor: null, other: null };
@@ -255,26 +267,25 @@ const r11 = await g.eval(`(() => {
 check("⑪ 驻扎外援：相邻格驻扎可支援本格（1A）",
   r11.own === 0 && r11.ext === 8 && r11.extCount === 1 && r11.total === r11.base + 8, JSON.stringify(r11));
 
-// ⑫ 2A：野生建筑被攻占 → 僵尸占领（建筑未毁），需清除
+// ⑫ 2A：野外可操作建筑被攻占 → 僵尸占领（建筑未毁），需清除
 const r12 = await g.eval(`(() => {
   const H = window.__k1, t = window.__test;
   const s = H.seed();
-  const farm = H.occupy(s, 1, 1, "farm");
-  farm.fromWild = true;
+  const farm = H.wild(s, 1, 1, "farm");
   H.group(s, 0, 1, 32, farm.id);
   t.game.nextDay();
   return { type: farm.type, captured: !!farm.captured, building: farm.building,
-           pend: farm.pendingRenovation, log: H.logTail(3) };
+           pend: farm.pendingRenovation, cleared: farm.cleared, log: H.logTail(3) };
 })()`);
-check("⑫ 野生建筑被攻占→僵尸占领、不直接变残骸（2A）",
-  r12.type === "zombie" && r12.captured && r12.building === "farm" && r12.pend === false, JSON.stringify(r12));
+check("⑫ 野外可操作建筑被攻占→僵尸占领、不直接变残骸（2A）",
+  r12.type === "zombie" && r12.captured && r12.building === "farm" && r12.pend === false && r12.cleared === false, JSON.stringify(r12));
 
 // ⑬ 2A 边界：基地 3 格被破仍走残骸翻新
 const r13 = await g.eval(`(() => {
   const H = window.__k1, t = window.__test;
   const s = H.seed();
-  const housing = H.cell(s, 4, 4);
-  H.group(s, 4, 3, 999, housing.id);
+  const housing = H.cell(s, 5, 5);
+  H.group(s, 5, 4, 999, housing.id);
   t.game.nextDay();
   return { pend: housing.pendingRenovation, type: housing.type, captured: !!housing.captured };
 })()`);
@@ -285,7 +296,7 @@ check("⑬ 基地格被破仍变残骸（2A 边界）",
 const r14 = await g.eval(`(() => {
   const H = window.__k1, t = window.__test;
   const s = H.seed();
-  const wt = H.cell(s, 5, 4);
+  const wt = H.cell(s, 6, 5); // 基地 瞭望塔
   const sv = s.survivors[0]; sv.status = "alive"; sv.defense = 4;
   sv.task = { type: "station", cellId: wt.id, daysLeft: 1, totalDays: 1 }; sv.assignedCell = wt.id;
   const sv2 = s.survivors[1]; sv2.status = "alive"; sv2.task = null; sv2.actedToday = false; sv2.hp = sv2.hpMax;
@@ -296,27 +307,20 @@ const r14 = await g.eval(`(() => {
 check("⑭ 瞭望塔驻扎时不能侦察（6）",
   r14.started === false && r14.log.join(" ").includes("驻扎"), JSON.stringify(r14));
 
-// ⑮ 7：边缘清空后仍能从边缘刷出，日志写坐标
+// ⑮ 7：v1.4 固定 9×9 外圈刷怪（含树林入口），日志写坐标
 const r15 = await g.eval(`(() => {
   const H = window.__k1, t = window.__test;
   const s = H.seed();
-  s.map.forEach(c => {
-    if ((c.x === 0 || c.y === 0 || c.x === 8 || c.y === 8) && !c.isPoliceHQ) {
-      c.type = "ruin"; c.cleared = true; c.building = "ruin";
-    }
-  });
-  s.day = 10; s.siege.wave = 0; s.siege.nextIn = 0;
+  s.day = 10; s.siege.wave = 0; s.siege.nextIn = 0; s.siege.idleLogged = false;
   t.game.nextDay();
-  const groups = s.siege.activeGroups;
-  const onEdge = groups.every(gr => {
-    const c = s.map[gr.cellId];
-    return c && (c.x === 0 || c.y === 0 || c.x === 8 || c.y === 8);
-  });
-  const log = s.log.slice(0, 5).map(x => x.msg).join(" ");
-  return { n: groups.length, onEdge, log };
+  const log = s.log.slice(0, 6).map(x => x.msg).join(" ");
+  const m = log.match(/从地图边缘 ([^ ]+) 出现/);
+  const coords = m ? m[1].split("、").map(p => p.split(",").map(Number)) : [];
+  const onEdge = coords.length > 0 && coords.every(([x, y]) => x === 1 || x === 9 || y === 1 || y === 9);
+  return { n: s.siege.wave, onEdge, coords, log };
 })()`);
-check("⑮ 边缘清空后仍从边缘刷出、日志写坐标（7）",
-  r15.n > 0 && /地图边缘 \d,\d/.test(r15.log), JSON.stringify(r15));
+check("⑮ 固定 9×9 外圈刷出、日志写坐标（7）",
+  r15.n === 1 && r15.onEdge && /地图边缘 \d,\d/.test(r15.log), JSON.stringify(r15));
 
 // ⑯ 8：点攻城僵尸可查详情（战力/目标/目标格防御）
 const r16 = await g.eval(`(() => {
@@ -333,13 +337,14 @@ const r16 = await g.eval(`(() => {
 })()`);
 check("⑯ 点攻城僵尸可查详情（8）", r16.hasPower && r16.hasTarget && r16.hasDef, JSON.stringify(r16));
 
-// ⑰ 边缘全占 → 本波不刷（封边停刷；wave 不增、extraNext 保留、写停刷提示）
+// ⑰ 可占领区块全控制 → 本波不刷（停刷；wave 不增、extraNext 保留、写停刷提示）
 const r17 = await g.eval(`(() => {
   const H = window.__k1, t = window.__test;
   const s = H.seed();
   s.map.forEach(c => {
-    if ((c.x === 0 || c.y === 0 || c.x === 8 || c.y === 8) && !c.isPoliceHQ) {
-      c.type = "occupied"; c.building = "ruin"; c.pendingRenovation = false; c.cleared = true; c.zombie = 0;
+    if (c.type !== "forest" && !c.isPoliceHQ && !c.isBase) {
+      c.type = "zombie"; c.building = null; c.pendingRenovation = false;
+      c.cleared = true; c.scouted = true; c.zombie = 0;
     }
   });
   s.day = 30; s.siege.wave = 3; s.siege.nextIn = 0; s.siege.extraNext = 1;
@@ -349,40 +354,47 @@ const r17 = await g.eval(`(() => {
   return { groups: s.siege.activeGroups.length, wave: s.siege.wave, extra: s.siege.extraNext,
            idle: s.siege.idleLogged, nextIn: s.siege.nextIn, idleLog };
 })()`);
-check("⑰ 边缘全占 → 不刷尸潮（wave 不增、extraNext 保留、写停刷提示）",
+check("⑰ 可占领区块全控制 → 不刷尸潮（wave 不增、extraNext 保留、写停刷提示）",
   r17.groups === 0 && r17.wave === 3 && r17.extra === 1 && r17.idle === true && r17.nextIn >= 5 && r17.nextIn <= 8 && r17.idleLog.includes("尸潮不再刷新"),
   JSON.stringify(r17));
 
-// ⑱ 单只战力随野外占比缩放 + ⑲ 上限 30（公式复算）
+// ⑱ 单只战力随野外占比缩放 + 动态 K + ⑲ 上限 45（公式复算）
 const r18 = await g.eval(`(() => {
   const H = window.__k1, t = window.__test;
   const mulOf = { normal: 1, fast: 0.8, tank: 1.5, summon: 1.2 };
   function run(wildLeft, day, waveBefore) {
     const s = H.seed();
-    const inner = s.map.filter(c => !c.isPoliceHQ && c.type !== "occupied" && c.x > 0 && c.x < 8 && c.y > 0 && c.y < 8);
-    const need = s.map.filter(c => !c.isPoliceHQ && c.type !== "occupied").length - wildLeft;
-    for (let i = 0; i < need; i++) { const c = inner[i]; c.type = "occupied"; c.building = "ruin"; c.pendingRenovation = false; c.cleared = true; c.zombie = 0; }
-    s.day = day; s.siege.wave = waveBefore; s.siege.nextIn = 0; s.siege.extraNext = 0; s.siege.activeGroups = []; s.siege.idleLogged = false;
+    const N = t.conquerableCount();
+    const nonBase = s.map.filter(c => c.type !== "forest" && !c.isPoliceHQ && !c.isBase);
+    const controlledNonBase = Math.max(0, N - 3 - wildLeft);
+    nonBase.forEach((c, i) => {
+      c.type = "zombie"; c.building = null; c.pendingRenovation = false; c.zombie = 0; c.buildProject = null;
+      if (i < controlledNonBase) { c.scouted = true; c.cleared = true; } else { c.scouted = false; c.cleared = false; }
+    });
+    s.day = day; s.siege.wave = waveBefore; s.siege.nextIn = 0; s.siege.extraNext = 0;
+    s.siege.activeGroups = []; s.siege.idleLogged = false;
+    const K = t.siegeK();
     t.game.nextDay();
     const wave = s.siege.wave;
-    const wildNow = s.map.filter(c => !c.isPoliceHQ && c.type !== "occupied").length;
     const base = 3.5 + s.day / 10 + wave * 1.2;
-    const ratio = wildNow / s.map.filter(c => !c.isPoliceHQ).length;
-    const expectEach = Math.max(1, Math.min(30, Math.round(base * (0.35 + 0.65 * ratio))));
-    const groups = s.siege.activeGroups.map(gr => ({ kind: gr.kind || "normal", power: gr.power }));
-    const ok = groups.length > 0 && groups.every(gr => gr.power === Math.round(expectEach * (mulOf[gr.kind] || 1)));
+    const ratio = wildLeft / N;
+    const expectEach = Math.max(1, Math.min(45, Math.round(base * (0.35 + 0.65 * ratio) * K)));
     const log = s.log.find(e => /波攻城来袭/.test(e.msg || ""));
-    return { day: s.day, wave, wildNow, expectEach, ok, n: groups.length, log: log ? log.msg : "" };
+    const m = log && log.msg.match(/单只战力 (\\d+)/);
+    const each = m ? Number(m[1]) : null;
+    const groups = s.siege.activeGroups.map(gr => ({ kind: gr.kind || "normal", power: gr.power }));
+    const ok = groups.length > 0 && groups.every(gr => gr.power === Math.round(each * (mulOf[gr.kind] || 1)));
+    return { day: s.day, wave, wildLeft, N, K, expectEach, each, ok, n: groups.length, log: log ? log.msg : "" };
   }
-  return { many: run(77, 30, 3), mid: run(40, 30, 3), few: run(31, 30, 3), cap: run(40, 300, 45) };
+  return { many: run(60, 30, 3), mid: run(35, 30, 3), few: run(10, 30, 3), cap: run(35, 300, 45) };
 })()`);
-check("⑱ wildRatio 缩放：同 day/wave，未占领越多单只越强",
-  r18.many.expectEach > r18.mid.expectEach && r18.mid.expectEach > r18.few.expectEach,
-  `77格=${r18.many.expectEach} / 40格=${r18.mid.expectEach} / 31格=${r18.few.expectEach}`);
-check("⑱ 单只 power = round(each × 变种倍率)，与公式一致", r18.many.ok && r18.mid.ok && r18.few.ok,
-  JSON.stringify({ many: r18.many.ok, mid: r18.mid.ok, few: r18.few.ok }));
-check("⑲ 单只上限 30（D300 高波次仍 ≤30，变种最高 45）", r18.cap.expectEach === 30 && r18.cap.ok,
-  `cap expectEach=${r18.cap.expectEach} ok=${r18.cap.ok} n=${r18.cap.n}`);
+check("⑱ wildRatio 缩放：同 day/wave，未控制越多单只越强",
+  r18.many.expectEach > r18.mid.expectEach && r18.mid.expectEach > r18.few.expectEach && r18.many.each === r18.many.expectEach && r18.mid.each === r18.mid.expectEach && r18.few.each === r18.few.expectEach,
+  `wildLeft 60=${r18.many.each}/${r18.many.expectEach} / 35=${r18.mid.each}/${r18.mid.expectEach} / 10=${r18.few.each}/${r18.few.expectEach}`);
+check("⑱ 单只 power = round(each × 变种倍率)，与公式一致（含 K）", r18.many.ok && r18.mid.ok && r18.few.ok,
+  JSON.stringify({ many: r18.many.ok, mid: r18.mid.ok, few: r18.few.ok, K: r18.many.K }));
+check("⑲ 单只上限 45（D300 高波次仍 ≤45，坦克最高 68）", r18.cap.expectEach === 45 && r18.cap.each === 45 && r18.cap.ok,
+  `cap each=${r18.cap.each} expectEach=${r18.cap.expectEach} ok=${r18.cap.ok} n=${r18.cap.n}`);
 check("⑳ 刷怪日志不再出现「占领区涌入」", !/占领区涌入/.test(r18.many.log) && /地图边缘/.test(r18.many.log), r18.many.log);
 
 const ok = summary("刀 1 攻城口径");

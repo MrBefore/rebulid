@@ -57,10 +57,11 @@ try {
     };
   })()`);
 
-  check("断言1：4 仓库 + 满科技 foodCap = 140", r.food === 140, `实际 ${r.food}`);
+  // v1.4：食物上限改为 25 + 仓库×12×科技 → 4 仓库满科技 = 25+4×12×1.5 = 97
+  check("断言1：4 仓库 + 满科技 foodCap = 97（v1.4）", r.food === 97, `实际 ${r.food}`);
   check("断言2：4 仓库 matCap = 40", r.mat === 40, `实际 ${r.mat}`);
-  check("断言3：仓库 desc 为「+20 食物上限、+5 建材上限」",
-    r.desc.replace(/\s/g, "").includes("+20食物上限") && r.desc.replace(/\s/g, "").includes("+5建材上限"), r.desc);
+  check("断言3：仓库 desc 为「+12 食物上限、+5 建材上限」（v1.4）",
+    r.desc.replace(/\s/g, "").includes("+12食物上限") && r.desc.replace(/\s/g, "").includes("+5建材上限"), r.desc);
   check("断言4：b04+b05 后 warehouseMult = 1.5", r.mult === 1.5, `实际 ${r.mult}`);
 
   // ---------- A+B 平衡补丁（2026-12-12） ----------

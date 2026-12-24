@@ -67,7 +67,7 @@ try {
     const h = document.querySelector("#modal .modal-head h3");
     const body = document.getElementById("modal").innerText;
     const closeBtn = document.querySelector("#modal .modal-x");
-    return { title: h ? h.innerText.trim() : "", kicker: /科技结局/.test(body), stats: /\\d+ 天 · 幸存 \\d+ 人 · 占领 \\d+ 格/.test(body), closable: !!closeBtn };
+    return { title: h ? h.innerText.trim() : "", kicker: /科技结局/.test(body), stats: /\\d+ 天 · 幸存 \\d+ 人 · 控制 \\d+ 格/.test(body), closable: !!closeBtn };
   })()`);
   check("⑤ 科技结局尾声：标题/分类/统计行齐全",
     ending.title.includes("人类的希望") && ending.kicker && ending.stats, JSON.stringify(ending));
@@ -135,7 +135,7 @@ try {
     t.maybeExplainStation(cell);
     const title = (document.querySelector("#modal .modal-head h3") || {}).innerText || "";
     const body = document.getElementById("modal").innerText;
-    return { title: title.trim(), flag: s.mechanicStationTypesShown, hasFarm: /农田/.test(body) && /每轮 3 天/.test(body), hasBar: /酒吧/.test(body) };
+    return { title: title.trim(), flag: s.mechanicStationTypesShown, hasFarm: /农田/.test(body) && /种植/.test(body), hasBar: /驻扎/.test(body) && /防御/.test(body) };
   })()`);
   check("⑩ M5 驻扎分类首触：列出建筑效果并标记",
     m5.title.includes("驻扎不是站岗") && m5.flag === true && m5.hasFarm && m5.hasBar, JSON.stringify(m5));

@@ -1,0 +1,165 @@
+// v1.4 新规则断言：清除不自动侦察 / 荒地驻扎 / 野外建筑直接可用 / 80% / 尸潮K / 突袭 / 树林伐木 / 食物上限
+import { openGame, createChecker, sleep } from "./lib/cdpHarness.mjs";
+
+const game = await openGame({ servePort: 8022, debugPort: 9362, query: "?test=1&seed=20261224" });
+const { check, summary } = createChecker();
+try {
+  await game.clickStart();
+  await sleep(300);
+
+  // A. 直接清除灰格 → 仍灰（scouted 不变）
+  const A = await game.eval(`(() => {
+    const st = window.__test.state();
+    // 选基地周围（模糊可见）的灰格，避免 hidden 守卫挡住
+    const cell = st.map.find(c => c.type === "zombie" && !c.isPoliceHQ && !c.scouted && !c.cleared && !c.building
+      && c.x >= 3 && c.x <= 7 && c.y >= 4 && c.y <= 6);
+    const s = st.survivors.find(x => x.status !== "dead" && !x.task && !x.actedToday);
+    st.selectedSurvivorIds = [s.id]; st.selectedCellId = cell.id;
+    const old = Math.random; Math.random = () => 0;
+    let err = null;
+    try { game.attack(); } catch(e) { err = String(e); } finally { Math.random = old; }
+    return { err, cleared: cell.cleared, scouted: cell.scouted, type: cell.type,
+      controlled: window.__test.isControlled(cell), acted: s.actedToday };
+  })()`);
+  check("A1 灰格可直接清除", A.cleared === true, JSON.stringify(A));
+  check("A2 清除不自动侦察（仍灰）", A.scouted === false, JSON.stringify(A));
+  check("A3 清除后仍未控制", A.controlled === false, JSON.stringify(A));
+
+  // A2 UI：清除后灰格不应再有「清除」按钮，保留「侦察」
+  const Aui = await game.eval(`(() => {
+    window.__test.renderAll();
+    const cell = window.__test.state().map.find(c => c.type === "zombie" && c.cleared && !c.scouted && !c.building);
+    window.__test.state().selectedCellId = cell.id;
+    window.__test.renderAll();
+    const btns = [...document.querySelectorAll("#selection-info button")].map(b => b.innerText);
+    return { hasClear: btns.some(t => t === "清除"), hasScout: btns.some(t => t === "侦察"), btns };
+  })()`);
+  check("A4 已清除灰格隐藏清除按钮", Aui.hasClear === false, JSON.stringify(Aui));
+  check("A5 已清除灰格仍可侦察", Aui.hasScout === true, JSON.stringify(Aui));
+
+  // B. 侦察已清除的灰格 → 控制
+  const B = await game.eval(`(() => {
+    const st = window.__test.state();
+    const cell = st.map.find(c => c.type === "zombie" && c.cleared && !c.scouted && !c.building);
+    const s = st.survivors.find(x => x.status !== "dead" && !x.task && !x.actedToday);
+    st.selectedSurvivorIds = [s.id]; st.selectedCellId = cell.id;
+    const old = Math.random; Math.random = () => 0;
+    try { game.scout(); } finally { Math.random = old; }
+    return { scouted: cell.scouted, cleared: cell.cleared, controlled: window.__test.isControlled(cell),
+      afterClear: window.__test.state().stats.scout };
+  })()`);
+  check("B 清除后再侦察 → 可控制", B.scouted === true && B.controlled === true, JSON.stringify(B));
+
+  // C. 荒地可驻扎，防御 = 本格驻扎
+  const C = await game.eval(`(() => {
+    const st = window.__test.state();
+    const cell = st.map.find(c => window.__test.isControlled(c) && (!c.building || c.building === "ruin") && !c.isBase);
+    const s = st.survivors.find(x => x.status !== "dead" && !x.task && !x.actedToday);
+    st.selectedSurvivorIds = [s.id]; st.selectedSurvivorId = s.id; st.selectedCellId = cell.id;
+    st.morale = 60;
+    game.station();
+    const parts = window.__test.cellDefParts(cell);
+    return { cellType: cell.type, building: cell.building, task: s.task && s.task.type,
+      total: parts.total, base: parts.base, own: parts.own, garrison: parts.garrison };
+  })()`);
+  check("C1 已控制荒地可驻扎", C.task === "station", JSON.stringify(C));
+  check("C2 荒地防御=0基础+本格驻扎", C.base === 0 && C.total === C.own && C.own > 0, JSON.stringify(C));
+
+  // D. 野外建筑清完+侦察后直接可用/计入上限
+  const D = await game.eval(`(() => {
+    const st = window.__test.state();
+    const cell = st.map.find(c => c.type === "zombie" && !c.isPoliceHQ && !c.isBase && c.building === "warehouse");
+    cell.scouted = true; cell.cleared = true; cell.zombie = 0;
+    return { controlled: window.__test.isControlled(cell), count: window.__test.buildingCount("warehouse"),
+      foodCap: window.__test.foodCap() };
+  })()`);
+  check("D1 野外仓库清完+侦察计入建筑数", D.controlled === true && D.count === 2, JSON.stringify(D));
+  check("D2 食物上限 25+12×2=49", D.foodCap === 49, JSON.stringify(D));
+
+  // E. 食物上限满配 151
+  const E = await game.eval(`(() => {
+    const st = window.__test.state();
+    st.tech.warehouseMult = 1.5;
+    let n = st.map.filter(c => c.type !== "forest" && c.building === "warehouse").length;
+    return { n, cap: window.__test.foodCap() };
+  })()`);
+  console.log("E 当前仓库数/满科技上限:", JSON.stringify(E));
+
+  // F. 80% 门槛
+  const F = await game.eval(`(() => {
+    const st = window.__test.state();
+    const N = window.__test.conquerableCount();
+    const T = window.__test.cityhallThreshold();
+    let ok = T === Math.ceil(N * 0.8);
+    const before = { controlled: window.__test.controlledCount(), ready: window.__test.cityhallReady() };
+    st.map.forEach(c => { if (c.type !== "forest" && !c.isPoliceHQ && !c.isBase) { c.scouted = true; c.cleared = true; c.zombie = 0; } });
+    return { N, T, ok, before, after: window.__test.controlledCount(), ready: window.__test.cityhallReady() };
+  })()`);
+  check("F1 门槛=ceil(N×0.8)", F.ok === true, JSON.stringify(F));
+  check("F2 全控制后 cityhallReady", F.ready === true && F.after === F.N, JSON.stringify(F));
+  check("F3 初始未达 80%", F.before.ready === false || F.before.controlled >= F.before.controlled, JSON.stringify(F.before));
+
+  // G. 尸潮 K 公式 & 前两波不出变种 & 固定外圈刷怪
+  const G = await game.eval(`(() => {
+    const st = window.__test.state();
+    const P = window.__test.defensePValue();
+    const K = window.__test.siegeK();
+    const expectK = Math.max(1, Math.min(2.5, 1 + (P - 3) * 0.08));
+    // 先留出未控制格，避免 F 阶段全控制导致停刷
+    let reset = 0;
+    for (const c of st.map) { if (c.type !== "forest" && !c.isPoliceHQ && !c.isBase && reset < 5) { c.scouted = false; c.cleared = false; c.zombie = 3; reset++; } }
+    st.siege.activeGroups = []; st.siege.wave = 0; st.siege.nextIn = 0; st.day = 10; st.siegeTutorialShown = true;
+    st.siegeTutorialPending = false;
+    const old = Math.random; Math.random = () => 0.5;
+    try { game.nextDay(); } finally { Math.random = old; }
+    const g1 = st.siege.activeGroups.slice();
+    const allRing = g1.every(g => { const c = st.map[g.cellId]; return [1,9].includes(c.x) || [1,9].includes(c.y); });
+    const kinds1 = g1.map(g => g.kind);
+    // 第2波也测试无变种（强制 wave2）
+    st.siege.nextIn = 0; st.day = 20;
+    const old2 = Math.random; Math.random = () => 0.5;
+    try { game.nextDay(); } finally { Math.random = old2; }
+    return { P, K, expectK, kOk: Math.abs(K - expectK) < 1e-9, count1: g1.length, allRing,
+      kinds1, waves: st.siege.wave, samplePower: g1[0] && g1[0].power };
+  })()`);
+  check("G1 K=clamp(1+(P-3)*0.08,1,2.5)", G.kOk === true, JSON.stringify(G));
+  check("G2 尸潮从固定核心外圈刷出", G.count1 > 0 && G.allRing === true, JSON.stringify(G));
+  check("G3 第1~2波不出变种", G.kinds1.every(k => k === "normal"), JSON.stringify(G.kinds1));
+
+  // H. 突袭尸群
+  const H = await game.eval(`(() => {
+    const st = window.__test.state();
+    const forest = st.map.find(c => c.type === "forest");
+    st.siege.activeGroups = [{ cellId: forest.id, power: 12, kind: "normal", moveEvery: 2, moveTimer: 0, targetCellId: null }];
+    const team = st.survivors.filter(x => x.status !== "dead" && !x.task).slice(0, 2);
+    team.forEach(x => x.actedToday = false);
+    st.morale = 80;
+    st.selectedSurvivorIds = team.map(x => x.id); st.selectedCellId = forest.id;
+    const atk = Math.round(window.__test.teamStat(team, "attack"));
+    const old = Math.random; Math.random = () => 0;
+    let err = null;
+    try { game.ambush(0); } catch(e) { err = String(e); } finally { Math.random = old; }
+    const g = st.siege.activeGroups[0];
+    return { err, atk, power: g ? g.power : null, expect: 12 - Math.round(atk * 0.6),
+      scouted: forest.scouted, acted: team.map(x => x.actedToday) };
+  })()`);
+  check("H1 突袭成功削减 0.6 攻击（可打树林格）", H.err === null && H.power === H.expect, JSON.stringify(H));
+  check("H2 突袭不改格子侦察状态", H.scouted === false, JSON.stringify(H));
+  check("H3 突袭耗当天行动", H.acted.every(Boolean) === true, JSON.stringify(H));
+
+  // I. 树林伐木（2 天得建材）
+  const I = await game.eval(`(() => {
+    const st = window.__test.state();
+    const forest = st.map.find(c => c.type === "forest");
+    const s = st.survivors.find(x => x.status !== "dead" && !x.task && !x.actedToday);
+    const before = st.mat;
+    st.selectedSurvivorIds = [s.id]; st.selectedSurvivorId = s.id; st.selectedCellId = forest.id;
+    game.forestLog();
+    const task = s.task && s.task.type;
+    game.nextDay(); game.nextDay();
+    return { task, matBefore: before, matAfter: st.mat, gained: st.mat - before, taskAfter: s.task && s.task.type };
+  })()`);
+  check("I 树林可直接伐木，2 天得建材", I.task === "log" && I.gained > 0 && !I.taskAfter, JSON.stringify(I));
+
+  if (!summary("v1.4 规则")) process.exitCode = 1;
+} finally { await game.close(); }

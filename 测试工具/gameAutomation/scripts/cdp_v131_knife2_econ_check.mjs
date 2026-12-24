@@ -176,9 +176,11 @@ const r6 = await g.eval(`(() => {
   const daysToRepay = dueAt - s.day;
   for (let i = 0; i < daysToRepay; i++) t.game.nextDay();
   const due1 = { repaid: s.loan.repaid, settled: s.loan.settled, food: s.food };
-  s.food = 200;  // 立刻补粮：避免断粮 gameOver，同时验证「有粮能继续扣」（要够 4 天日耗 + 剩余 47 欠款）
+  // v1.4：清图测试态仓库更多 → 食物上限 85；只补到 20，保证第 2 期能还（15）、第 3 期（30）扣到 0 顺延
+  s.food = 20;
   t.game.nextDay();
   const due2 = { repaid: s.loan.repaid, food: s.food };
+  s.food = 0;
   t.game.nextDay();
   const due3 = { repaid: s.loan.repaid, food: s.food, settled: s.loan.settled };
   const settled = { settled: s.loan.settled, food: s.food, overdue: s.loan.overdue, day: s.day };

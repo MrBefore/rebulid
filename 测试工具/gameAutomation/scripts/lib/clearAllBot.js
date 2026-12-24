@@ -34,8 +34,8 @@
     T.closeModal();
     const st = T.state();
     const game = T.game;
-    const MAP_W = 9;
-    const BASE = { x: 4, y: 4 };
+    const MAP_W = 11;
+    const BASE = { x: 5, y: 5 };
 
     // ---------- 只读工具 ----------
     const alive = () => st.survivors.filter((s) => s.status !== "dead" && s.status !== "left");
@@ -45,6 +45,7 @@
     const eff = (s, k) => T.effectiveStat(s, k);
     const need = () => T.calcDailyFoodNeed();
     const cellAt = (id) => st.map[id];
+    const mine = (c) => (typeof T.isControlled === "function" ? T.isControlled(c) : (c.type === "occupied" && !c.pendingRenovation));
     const hqCell = () => st.map.find((c) => c.isPoliceHQ);
     const distBase = (c) => Math.abs(c.x - BASE.x) + Math.abs(c.y - BASE.y);
     const distHQ = (c) => {
@@ -52,10 +53,10 @@
       return h ? Math.abs(c.x - h.x) + Math.abs(c.y - h.y) : 0;
     };
     const count = (key) =>
-      st.map.filter((c) => c.type === "occupied" && c.building === key && !c.pendingRenovation).length;
+      st.map.filter((c) => mine(c) && c.building === key).length;
     const pendingCells = () => st.map.filter((c) => c.type === "occupied" && c.pendingRenovation);
-    const ruins = () => st.map.filter((c) => c.type === "occupied" && c.building === "ruin" && !c.pendingRenovation && !c.buildProject);
-    const intactCells = () => st.map.filter((c) => c.type === "occupied" && !c.pendingRenovation);
+    const ruins = () => st.map.filter((c) => mine(c) && (!c.building || c.building === "ruin") && !c.buildProject);
+    const intactCells = () => st.map.filter(mine);
     const injured = () => alive().filter((s) => s.hp < s.hpMax);
     const sel = (s, c) => {
       st.selectedSurvivorId = s ? s.id : null;
@@ -70,17 +71,17 @@
 
     // 与游戏 visibilityOf 同口径：2=清晰 1=模糊 0=不可见
     function vis(c) {
-      if (c.type === "occupied" || c.scouted) return 2;
+      if (c.type === "forest" || c.type === "occupied" || c.scouted) return 2;
       if (T.visibleNeighbors(c.id).some((id) => {
         const n = st.map[id];
         return n && (n.type === "occupied" || n.scouted);
       })) return 1;
-      if (st.map.some((o) => o.type === "occupied" && o.building === "watchtower" && Math.abs(o.x - c.x) + Math.abs(o.y - c.y) <= 2)) return 1;
+      if (st.map.some((o) => mine(o) && o.building === "watchtower" && Math.abs(o.x - c.x) + Math.abs(o.y - c.y) <= 2)) return 1;
       return 0;
     }
     // 与游戏 zoneOf / ZONE_DIFF 同口径（估算成功率用）
     function zoneDiff(c) {
-      if (c.x === 0 || c.y === 0 || c.x === MAP_W - 1 || c.y === MAP_W - 1) return 9;
+      if (c.x === 1 || c.y === 1 || c.x === 9 || c.y === 9) return 9;
       return Math.max(Math.abs(c.x - BASE.x), Math.abs(c.y - BASE.y)) <= 1 ? 3 : 6;
     }
     const chance = (sum, z) => T.successChance(sum, z) / 100; // successChance 返回百分数
@@ -90,7 +91,7 @@
       return (st.siege.activeGroups || []).filter((g) => {
         const c = st.map[g.cellId];
         if (!c) return false;
-        return st.map.some((o) => o.type === "occupied" && Math.abs(o.x - c.x) + Math.abs(o.y - c.y) <= 2);
+        return st.map.some((o) => mine(o) && Math.abs(o.x - c.x) + Math.abs(o.y - c.y) <= 2);
       });
     }
     const threatClose = () => threatGroups().length > 0;
@@ -100,7 +101,7 @@
         if (g.targetCellId == null) return false;
         const tc = st.map[g.targetCellId];
         const gc = st.map[g.cellId];
-        if (!tc || !gc || tc.type !== "occupied" || tc.pendingRenovation) return false;
+        if (!tc || !gc || !mine(tc)) return false;
         const steps = Math.max(Math.abs(gc.x - tc.x), Math.abs(gc.y - tc.y));
         const every = g.moveEvery || 1;
         const etd = steps * every - (g.moveTimer || 0);
@@ -119,7 +120,7 @@
     // 武力线收尾期：不再有「野生未清僵尸格」（只剩占领格 / 已清待占格 / 2A 攻占的 captured 格）。
     // 不能只看 allCleared——2A 攻占会把格子变 zombie、cleared=false，全清条件会来回跳（pending 卡死）
     function militaryCleanupPhase() {
-      return MODE === "military" && st.map.every((c) => c.isPoliceHQ || c.type === "occupied" || c.cleared || c.captured);
+      return MODE === "military" && st.map.every((c) => c.type === "forest" || c.isPoliceHQ || mine(c) || c.cleared || c.captured);
     }
 
     const botStats = {
@@ -161,7 +162,7 @@
     }
 
     function barStep() {
-      const bar = st.map.find((c) => c.type === "occupied" && c.building === "bar" && !c.pendingRenovation);
+      const bar = st.map.find((c) => mine(c) && c.building === "bar");
       if (!bar) return 0;
       // v1.3.2：驻扎酒吧不再加心情，改为派「经营」任务（完成 +5，占用几天）
       if (alive().some((s) => s.task && s.task.type === "operate")) return 0;
@@ -187,7 +188,7 @@
     }
 
     function desiredFarmStaff() {
-      const farms = st.map.filter((c) => c.type === "occupied" && c.building === "farm" && !c.pendingRenovation);
+      const farms = st.map.filter((c) => mine(c) && c.building === "farm");
       if (!farms.length) return 0;
       // v1.3.2：驻扎不再产粮，农田必须派「种植手」；种植手数量跟日耗挂钩（保底 2 个），粮紧再加 1
       let want = Math.min(farms.length, Math.max(2, Math.ceil(need() / 4)));
@@ -197,7 +198,7 @@
 
     function farmStaffStep() {
       const farms = st.map
-        .filter((c) => c.type === "occupied" && c.building === "farm" && !c.pendingRenovation)
+        .filter((c) => mine(c) && c.building === "farm")
         .sort((a, b) => distBase(a) - distBase(b));
       if (!farms.length) return 0;
       const want = desiredFarmStaff();
@@ -224,7 +225,7 @@
       // 种植（6/3 天）只在没人工驻田、且粮食吃紧时用；驻田 3/天更划算
       if (st.food > need() * 2.2) return 0;
       if (free().length <= 3) return 0;
-      const f = st.map.find((c) => c.type === "occupied" && c.building === "farm" && !c.pendingRenovation &&
+      const f = st.map.find((c) => mine(c) && c.building === "farm" &&
         !alive().some((s) => s.task && (s.task.type === "plant" || (s.task.type === "station" && s.task.cellId === c.id))));
       if (!f) return 0;
       const s = free().filter(outable).sort((a, b) => eff(b, "planting") - eff(a, "planting"))[0];
@@ -245,7 +246,7 @@
         if (st.food >= T.foodCap() - 2) break;
         // 1) 已清格：100% 成功；派最不影响战力的人
         const bank = st.map
-          .filter((c) => c.type !== "occupied" && !c.isPoliceHQ && c.cleared && (c.lootFood || 0) > 0 && vis(c) > 0)
+          .filter((c) => mine(c) && !c.isPoliceHQ && (c.lootFood || 0) > 0 && vis(c) > 0)
           .sort((a, b) => (b.lootFood || 0) - (a.lootFood || 0) || distBase(a) - distBase(b))[0];
         if (bank) {
           const s = outFree().sort((a, b) => eff(a, "attack") - eff(b, "attack"))[0];
@@ -260,7 +261,7 @@
         // 2) 未清格：成功率与血量都够才冒险
         const s0 = outFree().sort((a, b) => eff(b, "search") - eff(a, "search"))[0];
         if (!s0) break;
-        const pool = st.map.filter((c) => c.type !== "occupied" && !c.isPoliceHQ && !c.cleared && (c.lootFood || 0) > 0 && vis(c) > 0);
+        const pool = []; // v1.4：未清空+未侦察不能直接搜刮
         const minP = urgent ? 0.32 : 0.5;
         const c = pool.filter((x) => chance(eff(s0, "search"), zoneDiff(x)) >= minP && s0.hp >= s0.hpMax * 0.4)[0];
         if (!c) break;
@@ -278,7 +279,7 @@
     function hallReserve() {
       if (MODE !== "military" || st.cityhall) return 0;
       if (pendingCells().length > 0) return 0;   // 残骸没处理完先别扣料，否则连翻新都做不了
-      const left = st.map.filter((c) => c.type !== "occupied" && !c.isPoliceHQ).length;
+      const left = st.map.filter((c) => c.type !== "forest" && !mine(c) && !c.isPoliceHQ).length;
       return left <= 8 ? 10 : 0;
     }
     // 给「修不起的高价值建筑」留预算：研究所/学校/农田被破时优先攒够它们的翻新费，别被小修小补花光
@@ -435,50 +436,12 @@
       return 0;
     }
 
-    // ---------- 占领 ----------
-    function claimStep(maxN) {
-      // 武力线：平时占「建址」和「搜空的格子」，野外全清后一次占满；
-      // 逃离线：只占建址（不需要全占，省下行动点）。
-      const plain = (c) => !c.building || c.building === "ruin";
-      const allCleared = st.map.every((c) => c.isPoliceHQ || c.cleared);
-      const cleanup = militaryCleanupPhase();
-      const needSite = ruins().length < 2;
-      let n = 0;
-      for (let i = 0; i < maxN; i++) {
-        const unclaimed = st.map.filter((c) => c.type !== "occupied" && c.scouted && c.cleared && !c.isPoliceHQ);
-        if (!unclaimed.length) break;
-        let target = null;
-        if (MODE === "military" && cleanup) {
-          // 收尾期：集中占格，不再等「粮仓满」阈值（只留最后 6 格粮仓；pending 清完且粮<45 才停下来等粮）
-          const minBanks = 6;
-          if (unclaimed.length <= minBanks && pendingCells().length === 0 && st.food < 45) {
-            target = null;
-          } else {
-            target = unclaimed.slice().sort((a, b) => (a.lootFood || 0) - (b.lootFood || 0) || distBase(a) - distBase(b))[0];
-          }
-        } else {
-          const site = needSite
-            ? unclaimed.filter((c) => plain(c) && distBase(c) <= 3).sort((a, b) => distBase(a) - distBase(b))[0]
-            : null;
-          const drained = (MODE === "military" || MODE === "tech")
-            ? unclaimed.filter((c) => (c.lootFood || 0) <= 2).sort((a, b) => distBase(a) - distBase(b))[0]
-            : null;
-          target = site || drained || null;
-        }
-        if (!target) break;
-        const s = outFree()[0];
-        if (!s) break;
-        sel(s, target);
-        game.claim();
-        if (target.type === "occupied") { botStats.claims++; n++; }
-        else break;
-      }
-      return n;
-    }
+    // ---------- 占领（v1.4 已取消：清空+侦察即为已控制，无需占格） ----------
+    function claimStep(maxN) { return 0; }
 
     // ---------- 战斗 ----------
     function pickTarget() {
-      const pool = st.map.filter((c) => c.type !== "occupied" && !c.isPoliceHQ && !c.cleared && c.zombie > 0 && vis(c) > 0);
+      const pool = st.map.filter((c) => c.type !== "forest" && !c.isPoliceHQ && !mine(c) && !c.cleared && c.zombie > 0 && vis(c) > 0);
       if (!pool.length) return null;
       const top2 = outFree().sort((a, b) => eff(b, "attack") - eff(a, "attack")).slice(0, 2);
       const sum2 = top2.reduce((n, x) => n + eff(x, "attack"), 0);
@@ -526,27 +489,30 @@
 
     // ---------- 侦察 ----------
     function scoutStep() {
-      const s = outFree().sort((a, b) => eff(b, "scout") - eff(a, "scout"))[0];
-      if (!s) return 0;
-      if (MODE === "escape") {
-        const hq = hqCell();
-        if (hq && !hq.scouted && vis(hq) > 0) {
-          sel(s, hq);
-          game.scout();
-          if (hq.scouted) botStats.scouted++;
-          return 1;
+      // v1.4：清除后仍灰，必须再侦察才算已控制 → 每天最多补 2 次侦察，优先「已清除未侦察」的格
+      let n = 0;
+      for (let i = 0; i < 2; i++) {
+        const s = outFree().sort((a, b) => eff(b, "scout") - eff(a, "scout"))[0];
+        if (!s) break;
+        if (i === 0 && MODE === "escape") {
+          const hq = hqCell();
+          if (hq && !hq.scouted && vis(hq) > 0) {
+            sel(s, hq);
+            game.scout();
+            if (hq.scouted) { botStats.scouted++; n++; continue; }
+            break;
+          }
         }
+        const target = st.map
+          .filter((c) => c.type !== "forest" && !c.isPoliceHQ && !c.scouted && vis(c) > 0)
+          .sort((a, b) => ((b.cleared ? 1 : 0) - (a.cleared ? 1 : 0)) || distBase(a) - distBase(b))[0];
+        if (!target) break;
+        sel(s, target);
+        game.scout();
+        if (target.scouted) { botStats.scouted++; n++; }
+        else break; // 失败也停，别浪费行动点
       }
-      // 三线都放开侦察门槛：原来「粮≥日耗×3.5 就不侦察」，武力/科技线卡在迷雾里扩不出去
-      if (outFree().length < 2) return 0;
-      const target = st.map
-        .filter((c) => c.type !== "occupied" && !c.isPoliceHQ && !c.scouted && vis(c) > 0)
-        .sort((a, b) => distBase(a) - distBase(b))[0];
-      if (!target) return 0;
-      sel(s, target);
-      game.scout();
-      if (target.scouted) botStats.scouted++;
-      return 1;
+      return n;
     }
 
     // ---------- 装备 ----------
@@ -606,7 +572,7 @@
       let n = 0;
       for (let i = 0; i < 2; i++) {
         if (alive().length >= Math.min(T.housingCap(), targetPop)) break;
-        const c = st.map.find((x) => x.type !== "occupied" && x.cleared && x.scouted && x.survivorFound && (x.recruitTries || 0) < 3);
+        const c = st.map.find((x) => mine(x) && !x.isPoliceHQ && x.survivorFound && (x.recruitTries || 0) < 3);
         if (!c) break;
         const team = outFree().sort((a, b) => eff(b, "leadership") - eff(a, "leadership")).slice(0, 2);
         if (!team.length) break;
@@ -626,7 +592,7 @@
     // 武力/逃离线战力补充：学校训练攻击（研究统一走 researchStep / 防御科技优先；科技线的科研训练走 techTrainStep）
     function powerStep() {
       if (MODE === "tech") return 0;
-      const school = st.map.find((c) => c.type === "occupied" && c.building === "school" && !c.pendingRenovation);
+      const school = st.map.find((c) => mine(c) && c.building === "school");
       if (school && st.food >= need() * 2.2 && st.morale >= 35 && free().length >= 1) {
         const training = alive().filter((s) => s.task && s.task.type === "train").length;
         // 逃离线靠队攻堆到 145 打总部：有学校就长期挂 2 个训练位
@@ -646,7 +612,7 @@
     // v1.3.2：工作间研发支线科技（宿舍扩容/制药/流水线等），不占主线科研
     function sideResearchStep() {
       if (MODE !== "escape") return 0;
-      const shop = st.map.find((c) => c.type === "occupied" && c.building === "workshop" && !c.pendingRenovation);
+      const shop = st.map.find((c) => mine(c) && c.building === "workshop");
       if (!shop) return 0;
       if (T.workshopBusy(shop) >= T.workshopSlots(shop)) return 0;
       const avail = T.techProjects.filter((p) => p.side && !st.tech.done[p.key] && p.req.every((k) => st.tech.done[k]));
@@ -686,7 +652,7 @@
     function salvageStep() {
       if (MODE === "military") return 0;   // 武力线不拆自己建筑：会掉人口/食物上限，实测直接饿死
       if (st.mat >= 6) return 0;
-      const junk = st.map.filter((c) => c.type === "occupied" && !c.isBase && !c.pendingRenovation &&
+      const junk = st.map.filter((c) => mine(c) && !c.isBase &&
         (c.building === "warehouse" || c.building === "housing") &&
         count(c.building) > 3 &&
         !alive().some((s) => s.task && s.task.cellId === c.id));
@@ -747,12 +713,12 @@
       for (const g of groups) {
         if (g.targetCellId != null) {
           const c = st.map[g.targetCellId];
-          if (c && c.type === "occupied" && !c.pendingRenovation) put(c, g.power);
+          if (c && mine(c)) put(c, g.power);
         }
         const gc = st.map[g.cellId];
         if (gc) {
           const occ = st.map
-            .filter((c) => c.type === "occupied" && !c.pendingRenovation)
+            .filter((c) => mine(c))
             .sort((a, b) => (Math.abs(a.x - gc.x) + Math.abs(a.y - gc.y)) - (Math.abs(b.x - gc.x) + Math.abs(b.y - gc.y)));
           if (occ.length) put(occ[0], g.power);
         }
@@ -784,7 +750,7 @@
         return true;
       };
       // 能给 c 提供外援的相邻占领格：普通建筑要上下左右相邻，瞭望塔 3×3；且该格自己不施工/非残骸
-      const helperCells = (c) => st.map.filter((o) => o !== c && o.type === "occupied" && !o.pendingRenovation && !o.buildProject &&
+      const helperCells = (c) => st.map.filter((o) => o !== c && mine(o) && !o.buildProject &&
         (o.building === "watchtower" ? Math.abs(o.x - c.x) <= 1 && Math.abs(o.y - c.y) <= 1 : Math.abs(o.x - c.x) + Math.abs(o.y - c.y) === 1))
         .sort((a, b) => (VALUE[b.building] || 0) - (VALUE[a.building] || 0));
       for (const w of list) {
@@ -826,7 +792,7 @@
           return 1;
         }
         const spare = st.map
-          .filter((c) => c.type === "occupied" && !c.pendingRenovation && ["housing", "bar", "warehouse"].includes(c.building))
+          .filter((c) => mine(c) && ["housing", "bar", "warehouse"].includes(c.building))
           .sort((a, b) => distBase(a) - distBase(b))[0];
         const s = free()[0];
         if (spare && s) {
@@ -840,7 +806,7 @@
       const s = free().sort((a, b) => eff(b, "construction") - eff(a, "construction"))[0];
       // 市政厅建在「空地/残骸」上，别把基地住房/仓库顶掉
       const c = st.map
-        .filter((x) => x.type === "occupied" && !x.pendingRenovation && x.building === "ruin" && !x.isPoliceHQ)
+        .filter((x) => mine(x) && (!x.building || x.building === "ruin") && !x.isPoliceHQ)
         .sort((a, b) => distBase(a) - distBase(b))[0];
       if (!s || !c) return 0;
       sel(s, c);
@@ -881,22 +847,12 @@
       reserveDefenders();
     }
 
-    // v1.3.2：农田数量跟日耗挂钩（farmTarget：保底 2、最多 3 座）；武力线基地最多 2 座，达到目标数前也要占野外农田
-    function farmClaimStep() {
-      const farms = st.map.filter((c) => c.type === "occupied" && c.building === "farm" && !c.pendingRenovation);
-      if (farms.length >= farmTarget()) return 0;
-      const target = st.map.find((c) => c.type !== "occupied" && c.scouted && c.cleared && c.building === "farm" && !c.isPoliceHQ);
-      if (!target) return 0;
-      const s = outFree()[0];
-      if (!s) return 0;
-      sel(s, target);
-      game.claim();
-      return target.type === "occupied" ? 1 : 0;
-    }
+    // v1.4：农田清空+侦察即为可用，无需再占（farmClaimStep 保留为空，farmStaffStep 直接用）
+    function farmClaimStep() { return 0; }
 
     // ---------- 科技线专用（主线研究 / 血清 / 训练补点） ----------
     const mainsDone = () => T.techProjects.filter((p) => !p.side).every((p) => st.tech.done[p.key]);
-    const labCell = () => st.map.find((c) => c.type === "occupied" && c.building === "lab" && !c.pendingRenovation);
+    const labCell = () => st.map.find((c) => mine(c) && c.building === "lab");
 
     // 血清：主线完成 + 有「基础科研点数 ≥20」的人空闲 → 立刻发起（必须排在训练/研究之前）
     function serumPush() {
@@ -944,7 +900,7 @@
       if (!mainsDone()) return 0;
       const top = alive().sort((a, b) => (b.research || 0) - (a.research || 0))[0];
       if (!top || (top.research || 0) >= 20) return 0;
-      const school = st.map.find((c) => c.type === "occupied" && c.building === "school" && !c.pendingRenovation);
+      const school = st.map.find((c) => mine(c) && c.building === "school");
       if (!school) return 0;
       if (alive().some((s) => s.task && s.task.type === "train")) return 0;
       if (st.food < need() * 2.2 || st.morale < 30) return 0;
@@ -997,7 +953,7 @@
       if (!rush) recruitStep();
 
       // 4) 搜刮：粮食与建材主力
-      const allCleared = st.map.every((c) => c.isPoliceHQ || c.cleared);
+      const allCleared = st.map.every((c) => c.type === "forest" || c.isPoliceHQ || c.cleared);
       const lowFood = st.food < need() * 2.5 || st.food < T.foodCap() * 0.45;
       scavengeStep(allCleared || lowFood ? 2 : (MODE === "military" ? 1 : 2), allCleared);
 
@@ -1035,7 +991,8 @@
         morale: Math.round(st.morale),
         pop: alive().length,
         injured: injured().length,
-        occupied: st.map.filter((c) => c.type === "occupied").length,
+        occupied: st.map.filter((c) => mine(c) && (c.type === "occupied" || c.building)).length,
+        controlled: st.map.filter((c) => mine(c)).length,
         pending: pendingCells().length,
         cleared: st.map.filter((c) => !c.isPoliceHQ && c.cleared && c.type !== "occupied").length,
         mat: st.mat,
@@ -1057,7 +1014,7 @@
         ration: st.ration.active ? st.ration.daysLeft : 0,
         loan: st.loan.taken && !st.loan.settled ? st.loan.dueDay - st.day : 0,
         allOcc: T.allButHQOccupied(),
-        lootCells: st.map.filter((c) => c.type !== "occupied" && !c.isPoliceHQ && (c.lootFood || 0) > 0).length,
+        lootCells: st.map.filter((c) => c.type !== "forest" && !c.isPoliceHQ && !mine(c) && (c.lootFood || 0) > 0).length,
       };
     }
 
@@ -1123,7 +1080,8 @@
         morale: Math.round(st.morale),
         mat: st.mat,
         pop: alive().length,
-        occupied: st.map.filter((c) => c.type === "occupied").length,
+        occupied: st.map.filter((c) => mine(c) && (c.type === "occupied" || c.building)).length,
+        controlled: st.map.filter((c) => mine(c)).length,
         pending: pendingCells().length,
         cleared: st.map.filter((c) => !c.isPoliceHQ && c.cleared && c.type !== "occupied").length,
         intact: intactCells().length,
