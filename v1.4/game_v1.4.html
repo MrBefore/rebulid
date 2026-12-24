@@ -2194,6 +2194,10 @@ function renderSelection() {
   const scoutDiff = SCOUT_DIFF[zoneOf(c)];
   const scoutPct = scoutFirst ? 100 : Math.round(successChance(scoutSum, scoutDiff));
   const needScout = c.type !== "occupied" && c.type !== "forest" && !c.scouted;
+  const atkArmy = selectedTeam();
+  const atkSum = atkArmy.length ? Math.round(teamStat(atkArmy, "attack")) : 0;
+  const atkFirst = state.stats.attack === 0;
+  const atkPct = atkArmy.length ? (atkFirst ? 100 : Math.round(successChance(atkSum, c.zombie || 1))) : null;
   let html = `<div class="kv">
     <div>坐标</div><div>(${c.x},${c.y})</div>
     <div>类型</div><div>${name}</div>
@@ -2234,16 +2238,16 @@ function renderSelection() {
       ? `<b style="color:#e8cc8f;">0</b> <span class="muted">（残骸，翻新后恢复）</span>`
       : `<b>${dp.total}</b> <span class="muted">（建筑 ${dp.base} + 驻扎 ${dp.garrison}${dp.extCount ? `（外援 ${dp.extCount} 人 ${dp.ext}）` : ""} + 科技 ${dp.tower}${dp.police ? ` + 警局 ${dp.police}` : ""}）</span>`}</div>`;
   }
+  if (c.type !== "occupied" && c.type !== "forest" && !c.cleared && !c.scouted) {
+    html += `<div>清除成功率</div><div class="muted">未知（未侦察；先侦察可查看僵尸战力）</div>`;
+  }
   if (c.scouted || c.type === "occupied") {
     html += `<div>僵尸战力</div><div>${c.type === "occupied" ? 0 : c.zombie}</div>`;
     if (c.type !== "occupied" && !c.cleared && c.zombie > 0) {
-      const _team = selectedTeam();
-      if (_team.length) {
-        const _atk = Math.round(teamStat(_team, "attack"));
-        const _pct = Math.round(successChance(_atk, c.zombie));
-        html += `<div>预计清除</div><div><b style="color:${_pct>=70?'#9be7a8':_pct>=45?'#e8d58a':'#e88a8a'}">${_pct}%</b> <span class="muted">（Σ攻击 ${_atk} vs 战力 ${c.zombie}）</span></div>`;
+      if (atkPct != null) {
+        html += `<div>清除成功率</div><div><b style="color:${atkPct>=70?'#9be7a8':atkPct>=45?'#e8d58a':'#e88a8a'}">${atkPct}%</b> <span class="muted">（Σ攻击 ${atkSum} vs 战力 ${c.zombie}${atkFirst ? "；首次清除必定成功" : ""}）</span></div>`;
       } else {
-        html += `<div>预计清除</div><div class="muted">选中幸存者后计算</div>`;
+        html += `<div>清除成功率</div><div class="muted">选中幸存者后计算</div>`;
       }
     }
     if (c.survivorFound && c.type !== "occupied") html += `<div>幸存者</div><div>发现幸存者信号</div>`;
@@ -2300,7 +2304,11 @@ function renderSelection() {
         html += `<span class="mini muted">需 10 天，派出全部可行动人员</span>`;
       }
     } else if (!c.cleared) {
-      html += `<button ${!can?"disabled":""} title="清除成功率 = 我方攻击和 vs 本格僵尸战力" onclick="game.attack()">清除</button>`;
+      const _atip = c.scouted
+        ? `清除成功率 ${atkPct != null ? atkPct + "%" : "—"}（Σ攻击 ${atkSum || "—"} vs 战力 ${c.zombie}${atkFirst ? "；首次清除必定成功" : ""}）；成功清空该格，失败队员可能受伤`
+        : "未侦察：清除成功率未知（先侦察可看僵尸战力）";
+      const _alabel = c.scouted && atkPct != null ? `清除（${atkPct}%）` : (c.scouted ? "清除" : "清除（?）");
+      html += `<button ${!can?"disabled":""} title="${_atip}" onclick="game.attack()">${_alabel}</button>`;
     }
     if (c.scouted && c.cleared) {
       if (c.lootFood > 0) html += `<button ${!can?"disabled":""} onclick="game.scavenge()">搜刮</button>`;
@@ -2966,7 +2974,9 @@ const game = {
     const lead = team[0];
     const firstAttack = state.stats.attack === 0; // 教程里第一次清除也必定成功
     // v1.2.2最终版：清除成功率改用「我方攻击和 vs 本格僵尸战力」，侦察与组队才有意义
-    const pct = firstAttack ? 100 : successChance(teamStat(team, "attack"), c.zombie);
+    const atkSum = Math.round(teamStat(team, "attack") * 10) / 10;
+    const zombiePower = c.zombie;
+    const pct = firstAttack ? 100 : successChance(atkSum, zombiePower);
     // v1.2.2：远程武器每次进攻消耗 1 弹药（无弹药时 statParts 不计远程加成）
     let rangedUsed = 0;
     team.forEach(s => {
@@ -2986,7 +2996,7 @@ const game = {
       c.zombie = 0;
       c.type = "zombie";
       if (wasCaptured) { c.building = "ruin"; c.captured = false; c.fromWild = false; }
-      log(`${team.map(x=>x.name).join("、")} 清除 (${c.x},${c.y}) 成功！区域已清空${wasCaptured ? "（僵尸占领已清除，建筑已毁，地块变荒地）" : (wasBuilding ? `（${BUILDINGS[c.building]?.name || "建筑"}已清空，侦察后即可使用）` : "")}。`, "good");
+      log(`${team.map(x=>x.name).join("、")} 清除 (${c.x},${c.y}) 成功（成功率 ${Math.round(pct)}%：Σ攻击 ${atkSum} vs 战力 ${zombiePower}${firstAttack ? "，首次清除" : ""}）！区域已清空${wasCaptured ? "（僵尸占领已清除，建筑已毁，地块变荒地）" : (wasBuilding ? `（${BUILDINGS[c.building]?.name || "建筑"}已清空，侦察后即可使用）` : "")}。`, "good");
       // v1.3：清除地块必给建材（荒地 +1，建筑格 +2）
       const matGain = wasBuilding ? 2 : 1;
       const realMat = gainMat(matGain, `清除获得建材 +${matGain}`);
@@ -2999,6 +3009,7 @@ const game = {
       if (c.scouted && wasBuilding && !wasCaptured) maybeTriggerEntryEvent(c.building, c);
     } else {
       state.morale = clamp(state.morale - 1, 0, 100);
+      log(`${team.map(x=>x.name).join("、")} 清除 (${c.x},${c.y}) 失败（成功率 ${Math.round(pct)}%：Σ攻击 ${atkSum} vs 战力 ${zombiePower}），队员可能受伤。可多选最多 3 人组队，或先提升攻击（装备/训练/科技）。`, "warn");
       team.forEach(s => {
         const hurt = !roll(calcDefendChance(s, c));
         if (hurt) {

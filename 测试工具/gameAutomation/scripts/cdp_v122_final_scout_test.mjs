@@ -32,6 +32,7 @@ try {
     const st = window.__test.state(), T = window.__test;
     const c = st.map.find(x => x.type === "zombie" && !x.isPoliceHQ);
     c.scouted = true; c.zombie = 6; c.zombieDebuff = 0;
+    st.stats.attack = 1; // v1.4：面板会标「首次清除必定成功 100%」，先关掉首击必成再比公式
     st.selectedCellId = c.id;
     // 取攻击最高的两人，避免成功率撞 10% 下限
     const byAtk = [...st.survivors].sort((a, b) => b.attack - a.attack);
@@ -42,12 +43,12 @@ try {
     st.selectedSurvivorIds = [s1.id, s2.id];
     T.renderAll();
     const two = document.getElementById("selection-info").innerText;
-    const pick = (txt) => { const m = txt.match(/预计清除\\s*(\\d+)%/); return m ? +m[1] : null; };
+    const pick = (txt) => { const m = txt.match(/清除成功率\\s*(\\d+)%/); return m ? +m[1] : null; };
     const atk1 = Math.round(T.teamStat([s1], "attack"));
     const atk2 = Math.round(T.teamStat([s1, s2], "attack"));
     return { one: pick(one), two: pick(two), expectOne: Math.round(T.successChance(atk1, 6)), expectTwo: Math.round(T.successChance(atk2, 6)), atk1, atk2 };
   })()`);
-  check("已侦察格显示预计清除成功率", ui.one !== null && ui.one === ui.expectOne, `面板 ${ui.one}% / 公式 ${ui.expectOne}%`);
+  check("已侦察格显示清除成功率", ui.one !== null && ui.one === ui.expectOne, `面板 ${ui.one}% / 公式 ${ui.expectOne}%`);
   check("加人明显提升成功率（1→2 人）", ui.two !== null && ui.two > ui.one, `1人 ${ui.one}%（Σ攻 ${ui.atk1}）→ 2人 ${ui.two}%（Σ攻 ${ui.atk2}）`);
 
   // 4. 武装侦察：首次侦察降战力 + 带回食物 + 打标记
@@ -80,7 +81,7 @@ try {
 
   // 6. damageTo 恢复规格口径：只有防御 ≥ 战力+5 才免伤
   const dmg = await game.eval(`(() => {
-    const st = window.__test.state(); st.morale = 50; // 心情中性，避免 ×1.1
+    const st = window.__test.state(); st.morale = 58; // 心情 ×1.00 档（10 点一档：51–60 = ×1.00）
     const mk = (def) => ({ defense: def, equipment: null, traits: [], status: "ok", assignedCell: null });
     return { a: window.__test.damageTo(mk(9), 14), b: window.__test.damageTo(mk(20), 14), c: window.__test.damageTo(mk(3), 2) };
   })()`);

@@ -165,6 +165,7 @@ const r6 = await g.eval(`(() => {
   const H = window.__k2, t = window.__test;
   // 借
   let s = H.seed(2);
+  s.survivors.forEach(x => { x.traits = []; }); // 去掉随机「贪食」特性，稳定日耗（否则借粮分期测试会因随机 traits 抖动）
   H.pickSurvivor(s);
   t.game.nextDay();                       // 食物变负 → 弹借粮
   const asked = s.loan.asked;

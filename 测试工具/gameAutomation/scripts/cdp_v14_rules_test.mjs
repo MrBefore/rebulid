@@ -205,5 +205,53 @@ try {
   check("J5 失败日志写明成功率与 Σ侦察/难度",
     /失败（成功率 \d+%：Σ侦察 5 vs 难度 \d+）/.test(J.failLog) && /更高的人|组队/.test(J.failLog), J.failLog);
 
+  // K. 清除成功率显示：未侦察未知 / 已侦察面板+按钮 / 成功与失败日志带成功率与建议
+  const K = await game.eval(`(() => {
+    const T = window.__test;
+    const setup = () => {
+      T.newGame(); T.closeModal();
+      const s = T.state();
+      const hero = s.survivors[0];
+      hero.attack = 5; hero.traits = []; hero.equipment = { weapon: null, armor: null, other: null };
+      s.morale = 58; s.stats.attack = 1;
+      const c = s.map.find(x => x.type === "zombie" && !x.isPoliceHQ && !x.isBase
+        && s.map.some(n => n.id !== x.id && Math.max(Math.abs(n.x - x.x), Math.abs(n.y - x.y)) === 1 && n.type !== "forest"));
+      if (!c) return null;
+      c.zombie = 6; c.scouted = false; c.cleared = false;
+      const nb = s.map.find(n => n.id !== c.id && Math.max(Math.abs(n.x - c.x), Math.abs(n.y - c.y)) === 1 && n.type !== "forest");
+      if (nb) nb.scouted = true;
+      s.selectedSurvivorId = hero.id; s.selectedSurvivorIds = [hero.id]; s.selectedCellId = c.id;
+      return { s, hero, c };
+    };
+    let { s, hero, c } = setup();
+    T.renderAll();
+    const txtUn = document.getElementById("selection-info").innerText;
+    const btnsUn = [...document.querySelectorAll("#selection-info button")].map(b => b.innerText);
+    c.scouted = true; T.renderAll();
+    const txtSc = document.getElementById("selection-info").innerText;
+    const btnsSc = [...document.querySelectorAll("#selection-info button")].map(b => b.innerText);
+    const atk = Math.round(T.teamStat([hero], "attack"));
+    const pct = Math.round(T.successChance(atk, 6));
+    const oldR = Math.random; Math.random = () => 0;
+    let succLog = "";
+    try { T.game.attack(); succLog = (s.log.find(e => /清除 .* 成功（成功率/.test(e.msg)) || {}).msg || ""; } finally { Math.random = oldR; }
+    ({ s, hero, c } = setup());
+    c.scouted = true; c.zombie = 30; hero.attack = 1;
+    T.renderAll();
+    const oldR2 = Math.random; Math.random = () => 0.999;
+    let failLog = "";
+    try { T.game.attack(); failLog = (s.log.find(e => /清除 .* 失败（成功率/.test(e.msg)) || {}).msg || ""; } finally { Math.random = oldR2; }
+    return { txtUn, btnsUn, txtSc, btnsSc, atk, pct, succLog, failLog };
+  })()`);
+  check("K1 未侦察格：清除成功率显示未知（清除（?））",
+    K.txtUn.includes("清除成功率") && /未知/.test(K.txtUn) && K.btnsUn.includes("清除（?）"), JSON.stringify(K.btnsUn));
+  check("K2 已侦察格：面板显示清除成功率与公式一致",
+    K.txtSc.includes("清除成功率") && K.txtSc.includes(K.pct + "%"), `expect=${K.pct}%`);
+  check("K3 清除按钮带成功率", K.btnsSc.includes(`清除（${K.pct}%）`), JSON.stringify(K.btnsSc));
+  check("K4 清除成功日志写明成功率与 Σ攻击/战力",
+    /成功（成功率 \d+%：Σ攻击 5 vs 战力 6）/.test(K.succLog), K.succLog);
+  check("K5 清除失败日志写明成功率与建议",
+    /失败（成功率 \d+%：Σ攻击 1 vs 战力 30）/.test(K.failLog) && /组队|提升攻击/.test(K.failLog), K.failLog);
+
   if (!summary("v1.4 规则")) process.exitCode = 1;
 } finally { await game.close(); }
