@@ -71,7 +71,7 @@
 
     // 与游戏 visibilityOf 同口径：2=清晰 1=模糊 0=不可见
     function vis(c) {
-      if (c.type === "forest" || c.type === "occupied" || c.scouted) return 2;
+      if (c.type === "forest" || c.type === "ruins" || c.type === "occupied" || c.scouted) return 2;
       if (T.visibleNeighbors(c.id).some((id) => {
         const n = st.map[id];
         return n && (n.type === "occupied" || n.scouted);
@@ -120,7 +120,7 @@
     // 武力线收尾期：不再有「野生未清僵尸格」（只剩占领格 / 已清待占格 / 2A 攻占的 captured 格）。
     // 不能只看 allCleared——2A 攻占会把格子变 zombie、cleared=false，全清条件会来回跳（pending 卡死）
     function militaryCleanupPhase() {
-      return MODE === "military" && st.map.every((c) => c.type === "forest" || c.isPoliceHQ || mine(c) || c.cleared || c.captured);
+      return MODE === "military" && st.map.every((c) => c.type === "forest" || c.type === "ruins" || c.isPoliceHQ || mine(c) || c.cleared || c.captured);
     }
 
     const botStats = {
@@ -279,7 +279,7 @@
     function hallReserve() {
       if (MODE !== "military" || st.cityhall) return 0;
       if (pendingCells().length > 0) return 0;   // 残骸没处理完先别扣料，否则连翻新都做不了
-      const left = st.map.filter((c) => c.type !== "forest" && !mine(c) && !c.isPoliceHQ).length;
+      const left = st.map.filter((c) => c.type !== "forest" && c.type !== "ruins" && !mine(c) && !c.isPoliceHQ).length;
       return left <= 8 ? 10 : 0;
     }
     // 给「修不起的高价值建筑」留预算：研究所/学校/农田被破时优先攒够它们的翻新费，别被小修小补花光
@@ -441,7 +441,7 @@
 
     // ---------- 战斗 ----------
     function pickTarget() {
-      const pool = st.map.filter((c) => c.type !== "forest" && !c.isPoliceHQ && !mine(c) && !c.cleared && c.zombie > 0 && vis(c) > 0);
+      const pool = st.map.filter((c) => c.type !== "forest" && c.type !== "ruins" && !c.isPoliceHQ && !mine(c) && !c.cleared && c.zombie > 0 && vis(c) > 0);
       if (!pool.length) return null;
       const top2 = outFree().sort((a, b) => eff(b, "attack") - eff(a, "attack")).slice(0, 2);
       const sum2 = top2.reduce((n, x) => n + eff(x, "attack"), 0);
@@ -504,7 +504,7 @@
           }
         }
         const target = st.map
-          .filter((c) => c.type !== "forest" && !c.isPoliceHQ && !c.scouted && vis(c) > 0)
+          .filter((c) => c.type !== "forest" && c.type !== "ruins" && !c.isPoliceHQ && !c.scouted && vis(c) > 0)
           .sort((a, b) => ((b.cleared ? 1 : 0) - (a.cleared ? 1 : 0)) || distBase(a) - distBase(b))[0];
         if (!target) break;
         sel(s, target);
@@ -953,7 +953,7 @@
       if (!rush) recruitStep();
 
       // 4) 搜刮：粮食与建材主力
-      const allCleared = st.map.every((c) => c.type === "forest" || c.isPoliceHQ || c.cleared);
+      const allCleared = st.map.every((c) => c.type === "forest" || c.type === "ruins" || c.isPoliceHQ || c.cleared);
       const lowFood = st.food < need() * 2.5 || st.food < T.foodCap() * 0.45;
       scavengeStep(allCleared || lowFood ? 2 : (MODE === "military" ? 1 : 2), allCleared);
 
@@ -1014,7 +1014,7 @@
         ration: st.ration.active ? st.ration.daysLeft : 0,
         loan: st.loan.taken && !st.loan.settled ? st.loan.dueDay - st.day : 0,
         allOcc: T.allButHQOccupied(),
-        lootCells: st.map.filter((c) => c.type !== "forest" && !c.isPoliceHQ && !mine(c) && (c.lootFood || 0) > 0).length,
+        lootCells: st.map.filter((c) => c.type !== "forest" && c.type !== "ruins" && !c.isPoliceHQ && !mine(c) && (c.lootFood || 0) > 0).length,
       };
     }
 

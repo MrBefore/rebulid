@@ -80,7 +80,7 @@ try {
   const E = await game.eval(`(() => {
     const st = window.__test.state();
     st.tech.warehouseMult = 1.5;
-    let n = st.map.filter(c => c.type !== "forest" && c.building === "warehouse").length;
+    let n = st.map.filter(c => c.type !== "forest" && c.type !== "ruins" && c.building === "warehouse").length;
     return { n, cap: window.__test.foodCap() };
   })()`);
   console.log("E 当前仓库数/满科技上限:", JSON.stringify(E));
@@ -92,7 +92,7 @@ try {
     const T = window.__test.cityhallThreshold();
     let ok = T === Math.ceil(N * 0.8);
     const before = { controlled: window.__test.controlledCount(), ready: window.__test.cityhallReady() };
-    st.map.forEach(c => { if (c.type !== "forest" && !c.isPoliceHQ && !c.isBase) { c.scouted = true; c.cleared = true; c.zombie = 0; } });
+    st.map.forEach(c => { if (c.type !== "forest" && c.type !== "ruins" && !c.isPoliceHQ && !c.isBase) { c.scouted = true; c.cleared = true; c.zombie = 0; } });
     return { N, T, ok, before, after: window.__test.controlledCount(), ready: window.__test.cityhallReady() };
   })()`);
   check("F1 门槛=ceil(N×0.8)", F.ok === true, JSON.stringify(F));
@@ -107,7 +107,7 @@ try {
     const expectK = Math.max(1, Math.min(2.5, 1 + (P - 3) * 0.08));
     // 先留出未控制格，避免 F 阶段全控制导致停刷
     let reset = 0;
-    for (const c of st.map) { if (c.type !== "forest" && !c.isPoliceHQ && !c.isBase && reset < 5) { c.scouted = false; c.cleared = false; c.zombie = 3; reset++; } }
+    for (const c of st.map) { if (c.type !== "forest" && c.type !== "ruins" && !c.isPoliceHQ && !c.isBase && reset < 5) { c.scouted = false; c.cleared = false; c.zombie = 3; reset++; } }
     st.siege.activeGroups = []; st.siege.wave = 0; st.siege.nextIn = 0; st.day = 10; st.siegeTutorialShown = true;
     st.siegeTutorialPending = false;
     const old = Math.random; Math.random = () => 0.5;
@@ -168,10 +168,10 @@ try {
     const hero = s.survivors.find(x => x.name.includes("阿岩")) || s.survivors[0];
     hero.scout = 5; hero.traits = []; hero.equipment = { weapon: null, armor: null, other: null };
     s.morale = 58; // ×1.00
-    const c = s.map.find(x => x.type !== "forest" && !x.isBase && !x.isPoliceHQ
-      && s.map.some(n => n.id !== x.id && Math.max(Math.abs(n.x - x.x), Math.abs(n.y - x.y)) === 1 && n.type !== "forest"));
+    const c = s.map.find(x => x.type !== "forest" && x.type !== "ruins" && !x.isBase && !x.isPoliceHQ
+      && s.map.some(n => n.id !== x.id && Math.max(Math.abs(n.x - x.x), Math.abs(n.y - x.y)) === 1 && n.type !== "forest" && n.type !== "ruins"));
     c.scouted = false; c.cleared = false;
-    const nb = s.map.find(n => n.id !== c.id && Math.max(Math.abs(n.x - c.x), Math.abs(n.y - c.y)) === 1 && n.type !== "forest");
+    const nb = s.map.find(n => n.id !== c.id && Math.max(Math.abs(n.x - c.x), Math.abs(n.y - c.y)) === 1 && n.type !== "forest" && n.type !== "ruins");
     if (nb) nb.scouted = true;
     s.selectedSurvivorId = hero.id; s.selectedSurvivorIds = [hero.id]; s.selectedCellId = c.id;
     s.stats.scout = 1; // 关掉「首次必定成功」
@@ -215,10 +215,10 @@ try {
       hero.attack = 5; hero.traits = []; hero.equipment = { weapon: null, armor: null, other: null };
       s.morale = 58; s.stats.attack = 1;
       const c = s.map.find(x => x.type === "zombie" && !x.isPoliceHQ && !x.isBase
-        && s.map.some(n => n.id !== x.id && Math.max(Math.abs(n.x - x.x), Math.abs(n.y - x.y)) === 1 && n.type !== "forest"));
+        && s.map.some(n => n.id !== x.id && Math.max(Math.abs(n.x - x.x), Math.abs(n.y - x.y)) === 1 && n.type !== "forest" && n.type !== "ruins"));
       if (!c) return null;
       c.zombie = 6; c.scouted = false; c.cleared = false;
-      const nb = s.map.find(n => n.id !== c.id && Math.max(Math.abs(n.x - c.x), Math.abs(n.y - c.y)) === 1 && n.type !== "forest");
+      const nb = s.map.find(n => n.id !== c.id && Math.max(Math.abs(n.x - c.x), Math.abs(n.y - c.y)) === 1 && n.type !== "forest" && n.type !== "ruins");
       if (nb) nb.scouted = true;
       s.selectedSurvivorId = hero.id; s.selectedSurvivorIds = [hero.id]; s.selectedCellId = c.id;
       return { s, hero, c };
@@ -259,7 +259,7 @@ try {
     const s = T.state();
     const hero = s.survivors[0]; hero.attack = 10; hero.traits = []; hero.equipment = { weapon: null, armor: null, other: null };
     s.morale = 58;
-    const cell = s.map.find(c => c.type !== "forest" && !c.isBase && !c.isPoliceHQ);
+    const cell = s.map.find(c => c.type !== "forest" && c.type !== "ruins" && !c.isBase && !c.isPoliceHQ);
     s.siege.activeGroups = [{ cellId: cell.id, power: 20, kind: "normal", moveEvery: 2, moveTimer: 0, targetCellId: null }];
     s.selectedSurvivorId = hero.id; s.selectedSurvivorIds = [hero.id]; s.selectedCellId = cell.id;
     const oldR = Math.random; Math.random = () => 0;
@@ -270,7 +270,7 @@ try {
     const s2 = T.state();
     const h2 = s2.survivors[0]; h2.attack = 1; h2.traits = []; h2.equipment = { weapon: null, armor: null, other: null };
     s2.morale = 58;
-    const c2 = s2.map.find(c => c.type !== "forest" && !c.isBase && !c.isPoliceHQ);
+    const c2 = s2.map.find(c => c.type !== "forest" && c.type !== "ruins" && !c.isBase && !c.isPoliceHQ);
     s2.siege.activeGroups = [{ cellId: c2.id, power: 30, kind: "normal", moveEvery: 2, moveTimer: 0, targetCellId: null }];
     s2.selectedSurvivorId = h2.id; s2.selectedSurvivorIds = [h2.id]; s2.selectedCellId = c2.id;
     const oldR2 = Math.random; Math.random = () => 0.999;
@@ -283,6 +283,34 @@ try {
     JSON.stringify({ afterPower: L.afterPower, text: L.okText.slice(0, 120) }));
   check("L2 突袭失败弹窗显示失败原因且战力不变", /突袭失败/.test(L.failText) && /尸群战力不变/.test(L.failText) && L.failPower === 30,
     JSON.stringify({ failPower: L.failPower, text: L.failText.slice(0, 120) }));
+
+  // M. 核心 9×9 删格为废墟：可搜刮只给建材（2 天），不刷僵尸/不可侦察/不可占领
+  const M = await game.eval(`(() => {
+    const T = window.__test; T.newGame(); T.closeModal();
+    const s = T.state();
+    const ruins = s.map.filter(c => c.type === "ruins");
+    const r = ruins.find(x => s.map.some(n => n.id !== x.id && Math.max(Math.abs(n.x - x.x), Math.abs(n.y - x.y)) === 1 && n.type !== "ruins" && n.type !== "forest" && n.type !== "ruins"));
+    if (!r) return { noRuin: true };
+    const nb = s.map.find(n => n.id !== r.id && Math.max(Math.abs(n.x - r.x), Math.abs(n.y - r.y)) === 1 && n.type !== "ruins" && n.type !== "forest" && n.type !== "ruins");
+    nb.scouted = true;
+    const hero = s.survivors[0]; hero.traits = []; hero.equipment = { weapon: null, armor: null, other: null };
+    s.selectedSurvivorId = hero.id; s.selectedSurvivorIds = [hero.id]; s.selectedCellId = r.id;
+    T.renderAll();
+    const txt = document.getElementById("selection-info").innerText;
+    const btns = [...document.querySelectorAll("#selection-info button")].map(b => b.innerText);
+    const before = s.mat;
+    T.game.ruinScavenge();
+    const task = hero.task && hero.task.type;
+    T.game.nextDay(); T.game.nextDay();
+    const log = (s.log.find(e => /搜刮废墟获得/.test(e.msg || "")) || {}).msg || "";
+    return { count: ruins.length, vis: T.visibilityOf(r), txt: txt.slice(0, 90), btns, task, gained: s.mat - before, log,
+      taskAfter: hero.task && hero.task.type, explorable: T.isExplorable(r) };
+  })()`);
+  check("M1 废墟可搜刮建材（2天），只能给建材", !M.noRuin && M.task === "ruinScavenge" && M.gained >= 2 && /搜刮废墟获得 \d+ 建材/.test(M.log) && !M.taskAfter,
+    JSON.stringify({ task: M.task, gained: M.gained, log: M.log }));
+  check("M2 废墟不可探索/不可侦察/不可清除", M.explorable === false && M.btns.includes("搜刮废墟（2天）") && !M.btns.some(t => t.startsWith("侦察") || t.startsWith("清除") || t.startsWith("驻扎") || t === "清除（?）"),
+    JSON.stringify({ btns: M.btns, explorable: M.explorable }));
+  check("M2 废墟默认隐藏，相邻格侦察后显示为废墟", M.vis === "ruins" && M.count >= 6 && M.count <= 21, JSON.stringify({ vis: M.vis, count: M.count }));
 
   if (!summary("v1.4 规则")) process.exitCode = 1;
 } finally { await game.close(); }

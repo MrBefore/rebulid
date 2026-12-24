@@ -97,6 +97,9 @@ button.small { padding:2px 6px; font-size:11px; }
 .cell.forest { background:#1f2a1c; border-color:#3c4d34; } /* 树林：中等亮度（介于清晰与模糊之间） */
 .cell.forest .name { color:#cfd8c4; }
 .cell.forest .meta { color:#93a485; }
+.cell.ruins { background:#2a2622; border-color:#4a443a; } /* 废墟：中等亮度（灰色调，区别于外圈树林） */
+.cell.ruins .name { color:#d8cfc0; }
+.cell.ruins .meta { color:#a89a84; }
 .cell.base { box-shadow: inset 0 0 0 1px var(--accent); }
 .cell .coord { color:#6f6b60; font-size:9px; letter-spacing:.5px; }
 .cell .name { font-weight:bold; font-size:10px; color:#efeadd; line-height:1.2; }
@@ -264,7 +267,8 @@ button.small { padding:2px 6px; font-size:11px; }
     <div class="legend">
       <span><i class="dot" style="background:#242e22;border:1px solid #4a5f3f"></i>清晰·已控制</span>
       <span><i class="dot" style="background:#332524;border:1px solid #6d3a36"></i>清晰·僵尸区</span>
-      <span><i class="dot" style="background:#1c2419;border:1px solid #33402c"></i>🌲树林(浅亮·可伐木)</span>
+      <span><i class="dot" style="background:#1c2419;border:1px solid #33402c"></i>🌲树林(可伐木)</span>
+      <span><i class="dot" style="background:#2a2622;border:1px solid #4a443a"></i>🏚️废墟(可搜刮建材)</span>
       <span><i class="dot" style="background:#1a1c20;border:1px dashed #2e302a"></i>模糊</span>
       <span><i class="dot" style="background:#141518"></i>不可见</span>
       <span>🏠建筑</span><span>🧟僵尸区</span><span>⭐警局总部</span><span>💰商人</span><span>🔎可搜刮</span><span>📭已搜空</span><span>⚔️攻城</span><span>●人物</span>
@@ -367,7 +371,7 @@ const TUTORIAL_BY_DAY = [
   {
     day: 0,
     title: "第0天 · 返回阶段",
-    hint: "点左侧幸存者，再点地图格子，右侧选【侦察】或【清除】。基地 3 格已控制；树林要探到相邻格才会出现，出现后可直接伐木。",
+    hint: "点左侧幸存者，再点地图格子，右侧选【侦察】或【清除】。基地 3 格已控制；废墟/树林要探到相邻格才会出现（废墟可搜刮建材、树林可伐木）。",
     goal: "熟悉界面与地图。"
   },
   {
@@ -409,7 +413,7 @@ const TUTORIAL_BY_DAY = [
 ];
 
 const GUIDE_SECTIONS = [
-  { title: "地图与迷雾", body: "11×11 地图：核心 9×9 随机删格变成树林，外圈也是树林。灰格可【侦察】或【清除】；清除不自动侦察，仍需侦察才能搜刮/改建/驻扎。树林不直接显示，相邻格侦察/控制后才出现（中等亮度），出现后可伐木。" },
+  { title: "地图与迷雾", body: "11×11 地图：核心 9×9 随机删格变成废墟（可搜刮、只出建材），外圈是树林（可伐木）。灰格可【侦察】或【清除】；清除不自动侦察，仍需侦察才能搜刮/改建/驻扎。废墟/树林不直接显示，相邻格侦察/控制后才出现（中等亮度）。" },
   { title: "侦察/清除成功率", body: "侦察与清除的按钮、右侧面板都会显示当前成功率（Σ点数 vs 难度/战力）；首次侦察/首次清除必定成功；失败会在日志写明原因，可多选最多 3 人组队再试。" },
   { title: "搜刮与改建", body: "清空+侦察后可直接搜刮、改建、驻扎；建筑按类型可用（训练/种植/钓鱼/交易等）。" },
   { title: "尸潮与防御", body: "尸潮从核心 9×9 外圈刷出；可提前【突袭尸群】削弱。防御只算被攻格：建筑基础+本格驻扎+外援（最多2人）+科技；清完+侦察的荒地也可驻扎。" },
@@ -773,14 +777,14 @@ function neighbors8(id){
 // 三级可见度：清晰（基地/已侦察）、模糊（瞭望塔周围2格或清晰地块周围一圈）、不可见
 function visibilityOf(c) {
   const hasHorde = !!(state && state.siege && (state.siege.activeGroups || []).some(g => g.cellId === c.id));
-  if (c.type === "forest") {
-    // v1.4：地图树林不直接展示——相邻（8 邻）格已侦察/已控制后才显示，显示时亮度中等（forest 级）
+  if (c.type === "forest" || c.type === "ruins") {
+    // v1.4：地图树林/废墟不直接展示——相邻（8 邻）格已侦察/已控制后才显示，显示时亮度中等
     const near = neighbors8(c.id).some(id => {
       const n = state.map[id];
       return n && (n.type === "occupied" || n.scouted);
     });
-    if (near) return "forest";
-    return hasHorde ? "blurred" : "hidden"; // 有尸群在格上时可见（方便查看/突袭），不显示树林内容
+    if (near) return c.type === "ruins" ? "ruins" : "forest";
+    return hasHorde ? "blurred" : "hidden"; // 有尸群在格上时可见（方便查看/突袭），不显示内部信息
   }
   if (c.type === "occupied" || c.scouted) return "clear";
   const near1 = neighbors8(c.id).some(id => {
@@ -911,14 +915,17 @@ function newGame() {
   const map = Array(MAP_SIZE).fill(null).map((_,i)=>{
     const x=i%MAP_W, y=Math.floor(i/MAP_W);
     const isBase = isBaseCell(x, y);
-    const isForest = !inCore(x, y) || layout.blocked.has(i);
+    // v1.4（12-24 用户要求）：核心 9×9 内随机删格 → 废墟（可搜刮建材，功能同树林）；外围 11×11 → 树林（可伐木）
+    const isCoreRuin = inCore(x, y) && layout.blocked.has(i);
+    const isForest = !inCore(x, y);
+    const isBarrier = isForest || isCoreRuin;
     const zone = zoneOf({ x, y });
     // 每格战力系数：让同一区域也有软硬差别，侦察才有意义
     const mul = isBase ? 1 : (0.75 + Math.random() * 0.5);
     return {
       id:i,x,y,zone,
       isBase,
-      type: isBase ? "occupied" : (isForest ? "forest" : "zombie"),
+      type: isBase ? "occupied" : (isCoreRuin ? "ruins" : (isForest ? "forest" : "zombie")),
       building: isBase ? baseBuildingAt(x, y) : null,
       rarity: null,          // v1.3 野外建筑稀有度
       pendingRenovation: false, // 已占领但未翻新（v1.4 仅基地格会残骸）
@@ -926,7 +933,7 @@ function newGame() {
       scouted: isBase,
       zombieMul: mul,
       zombieDebuff: 0,
-      zombie: (isBase || isForest) ? 0 : 1,
+      zombie: (isBase || isBarrier) ? 0 : 1,
       zombieMax: 0,
       lootFood: 0,
       lootMult: 1,
@@ -950,7 +957,7 @@ function newGame() {
   hq.explored = false; hq.scouted = false; hq.cleared = false;
 
   const wildCount = {};
-  map.filter(c => !c.isBase && !c.isPoliceHQ && c.type !== "forest").forEach(c => {
+  map.filter(c => !c.isBase && !c.isPoliceHQ && c.type !== "forest" && c.type !== "ruins").forEach(c => {
     if (Math.random() >= WILD_DENSITY) return; // 荒地
     // v1.3.1 刀2：同类野外建筑有隐性上限，抽到已满的就重抽，重抽不到就落回荒地
     const total = WILD_BUILDING_TABLE.reduce((n, b) => n + b.w, 0);
@@ -969,7 +976,7 @@ function newGame() {
   });
 
   map.forEach(c => {
-    if (c.isBase || c.isPoliceHQ || c.type === "forest") return;
+    if (c.isBase || c.isPoliceHQ || c.type === "forest" || c.type === "ruins") return;
     const rm = c.rarity ? RARITY_MUL[c.rarity] : 1;
     c.zombie = Math.max(1, Math.round(wildPower(1, c.zone) * c.zombieMul * rm));
     c.zombieMax = c.zombie;
@@ -1137,13 +1144,13 @@ function applyLoadedState(s) {
 // ---------- Derived ----------
 function occupiedCells(){ return state.map.filter(c=>c.type==="occupied"); }
 // v1.4：可探索/可控制口径
-function isExplorable(c){ return c && c.type !== "forest"; }
+function isExplorable(c){ return c && c.type !== "forest" && c.type !== "ruins"; }
 // 可占领区块 = 可探索区除警局总部（含基地 3 格）
 function conquerableCells(){ return state.map.filter(c => isExplorable(c) && !c.isPoliceHQ); }
 function conquerableCount(){ return conquerableCells().length; }
 // 已控制 = 基地格（已占领且非残骸） 或 野外格「已侦察 + 已清空」（v1.4 无占领按钮）
 function isControlled(c){
-  if (!c || c.type === "forest" || c.isPoliceHQ) return false;
+  if (!c || c.type === "forest" || c.type === "ruins" || c.isPoliceHQ) return false;
   if (c.type === "occupied") return !c.pendingRenovation;
   return !!(c.scouted && c.cleared);
 }
@@ -1685,7 +1692,7 @@ function entryEventDef(key, side) {
 function revealNeighbors(cell, count) {
   const ids = neighbors8(cell.id).slice(0, count);
   let n = 0;
-  ids.forEach(id => { const c = getCell(id); if (c && c.type !== "occupied" && c.type !== "forest" && !c.scouted) { c.scouted = true; n++; } });
+  ids.forEach(id => { const c = getCell(id); if (c && c.type !== "occupied" && c.type !== "forest" && c.type !== "ruins" && !c.scouted) { c.scouted = true; n++; } });
   return n;
 }
 function addResearchDays(days) {
@@ -2013,6 +2020,7 @@ function taskLabel(task){
   if (task.type === "plant") return `种植第${task.round || 1}轮(${task.daysLeft}天)`;
   if (task.type === "fish") return `钓鱼(${task.daysLeft}天)`;
   if (task.type === "log") return `伐木(${task.daysLeft}天)`;
+  if (task.type === "ruinScavenge") return `搜刮废墟(${task.daysLeft}天)`;
   if (task.type === "hunt") return `狩猎(${task.daysLeft}天)`;
   if (task.type === "craft") return `${task.item === "ammo" ? "制作子弹" : "制药"}(${task.daysLeft}天)`;
   const map = {build:"改造",train:"训练",research:"研究",hq:"攻克总部",cityhall:"建造市政厅",serum:"研制血清"};
@@ -2155,9 +2163,15 @@ function renderSelection() {
     return;
   }
   const isForest = c.type === "forest";
+  const isRuins = c.type === "ruins";
+  const isBarrier = isForest || isRuins;
   const isMerchant = state.merchant && state.merchant.cellId === c.id;
-  const name = isMerchant ? "流浪商人" : (isForest ? "树林" : (vis === "blurred" ? "模糊区域（未侦察）" : cellDisplayName(c)));
-  const statusText = isForest ? "不可探索 · 可伐木"
+  const name = isMerchant ? "流浪商人"
+    : vis === "forest" ? "树林"
+    : vis === "ruins" ? "废墟"
+    : (vis === "blurred" ? "模糊区域（未侦察）" : cellDisplayName(c));
+  const statusText = vis === "forest" ? "不可探索 · 可伐木"
+    : vis === "ruins" ? "不可探索 · 可搜刮建材"
     : c.type === "occupied" ? (c.pendingRenovation ? "已占领 · 🚧待翻新" : "已占领")
     : (c.scouted ? (c.cleared ? "已清空 · 可操作" : "有僵尸") : (c.cleared ? "已清除 · 未侦察" : "未侦察"));
   const can = s && canAct(s);
@@ -2166,7 +2180,7 @@ function renderSelection() {
   const scoutFirst = state.stats.scout === 0;
   const scoutDiff = SCOUT_DIFF[zoneOf(c)];
   const scoutPct = scoutFirst ? 100 : Math.round(successChance(scoutSum, scoutDiff));
-  const needScout = c.type !== "occupied" && c.type !== "forest" && !c.scouted;
+  const needScout = c.type !== "occupied" && !isBarrier && !c.scouted;
   const atkArmy = selectedTeam();
   const atkSum = atkArmy.length ? Math.round(teamStat(atkArmy, "attack")) : 0;
   const atkFirst = state.stats.attack === 0;
@@ -2181,15 +2195,26 @@ function renderSelection() {
       : `<span class="muted">选中幸存者后计算</span>`}</div>`;
   }
 
-  if (isForest) {
-    html += `<div>说明</div><div class="muted">地图树林：不可探索/不刷僵尸，可直接伐木（2 天得建材，随建造点数）。</div></div>`;
-    html += `<div class="divider"></div>`;
-    html += `<div><b>当前选中幸存者：</b>${s ? s.name + (canAct(s)?"（可行动）":"（"+actionReason(s)+"）") : "无"}</div>`;
-    html += `<div class="actions" style="margin-top:8px;">`;
-    const logger = state.survivors.find(x => x.task && x.task.type === "log" && x.task.cellId === c.id);
-    if (logger) html += `<span class="mini muted">${logger.name} 正在伐木（剩 ${logger.task.daysLeft} 天）</span>`;
-    html += `<button ${(!can || logger)?"disabled":""} onclick="game.forestLog()">伐木（2天）</button>`;
-    html += `</div>`;
+  if (vis === "forest" || vis === "ruins") {
+    if (isForest) {
+      html += `<div>说明</div><div class="muted">地图树林：不可探索/不刷僵尸，可直接伐木（2 天得建材，随建造点数）。</div></div>`;
+      html += `<div class="divider"></div>`;
+      html += `<div><b>当前选中幸存者：</b>${s ? s.name + (canAct(s)?"（可行动）":"（"+actionReason(s)+"）") : "无"}</div>`;
+      html += `<div class="actions" style="margin-top:8px;">`;
+      const logger = state.survivors.find(x => x.task && x.task.type === "log" && x.task.cellId === c.id);
+      if (logger) html += `<span class="mini muted">${logger.name} 正在伐木（剩 ${logger.task.daysLeft} 天）</span>`;
+      html += `<button ${(!can || logger)?"disabled":""} onclick="game.forestLog()">伐木（2天）</button>`;
+      html += `</div>`;
+    } else {
+      html += `<div>说明</div><div class="muted">地图废墟：不可探索/不刷僵尸；可搜刮，只获得建材（2 天，随建造点数）。</div></div>`;
+      html += `<div class="divider"></div>`;
+      html += `<div><b>当前选中幸存者：</b>${s ? s.name + (canAct(s)?"（可行动）":"（"+actionReason(s)+"）") : "无"}</div>`;
+      html += `<div class="actions" style="margin-top:8px;">`;
+      const scavenger = state.survivors.find(x => x.task && x.task.type === "ruinScavenge" && x.task.cellId === c.id);
+      if (scavenger) html += `<span class="mini muted">${scavenger.name} 正在搜刮废墟（剩 ${scavenger.task.daysLeft} 天）</span>`;
+      html += `<button ${(!can || scavenger)?"disabled":""} onclick="game.ruinScavenge()">搜刮废墟（2天）</button>`;
+      html += `</div>`;
+    }
     $("selection-info").innerHTML = html;
     return;
   }
@@ -2211,7 +2236,7 @@ function renderSelection() {
       ? `<b style="color:#e8cc8f;">0</b> <span class="muted">（残骸，翻新后恢复）</span>`
       : `<b>${dp.total}</b> <span class="muted">（建筑 ${dp.base} + 驻扎 ${dp.garrison}${dp.extCount ? `（外援 ${dp.extCount} 人 ${dp.ext}）` : ""} + 科技 ${dp.tower}${dp.police ? ` + 警局 ${dp.police}` : ""}）</span>`}</div>`;
   }
-  if (c.type !== "occupied" && c.type !== "forest" && !c.cleared && !c.scouted) {
+  if (c.type !== "occupied" && !isBarrier && !c.cleared && !c.scouted) {
     html += `<div>清除成功率</div><div class="muted">未知（未侦察；先侦察可查看僵尸战力）</div>`;
   }
   if (c.scouted || c.type === "occupied") {
@@ -2276,7 +2301,7 @@ function renderSelection() {
         html += `<button ${!can?"disabled":""} class="primary" onclick="game.assaultHQ()">攻克总部</button>`;
         html += `<span class="mini muted">需 10 天，派出全部可行动人员</span>`;
       }
-    } else if (!c.cleared) {
+    } else if (!c.cleared && !isBarrier) {
       const _atip = c.scouted
         ? `清除成功率 ${atkPct != null ? atkPct + "%" : "—"}（Σ攻击 ${atkSum || "—"} vs 战力 ${c.zombie}${atkFirst ? "；首次清除必定成功" : ""}）；成功清空该格，失败队员可能受伤`
         : "未侦察：清除成功率未知（先侦察可看僵尸战力）";
@@ -2331,9 +2356,9 @@ function renderSelection() {
   }
   html += `</div>`;
 
-  if (c.type !== "forest" && c.type !== "occupied" && !c.scouted && !c.cleared) {
+  if (!isBarrier && c.type !== "occupied" && !c.scouted && !c.cleared) {
     html += `<div class="tip" style="margin-top:8px;">未侦察区域：可【侦察】或直接【清除】；清除后仍不显示情报，要再侦察才能搜刮/改建。</div>`;
-  } else if (c.type !== "forest" && c.type !== "occupied" && !c.scouted && c.cleared) {
+  } else if (!isBarrier && c.type !== "occupied" && !c.scouted && c.cleared) {
     html += `<div class="tip" style="margin-top:8px;">已清除但仍未侦察：再【侦察】一次才能搜刮/改建/驻扎。</div>`;
   }
   if (c.type !== "occupied" && c.scouted && c.cleared && c.lootFood <= 0) {
@@ -2523,6 +2548,7 @@ function lootTendencyText(c) {
 }
 function cellDisplayName(c) {
   if (c.type === "forest") return "树林";
+  if (c.type === "ruins") return "废墟（不可探索）";
   if (c.type === "occupied") {
     if (c.building === "ruin") return "荒地";
     if (c.building === "police_hq") return "警局总部";
@@ -2544,13 +2570,17 @@ function renderMap() {
   $("map").innerHTML = state.map.map(c=>{
     const sel = c.id===state.selectedCellId ? "selected" : "";
     const vis = visibilityOf(c);
-    const occ = c.type === "forest" ? (vis === "forest" ? "forest" : "unknown") : (c.type==="occupied" ? "occupied" : (vis === "clear" ? "zombie" : "unknown"));
+    const occ = (c.type === "forest" || c.type === "ruins")
+      ? (vis === "forest" ? "forest" : (vis === "ruins" ? "ruins" : "unknown"))
+      : (c.type==="occupied" ? "occupied" : (vis === "clear" ? "zombie" : "unknown"));
     const base = c.isBase ? "base" : "";
     const rr = (vis === "clear" && c.type!=="occupied" && c.scouted && c.rarity) ? ("rarity-" + c.rarity) : "";
     const pend = c.type==="occupied" && c.pendingRenovation ? "pending" : "";
     let icon = "";
     if (c.type === "forest") {
       icon = vis === "forest" ? "🌲" : "";
+    } else if (c.type === "ruins") {
+      icon = vis === "ruins" ? "🏚️" : "";
     } else if (vis === "clear") {
       if (c.type==="occupied") icon = BUILD_ICONS[c.building] || "🏠";
       else if (c.isPoliceHQ) icon = "⭐";
@@ -2564,6 +2594,8 @@ function renderMap() {
     let meta = "", name = "";
     if (c.type === "forest") {
       if (vis === "forest") { name = "树林"; meta = "可伐木"; }
+    } else if (c.type === "ruins") {
+      if (vis === "ruins") { name = "废墟"; meta = "可搜刮建材"; }
     } else if (vis === "clear") {
       name = cellDisplayName(c);
       if (c.type==="occupied") {
@@ -2594,6 +2626,8 @@ function renderMap() {
     const tipParts = [`(${c.x},${c.y}) ${name || (vis === "blurred" ? "模糊区域" : "未知区域")}`];
     if (c.type === "forest") {
       if (vis === "forest") tipParts.push("树林：不可探索/不刷僵尸，可伐木");
+    } else if (c.type === "ruins") {
+      if (vis === "ruins") tipParts.push("废墟：不可探索/不刷僵尸，可搜刮建材");
     } else if (c.type === "occupied" || isControlled(c)) {
       tipParts.push(BUILDINGS[c.building]?.name || "建筑");
       if (c.pendingRenovation) tipParts.push("🚧 待翻新（防御 0，花建材可翻新）");
@@ -2897,7 +2931,7 @@ const game = {
   },
   scout() {
     const team = selectedTeam(); const c = selectedCell();
-    if (!team.length || !team.every(canOut) || !c || c.type==="occupied" || c.type==="forest" || c.scouted || visibilityOf(c)==="hidden") return;
+    if (!team.length || !team.every(canOut) || !c || c.type==="occupied" || c.type==="forest" || c.type==="ruins" || c.scouted || visibilityOf(c)==="hidden") return;
     const lead = team[0];
     const firstScout = state.stats.scout === 0; // 教程第一枪不落空
     const scoutSum = Math.round(teamStat(team, "scout") * 10) / 10;
@@ -2941,7 +2975,7 @@ const game = {
   },
   attack() {
     const team = selectedTeam(); const c = selectedCell();
-    if (!team.length || !team.every(canOut) || !c || c.type==="occupied" || c.type==="forest" || visibilityOf(c)==="hidden") return;
+    if (!team.length || !team.every(canOut) || !c || c.type==="occupied" || c.type==="forest" || c.type==="ruins" || visibilityOf(c)==="hidden") return;
     if (c.isPoliceHQ) { log("这是警局总部，需要用「攻克总部」行动（10 天）。", "warn"); return; }
     if (c.cleared) return; // v1.4：已清除格不再有「清除」按钮/不再执行
     const lead = team[0];
@@ -3155,6 +3189,17 @@ const game = {
     s.task = { type:"log", cellId: c.id, daysLeft: 2, totalDays: 2 };
     s.assignedCell = c.id;
     log(`${s.name} 在树林(${c.x},${c.y})开始伐木，需2天。`, "good");
+    renderAll();
+  },
+  // v1.4：核心 9×9 的废墟可搜刮（功能同树林，只给建材，2 天，随建造点数）
+  ruinScavenge() {
+    const c = selectedCell(); const s = selectedSurvivor();
+    if (!canAct(s) || !c || c.type !== "ruins" || visibilityOf(c) === "hidden") return;
+    if (state.survivors.some(x => x.task && x.task.type === "ruinScavenge" && x.task.cellId === c.id)) return;
+    s.actedToday = true;
+    s.task = { type:"ruinScavenge", cellId: c.id, daysLeft: 2, totalDays: 2 };
+    s.assignedCell = c.id;
+    log(`${s.name} 在废墟(${c.x},${c.y})开始搜刮，需2天（只获得建材）。`, "good");
     renderAll();
   },
   station() {
@@ -3924,6 +3969,10 @@ const game = {
             const mat = 2 + Math.floor(effectiveStat(s, "construction") * 0.4);
             gainMat(mat, `伐木获得建材`);
             log(`${s.name} 伐木获得 ${mat} 建材。`, "good");
+          } else if (s.task.type === "ruinScavenge") {
+            const mat = 2 + Math.floor(effectiveStat(s, "construction") * 0.4);
+            gainMat(mat, `搜刮废墟获得建材`);
+            log(`${s.name} 搜刮废墟获得 ${mat} 建材（只出建材）。`, "good");
           } else if (s.task.type === "hunt") {
             const food = 5 + Math.floor(effectiveStat(s, "attack") * 0.6);
             state.food = Math.min(foodCap(), state.food + food);
@@ -3956,7 +4005,7 @@ const game = {
                 const ny = center.y + dy;
                 if (nx >= 0 && nx < MAP_W && ny >= 0 && ny < MAP_H) {
                   const nc = state.map.find(mc => mc.x === nx && mc.y === ny);
-                  if (nc && nc.type !== "occupied" && nc.type !== "forest" && !nc.scouted) nc.scouted = true;
+                  if (nc && nc.type !== "occupied" && nc.type !== "forest" && nc.type !== "ruins" && !nc.scouted) nc.scouted = true;
                 }
               }
               // 其余格子保持未侦察状态，待下一天继续解锁
@@ -4546,7 +4595,7 @@ function checkBuildGuideProgress() {
   const c = state.selectedCellId != null ? getCell(state.selectedCellId) : null;
   const sid = state.selectedSurvivorId;
   let ok = false;
-  if (step.wait === "clearedCell") ok = !!(c && c.type !== "occupied" && c.type !== "forest" && c.cleared);
+  if (step.wait === "clearedCell") ok = !!(c && c.type !== "occupied" && c.type !== "forest" && c.type !== "ruins" && c.cleared);
   else if (step.wait === "scouted") {
     ok = !!(c && c.scouted && c.cleared);
     if (ok) buildClaimer = sid;

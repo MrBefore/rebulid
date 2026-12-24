@@ -38,7 +38,7 @@ try {
       for (const c of m){
         if (c.isBase) { if (c.building!=='housing'&&c.building!=='warehouse'&&c.building!=='watchtower') bad++; continue; }
         if (c.isPoliceHQ) { if (c.building!=='police_hq') bad++; continue; }
-        if (c.type==='forest') continue; // v1.4：树林不参与野外建筑密度
+        if (c.type==='forest' || c.type==='ruins') continue; // v1.4：树林/废墟不参与野外建筑密度
         den++;
         if (c.building) { b++; typeCount[c.building]=(typeCount[c.building]||0)+1; }
       }
