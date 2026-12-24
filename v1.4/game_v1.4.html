@@ -106,6 +106,8 @@ button.small { padding:2px 6px; font-size:11px; }
 .cell .meta { color:#b9b3a4; font-size:9px; line-height:1.2; }
 .cell.looted { background:#20221f; border-style:dashed; }
 .cell.looted .meta { color:#7f8a74; }
+.cell.controlled { background:#242e22; border-color:#4a5f3f; } /* v1.4：野外已控制格（绿/亮，区别于红底僵尸格） */
+.cell.controlled .meta { color:#a9c98d; }
 .cell .icon { position:absolute; top:3px; right:5px; font-size:18px; opacity:.95; }
 .cell .siege { position:absolute; bottom:2px; right:4px; font-size:11px; }
 /* ---------- v1.3 野外建筑与稀有度 ---------- */
@@ -793,7 +795,7 @@ function visibilityOf(c) {
   });
   if (near1) return "blurred";
   // 瞭望塔周围2格为模糊
-  const wtCells = state.map.filter(mc => mc.type === "occupied" && mc.building === "watchtower");
+  const wtCells = state.map.filter(mc => isControlled(mc) && mc.building === "watchtower");
   const near2 = wtCells.some(wt => {
     const d = Math.abs(c.x - wt.x) + Math.abs(c.y - wt.y);
     return d <= 2;
@@ -1325,7 +1327,7 @@ function makeMerchantItem(type, day) {
 function spawnMerchant() {
   const cands = state.map.filter(c => {
     const d = Math.max(Math.abs(c.x - BASE_CENTER.x), Math.abs(c.y - BASE_CENTER.y));
-    return d <= 2 && c.type !== "occupied" && visibilityOf(c) !== "hidden";
+    return d <= 2 && c.type === "zombie" && !isControlled(c) && visibilityOf(c) !== "hidden";
   });
   if (!cands.length) return;
   const cell = pick(cands);
@@ -1702,7 +1704,7 @@ function addResearchDays(days) {
 }
 // v1.4：尸潮刷新点 = 固定 9×9 核心几何外圈（含核心外圈树林作入口），不随随机删格暴露可探索范围
 function siegeSpawnCells() {
-  return state.map.filter(c => coreEdge(c.x, c.y) && !c.isPoliceHQ && c.type !== "occupied");
+  return state.map.filter(c => coreEdge(c.x, c.y) && !c.isPoliceHQ && c.type !== "occupied" && !isControlled(c));
 }
 function spawnEmergencySiege(count, power) {
   const edgeCells = siegeSpawnCells();
@@ -2175,6 +2177,7 @@ function renderSelection() {
     : c.type === "occupied" ? (c.pendingRenovation ? "已占领 · 🚧待翻新" : "已占领")
     : (c.scouted ? (c.cleared ? "已清空 · 可操作" : "有僵尸") : (c.cleared ? "已清除 · 未侦察" : "未侦察"));
   const can = s && canAct(s);
+  const merchantCanTrade = s && (canAct(s) || (isMerchant && state.merchant.traderId === s.id));
   const scoutArmy = selectedTeam();
   const scoutSum = scoutArmy.length ? Math.round(teamStat(scoutArmy, "scout") * 10) / 10 : 0;
   const scoutFirst = state.stats.scout === 0;
@@ -2204,6 +2207,7 @@ function renderSelection() {
       const logger = state.survivors.find(x => x.task && x.task.type === "log" && x.task.cellId === c.id);
       if (logger) html += `<span class="mini muted">${logger.name} 正在伐木（剩 ${logger.task.daysLeft} 天）</span>`;
       html += `<button ${(!can || logger)?"disabled":""} onclick="game.forestLog()">伐木（2天）</button>`;
+      if (isMerchant) html += `<button ${!merchantCanTrade?"disabled":""} class="primary" onclick="game.openMerchant()">交易</button>`;
       html += `</div>`;
     } else {
       html += `<div>说明</div><div class="muted">地图废墟：不可探索/不刷僵尸；可搜刮，只获得建材（2 天，随建造点数）。</div></div>`;
@@ -2213,6 +2217,7 @@ function renderSelection() {
       const scavenger = state.survivors.find(x => x.task && x.task.type === "ruinScavenge" && x.task.cellId === c.id);
       if (scavenger) html += `<span class="mini muted">${scavenger.name} 正在搜刮废墟（剩 ${scavenger.task.daysLeft} 天）</span>`;
       html += `<button ${(!can || scavenger)?"disabled":""} onclick="game.ruinScavenge()">搜刮废墟（2天）</button>`;
+      if (isMerchant) html += `<button ${!merchantCanTrade?"disabled":""} class="primary" onclick="game.openMerchant()">交易</button>`;
       html += `</div>`;
     }
     $("selection-info").innerHTML = html;
@@ -2289,7 +2294,7 @@ function renderSelection() {
     }
   } else {
     // 野外可探索格
-    if (!c.scouted) {
+    if (!c.scouted && !isBarrier) {
       const _stip = scoutArmy.length
         ? `侦察成功率 ${scoutPct}%（Σ侦察 ${scoutSum} vs 难度 ${scoutDiff}${scoutFirst ? "；首次必定成功" : ""}）；成功：揭示这格、降战力 2~5 并带回 4~6 食物；失败：耗行动+心情 −1`
         : "武装侦察：降该格战力 2~5 点，并带回 4~6 食物（可能缴获子弹）";
@@ -2572,9 +2577,9 @@ function renderMap() {
     const vis = visibilityOf(c);
     const occ = (c.type === "forest" || c.type === "ruins")
       ? (vis === "forest" ? "forest" : (vis === "ruins" ? "ruins" : "unknown"))
-      : (c.type==="occupied" ? "occupied" : (vis === "clear" ? "zombie" : "unknown"));
+      : (c.type==="occupied" ? "occupied" : (isControlled(c) ? "controlled" : (vis === "clear" ? "zombie" : "unknown")));
     const base = c.isBase ? "base" : "";
-    const rr = (vis === "clear" && c.type!=="occupied" && c.scouted && c.rarity) ? ("rarity-" + c.rarity) : "";
+    const rr = (vis === "clear" && c.type!=="occupied" && !isControlled(c) && c.scouted && c.rarity) ? ("rarity-" + c.rarity) : "";
     const pend = c.type==="occupied" && c.pendingRenovation ? "pending" : "";
     let icon = "";
     if (c.type === "forest") {
@@ -2598,7 +2603,7 @@ function renderMap() {
       if (vis === "ruins") { name = "废墟"; meta = "可搜刮建材"; }
     } else if (vis === "clear") {
       name = cellDisplayName(c);
-      if (c.type==="occupied") {
+      if (c.type==="occupied" || isControlled(c)) {
         if (c.pendingRenovation) {
           meta = "🚧 待翻新";
         } else {
@@ -2610,7 +2615,8 @@ function renderMap() {
         else if (pl) meta = `第 ${pl.task.round || 1} 轮种植 ${pl.task.daysLeft} 天`;
         else if (c.buildProject) meta = `改造中 ${c.buildProject.daysLeft}天`;
         else if (state.cityhall && state.cityhall.cellId===c.id) meta = `市政厅 ${state.cityhall.daysLeft}天`;
-        else meta = BUILDINGS[c.building]?.desc || "";
+        else meta = c.type==="occupied" ? (BUILDINGS[c.building]?.desc || "")
+          : ((c.building && c.building !== "ruin") ? "可操作" : (c.lootFood > 0 ? "可搜刮" : "物资已空"));
         }
       } else if (c.scouted) {
         meta = c.cleared ? (c.building && c.building !== "ruin" ? "可操作" : (c.lootFood > 0 ? "可搜刮" : "物资已空")) : `僵尸战力 ${c.zombie}`;

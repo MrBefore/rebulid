@@ -312,5 +312,121 @@ try {
     JSON.stringify({ btns: M.btns, explorable: M.explorable }));
   check("M2 废墟默认隐藏，相邻格侦察后显示为废墟", M.vis === "ruins" && M.count >= 6 && M.count <= 21, JSON.stringify({ vis: M.vis, count: M.count }));
 
+  // N. V14-01~06 修复回归
+  const Nmerchant = await game.eval(`(() => {
+    const T = window.__test; T.newGame(); T.closeModal();
+    const s = T.state();
+    const bad = []; let seen = 0;
+    const oldR = Math.random;
+    try {
+      for (let i = 0; i < 200; i++) {
+        Math.random = () => (i + 0.5) / 200;
+        T.spawnMerchant();
+        if (!s.merchant) continue;
+        seen++;
+        const c = s.map.find(x => x.id === s.merchant.cellId);
+        if (!c || c.type !== "zombie" || T.isControlled(c)) bad.push({ x: c && c.x, y: c && c.y, type: c && c.type, controlled: c && T.isControlled(c) });
+      }
+    } finally { Math.random = oldR; }
+    return { seen, badCount: bad.length, bad: bad.slice(0, 5) };
+  })()`);
+  check("N1 流浪商人只刷未控制野外格（不刷废墟/已控制格）", Nmerchant.seen > 0 && Nmerchant.badCount === 0, JSON.stringify(Nmerchant));
+
+  const NmerchantRuin = await game.eval(`(() => {
+    const T = window.__test; T.newGame(); T.closeModal();
+    const s = T.state();
+    let r = null, nb = null;
+    for (const x of s.map.filter(c => c.type === "ruins")) {
+      const cand = s.map.find(n => n.id !== x.id && Math.max(Math.abs(n.x - x.x), Math.abs(n.y - x.y)) === 1 && T.isExplorable(n));
+      if (cand) { r = x; nb = cand; break; }
+    }
+    if (!r) return { noRuin: true };
+    nb.scouted = true;
+    s.merchant = { cellId: r.id, day: s.day, stock: [], traderId: null, matBought: 0, eqSold: 0 };
+    s.selectedCellId = r.id;
+    T.renderAll();
+    const btns = [...document.querySelectorAll("#selection-info button")].map(b => b.innerText);
+    return { vis: T.visibilityOf(r), btns };
+  })()`);
+  check("N1b 废墟格残留商人也有交易按钮", !NmerchantRuin.noRuin && NmerchantRuin.vis === "ruins" && NmerchantRuin.btns.includes("交易"), JSON.stringify(NmerchantRuin));
+
+  const Nvision = await game.eval(`(() => {
+    const T = window.__test; T.newGame(); T.closeModal();
+    const s = T.state(); s.siege.activeGroups = [];
+    let best = null;
+    for (const cand of s.map) {
+      if (!(cand.type === "zombie" && !cand.isBase && !cand.isPoliceHQ)) continue;
+      for (const t of s.map) {
+        if (t.id === cand.id) continue;
+        if (Math.abs(t.x - cand.x) + Math.abs(t.y - cand.y) !== 2) continue;
+        if (t.type !== "zombie" || t.isPoliceHQ || t.isBase || t.scouted || t.cleared) continue;
+        if (Math.abs(t.x - 6) + Math.abs(t.y - 5) <= 2) continue;
+        const adj = s.map.some(n => n.id !== t.id && Math.max(Math.abs(n.x - t.x), Math.abs(n.y - t.y)) <= 1 && (n.type === "occupied" || n.scouted));
+        if (adj) continue;
+        best = { cand, t }; break;
+      }
+      if (best) break;
+    }
+    if (!best) return { noTarget: true };
+    const before = T.visibilityOf(best.t);
+    best.cand.building = "watchtower";
+    best.cand.scouted = true; best.cand.cleared = true; best.cand.zombie = 0;
+    const controlled = T.isControlled(best.cand);
+    const after = T.visibilityOf(best.t);
+    return { before, after, controlled, cand: [best.cand.x, best.cand.y], target: [best.t.x, best.t.y] };
+  })()`);
+  check("N2 野外瞭望塔（已控制）提供周围 2 格模糊视野", !Nvision.noTarget && Nvision.controlled && Nvision.after === "blurred" && Nvision.before !== "blurred", JSON.stringify(Nvision));
+
+  const NblurRuin = await game.eval(`(() => {
+    const T = window.__test; T.newGame(); T.closeModal();
+    const s = T.state();
+    let r = null;
+    for (const x of s.map.filter(c => c.type === "ruins")) {
+      const adj = s.map.some(n => n.id !== x.id && Math.max(Math.abs(n.x - x.x), Math.abs(n.y - x.y)) === 1 && (n.type === "occupied" || n.scouted));
+      if (!adj) { r = x; break; }
+    }
+    if (!r) return { noRuin: true };
+    s.siege.activeGroups = [{ cellId: r.id, power: 10, kind: "normal", moveEvery: 1, moveTimer: 0, targetCellId: null }];
+    s.selectedCellId = r.id;
+    T.renderAll();
+    const btns = [...document.querySelectorAll("#selection-info button")].map(b => b.innerText);
+    return { vis: T.visibilityOf(r), btns, hasScout: btns.some(t => t.startsWith("侦察")), hasView: btns.some(t => t.startsWith("查看攻城僵尸")), hasAmbush: btns.some(t => t.startsWith("突袭尸群")) };
+  })()`);
+  check("N3 模糊废墟不再出现无效侦察按钮（只保留查看/突袭）", !NblurRuin.noRuin && NblurRuin.vis === "blurred" && !NblurRuin.hasScout && NblurRuin.hasView && NblurRuin.hasAmbush, JSON.stringify(NblurRuin));
+
+  const Nmap = await game.eval(`(() => {
+    const T = window.__test; T.newGame(); T.closeModal();
+    const s = T.state();
+    const wild = s.map.filter(x => x.type === "zombie" && !x.isBase && !x.isPoliceHQ);
+    const c1 = wild[0], c2 = wild[1];
+    c1.scouted = true; c1.cleared = true; c1.zombie = 0; c1.building = c1.building || "farmland";
+    c1.buildProject = { targetKey: "warehouse", daysLeft: 3 };
+    c2.scouted = true; c2.cleared = true; c2.zombie = 0;
+    s.survivors[0].task = { type: "plant", cellId: c2.id, round: 2, daysLeft: 2, totalDays: 3 };
+    T.renderAll();
+    const get = id => {
+      const el = document.querySelector('.cell[data-cid="' + id + '"]');
+      return { cls: el ? el.className : "", meta: el ? el.querySelector(".meta").innerText : "", bg: el ? getComputedStyle(el).backgroundColor : "" };
+    };
+    return { c1: get(c1.id), c2: get(c2.id) };
+  })()`);
+  check("N4 已控制野外格用 controlled 样式（不再红底 zombie）", /\bcontrolled\b/.test(Nmap.c1.cls) && !/\bzombie\b/.test(Nmap.c1.cls) && Nmap.c1.bg !== "rgb(51, 37, 36)" && Nmap.c2.bg !== "rgb(51, 37, 36)", JSON.stringify(Nmap));
+  check("N4 已控制野外格地图显示改造/种植进度", Nmap.c1.meta.includes("改造中 3天") && Nmap.c2.meta.includes("轮种植"), JSON.stringify({ c1: Nmap.c1.meta, c2: Nmap.c2.meta }));
+
+  const Nspawn = await game.eval(`(() => {
+    const T = window.__test; T.newGame(); T.closeModal();
+    const s = T.state();
+    const edge = s.map.filter(c => c.x >= 1 && c.x <= 9 && c.y >= 1 && c.y <= 9 && (c.x === 1 || c.x === 9 || c.y === 1 || c.y === 9) && !c.isPoliceHQ && c.type !== "occupied");
+    const ctrlCell = edge.find(c => c.type === "zombie" && !T.isControlled(c));
+    if (!ctrlCell) return { noCell: true };
+    ctrlCell.scouted = true; ctrlCell.cleared = true; ctrlCell.zombie = 0;
+    const cells = T.siegeSpawnCells();
+    const ids = new Set(cells.map(c => c.id));
+    return { controlled: T.isControlled(ctrlCell), ctrlIn: ids.has(ctrlCell.id), anyControlled: cells.some(c => T.isControlled(c)), count: cells.length,
+      barriers: cells.filter(c => c.type === "forest" || c.type === "ruins").length,
+      edgeBarriers: edge.filter(c => c.type === "forest" || c.type === "ruins").length };
+  })()`);
+  check("N5 外圈已控制格不再被抽为刷怪点（树林/废墟入口保留）", !Nspawn.noCell && Nspawn.controlled && !Nspawn.ctrlIn && !Nspawn.anyControlled && Nspawn.count > 0 && Nspawn.barriers === Nspawn.edgeBarriers, JSON.stringify(Nspawn));
+
   if (!summary("v1.4 规则")) process.exitCode = 1;
 } finally { await game.close(); }
