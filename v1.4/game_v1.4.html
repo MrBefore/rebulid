@@ -838,6 +838,8 @@ const isBaseCell = (x, y) => BASE_DEFS.some(b => b.x === x && b.y === y);
 const baseBuildingAt = (x, y) => (BASE_DEFS.find(b => b.x === x && b.y === y) || {}).building || null;
 const BASE_CENTER = { x: 5, y: 5 };
 const ZONE_DIFF = { near: 3, mid: 6, far: 9 };
+// v1.4（12-24 用户确认方案一降两档）：仅侦察用：近 1 / 中 4 / 远 7；招募/搜刮等仍用 ZONE_DIFF
+const SCOUT_DIFF = { near: 1, mid: 4, far: 7 };
 const SOFT_CAP = 15, HARD_CAP = 25;
 const wildPower = (day, zone) => 2 + Math.floor(day / 18) * 2 + (zone === "far" ? 3 : zone === "mid" ? 2 : 0);
 // v1.2.2最终版：每格战力 = 区域基础 × 该格随机系数（0.75~1.25），再减去武装侦察的削弱值
@@ -2186,10 +2188,21 @@ function renderSelection() {
     : c.type === "occupied" ? (c.pendingRenovation ? "已占领 · 🚧待翻新" : "已占领")
     : (c.scouted ? (c.cleared ? "已清空 · 可操作" : "有僵尸") : (c.cleared ? "已清除 · 未侦察" : "未侦察"));
   const can = s && canAct(s);
+  const scoutArmy = selectedTeam();
+  const scoutSum = scoutArmy.length ? Math.round(teamStat(scoutArmy, "scout") * 10) / 10 : 0;
+  const scoutFirst = state.stats.scout === 0;
+  const scoutDiff = SCOUT_DIFF[zoneOf(c)];
+  const scoutPct = scoutFirst ? 100 : Math.round(successChance(scoutSum, scoutDiff));
+  const needScout = c.type !== "occupied" && c.type !== "forest" && !c.scouted;
   let html = `<div class="kv">
     <div>坐标</div><div>(${c.x},${c.y})</div>
     <div>类型</div><div>${name}</div>
     <div>状态</div><div>${statusText}</div>`;
+  if (needScout) {
+    html += `<div>侦察成功率</div><div>${scoutArmy.length
+      ? `<b style="color:${scoutPct>=70?'#9be7a8':scoutPct>=45?'#e8d58a':'#e88a8a'}">${scoutPct}%</b> <span class="muted">（Σ侦察 ${scoutSum} vs 难度 ${scoutDiff}${scoutFirst ? "；首次必定成功" : ""}）</span>`
+      : `<span class="muted">选中幸存者后计算</span>`}</div>`;
+  }
 
   if (isForest) {
     html += `<div>说明</div><div class="muted">地图树林：不可探索/不刷僵尸，可直接伐木（2 天得建材，随建造点数）。</div></div>`;
@@ -2274,7 +2287,13 @@ function renderSelection() {
     }
   } else {
     // 野外可探索格
-    if (!c.scouted) html += `<button ${!can?"disabled":""} title="武装侦察：降该格战力 2~5 点，并带回 4~6 食物（可能缴获子弹）" onclick="game.scout()">侦察</button>`;
+    if (!c.scouted) {
+      const _stip = scoutArmy.length
+        ? `侦察成功率 ${scoutPct}%（Σ侦察 ${scoutSum} vs 难度 ${scoutDiff}${scoutFirst ? "；首次必定成功" : ""}）；成功：揭示这格、降战力 2~5 并带回 4~6 食物；失败：耗行动+心情 −1`
+        : "武装侦察：降该格战力 2~5 点，并带回 4~6 食物（可能缴获子弹）";
+      const _slabel = scoutArmy.length ? `侦察（${scoutPct}%）` : "侦察";
+      html += `<button ${!can?"disabled":""} title="${_stip}" onclick="game.scout()">${_slabel}</button>`;
+    }
     if (c.isPoliceHQ) {
       if (c.scouted) {
         html += `<button ${!can?"disabled":""} class="primary" onclick="game.assaultHQ()">攻克总部</button>`;
@@ -2692,7 +2711,7 @@ function successChance(sum, difficulty) {
   return clamp(0.5 + (sum - difficulty) * 0.08, 0.1, 0.95) * 100;
 }
 function calcScoutChance(s, c) {
-  return successChance(effectiveStat(s, "scout"), ZONE_DIFF[zoneOf(c)]);
+  return successChance(effectiveStat(s, "scout"), SCOUT_DIFF[zoneOf(c)]);
 }
 function calcAttackChance(s, c) {
   // v1.2.2最终版：清除判定用「我方攻击 vs 本格战力」，与 attack() 保持一致
@@ -2900,13 +2919,15 @@ const game = {
     if (!team.length || !team.every(canOut) || !c || c.type==="occupied" || c.type==="forest" || c.scouted || visibilityOf(c)==="hidden") return;
     const lead = team[0];
     const firstScout = state.stats.scout === 0; // 教程第一枪不落空
-    const pct = firstScout ? 100 : successChance(teamStat(team, "scout"), ZONE_DIFF[zoneOf(c)]);
+    const scoutSum = Math.round(teamStat(team, "scout") * 10) / 10;
+    const scoutDiff = SCOUT_DIFF[zoneOf(c)];
+    const pct = firstScout ? 100 : successChance(scoutSum, scoutDiff);
     const armed = !c.scouted; // 武装侦察只在首次侦察该格时生效
     team.forEach(s => { s.actedToday = true; });
     state.stats.scout++;
     if (roll(pct)) {
       c.scouted = true;
-      log(`${team.map(x=>x.name).join("、")} 侦察 (${c.x},${c.y}) 成功！僵尸战力 ${c.zombie}`, "good");
+      log(`${team.map(x=>x.name).join("、")} 侦察 (${c.x},${c.y}) 成功（成功率 ${Math.round(pct)}%：Σ侦察 ${scoutSum} vs 难度 ${scoutDiff}${firstScout ? "，首次侦察" : ""}）！僵尸战力 ${c.zombie}`, "good");
       // v1.2.2最终版 武装侦察：削弱该格战力 + 带回少量战利品（每格只生效一次）
       if (armed && c.zombie > 0) {
         const cut = Math.min(5, 2 + Math.floor(teamStat(team, "scout") / 12));
@@ -2933,7 +2954,7 @@ const game = {
       if (firstScout) setTimeout(() => showScoutResult(c, lead), 80);
     } else {
       state.morale = clamp(state.morale - 1, 0, 100);
-      log(`${team.map(x=>x.name).join("、")} 侦察 (${c.x},${c.y}) 失败，未获得情报。`, "warn");
+      log(`${team.map(x=>x.name).join("、")} 侦察 (${c.x},${c.y}) 失败（成功率 ${Math.round(pct)}%：Σ侦察 ${scoutSum} vs 难度 ${scoutDiff}），未获得情报，心情 −1。可换侦察点数更高的人，或选中最多 3 人组队再试。`, "warn");
     }
     renderAll();
   },
@@ -4848,7 +4869,7 @@ if (location.search.includes("test=1")) {
     maybeTriggerEntryEvent, entryEventDef, ENTRY_EVENTS, WILD_BUILDING_TABLE, RARITY_MUL, WILD_DENSITY,
     BUILD_LOOT_FOOD_MULT, BUILD_LOOT, lootTendencyText, moraleModifier, visibleNeighbors: neighbors8,
     // v1.4 测试钩子
-    isControlled, isExplorable, conquerableCount, controlledCount, cityhallThreshold, cityhallReady, siegeK, defensePValue, siegeSpawnCells, genMapLayout, visibilityOf,
+    isControlled, isExplorable, conquerableCount, controlledCount, cityhallThreshold, cityhallReady, siegeK, defensePValue, siegeSpawnCells, genMapLayout, visibilityOf, SCOUT_DIFF, ZONE_DIFF, calcScoutChance,
     newGame, applyLoadedState, openModal, closeModal, log, win, onboardEvent, onboardSeen, ONBOARD_LINES, PROLOGUE_ACTS, openEventCard, EVENT_KINDS, maybeExplainScout, maybeExplainStation, maybeExplainSiegePath, maybeExplainRenovate, maybeExplainMaterial, maybeExplainSerum, renderSiegePaths,
     // 测试专用：模拟「教程进行中」再触发动作（不改正常流程）
     onboardTest: { start() { onboardActive = true; onboardShown = new Set(); showOnboardLine(1); }, fire(key) { onboardEvent(key); }, stop() { onboardActive = false; } } };

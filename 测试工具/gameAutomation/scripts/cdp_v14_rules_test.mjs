@@ -32,7 +32,7 @@ try {
     window.__test.state().selectedCellId = cell.id;
     window.__test.renderAll();
     const btns = [...document.querySelectorAll("#selection-info button")].map(b => b.innerText);
-    return { hasClear: btns.some(t => t === "清除"), hasScout: btns.some(t => t === "侦察"), btns };
+    return { hasClear: btns.some(t => t === "清除"), hasScout: btns.some(t => t.startsWith("侦察")), btns };
   })()`);
   check("A4 已清除灰格隐藏清除按钮", Aui.hasClear === false, JSON.stringify(Aui));
   check("A5 已清除灰格仍可侦察", Aui.hasScout === true, JSON.stringify(Aui));
@@ -160,6 +160,50 @@ try {
     return { task, matBefore: before, matAfter: st.mat, gained: st.mat - before, taskAfter: s.task && s.task.type };
   })()`);
   check("I 树林可直接伐木，2 天得建材", I.task === "log" && I.gained > 0 && !I.taskAfter, JSON.stringify(I));
+
+  // J. 侦察成功率：降两档（1/4/7）+ 面板/按钮显示 + 失败日志说明成功率
+  const J = await game.eval(`(() => {
+    const T = window.__test; T.newGame(); T.closeModal();
+    const s = T.state();
+    const hero = s.survivors.find(x => x.name.includes("阿岩")) || s.survivors[0];
+    hero.scout = 5; hero.traits = []; hero.equipment = { weapon: null, armor: null, other: null };
+    s.morale = 58; // ×1.00
+    const c = s.map.find(x => x.type !== "forest" && !x.isBase && !x.isPoliceHQ
+      && s.map.some(n => n.id !== x.id && Math.max(Math.abs(n.x - x.x), Math.abs(n.y - x.y)) === 1 && n.type !== "forest"));
+    c.scouted = false; c.cleared = false;
+    const nb = s.map.find(n => n.id !== c.id && Math.max(Math.abs(n.x - c.x), Math.abs(n.y - c.y)) === 1 && n.type !== "forest");
+    if (nb) nb.scouted = true;
+    s.selectedSurvivorId = hero.id; s.selectedSurvivorIds = [hero.id]; s.selectedCellId = c.id;
+    s.stats.scout = 1; // 关掉「首次必定成功」
+    T.renderAll();
+    const txt = document.getElementById("selection-info").innerText;
+    const btns = [...document.querySelectorAll("#selection-info button")].map(b => b.innerText);
+    const scoutBtn = btns.find(t => t.startsWith("侦察"));
+    const inCore = c.x >= 1 && c.x <= 9 && c.y >= 1 && c.y <= 9;
+    const edge = inCore && (c.x === 1 || c.x === 9 || c.y === 1 || c.y === 9);
+    const D = (!inCore || edge) ? 7 : (Math.max(Math.abs(c.x - 5), Math.abs(c.y - 5)) <= 1 ? 1 : 4);
+    const expectedPct = Math.round(T.successChance(5, D));
+    // 失败日志要带成功率与建议
+    const oldR = Math.random; Math.random = () => 0.999;
+    hero.actedToday = false;
+    let failLog = "";
+    try { game.scout(); failLog = s.log[0] ? s.log[0].msg : ""; } finally { Math.random = oldR; }
+    return {
+      diff: T.SCOUT_DIFF, zoneDiff: T.ZONE_DIFF,
+      p5near: T.successChance(5, 1), p5mid: T.successChance(5, 4), p5far: T.successChance(5, 7),
+      hasRow: txt.includes("侦察成功率"), pctInTxt: txt.includes(expectedPct + "%"), expectedPct, D, scoutBtn,
+      failLog
+    };
+  })()`);
+  check("J1 侦察难度降两档 1/4/7（其他动作仍 3/6/9）",
+    J.diff && J.diff.near === 1 && J.diff.mid === 4 && J.diff.far === 7 && J.zoneDiff.near === 3 && J.zoneDiff.mid === 6 && J.zoneDiff.far === 9,
+    JSON.stringify({ diff: J.diff, zoneDiff: J.zoneDiff }));
+  check("J2 5 点侦察成功率 82/58/34", Math.round(J.p5near) === 82 && Math.round(J.p5mid) === 58 && Math.round(J.p5far) === 34,
+    `${Math.round(J.p5near)}/${Math.round(J.p5mid)}/${Math.round(J.p5far)}`);
+  check("J3 选中格面板显示侦察成功率", J.hasRow && J.pctInTxt, `expected=${J.expectedPct}% D=${J.D}`);
+  check("J4 侦察按钮带成功率", J.scoutBtn === `侦察（${J.expectedPct}%）`, J.scoutBtn);
+  check("J5 失败日志写明成功率与 Σ侦察/难度",
+    /失败（成功率 \d+%：Σ侦察 5 vs 难度 \d+）/.test(J.failLog) && /更高的人|组队/.test(J.failLog), J.failLog);
 
   if (!summary("v1.4 规则")) process.exitCode = 1;
 } finally { await game.close(); }
