@@ -38,5 +38,33 @@ try {
   check("食物上限 25+12", info.foodCap === 37, `foodCap=${info.foodCap}`);
   check("无 claim 方法", info.hasClaim === "undefined", `claim=${info.hasClaim}`);
   check("标题 v1.4", info.ver.includes("v1.4"), info.ver);
+
+  // 树林可见性：默认不直接展示；相邻格已侦察/已控制后才显示（中等亮度 forest 级）
+  const fv = await game.eval(`(() => {
+    const T = window.__test, s = T.state();
+    T.renderAll();
+    const forests = s.map.filter(c => c.type === "forest");
+    const revealed = forests.filter(c => T.visibilityOf(c) === "forest");
+    const hidden = forests.filter(c => T.visibilityOf(c) === "hidden");
+    const adjOk = revealed.every(f => s.map.some(n => Math.max(Math.abs(n.x - f.x), Math.abs(n.y - f.y)) === 1 && (n.type === "occupied" || n.scouted)));
+    const domForest = document.querySelectorAll("#map .cell.forest").length;
+    // 选一个隐藏树林，把相邻格标为已侦察 → 应显露
+    let reveal = null;
+    const f = hidden.find(x => s.map.some(n => Math.max(Math.abs(n.x - x.x), Math.abs(n.y - x.y)) === 1 && n.type !== "forest"));
+    if (f) {
+      const nb = s.map.find(n => Math.max(Math.abs(n.x - f.x), Math.abs(n.y - f.y)) === 1 && n.type !== "forest");
+      const before = T.visibilityOf(f);
+      nb.scouted = true;
+      reveal = { before, after: T.visibilityOf(f) };
+    }
+    const bg = revealed.length ? getComputedStyle(document.querySelector("#map .cell.forest")).backgroundColor : null;
+    return { total: forests.length, revealed: revealed.length, hidden: hidden.length, adjOk, domForest, reveal, bg };
+  })()`);
+  console.log("forest visibility:", JSON.stringify(fv));
+  check("树林默认不直接展示（部分隐藏）", fv.hidden > 0 && fv.revealed > 0, JSON.stringify(fv));
+  check("已显示树林都相邻已侦察/已控制格", fv.adjOk === true, JSON.stringify(fv));
+  check("隐藏树林不渲染为 forest 格", fv.domForest === fv.revealed, JSON.stringify(fv));
+  check("侦察相邻格后隐藏树林才显示", !!fv.reveal && fv.reveal.before === "hidden" && fv.reveal.after === "forest", JSON.stringify(fv.reveal));
+  check("树林为中等亮度（非清晰格配色）", fv.bg === "rgb(31, 42, 28)", String(fv.bg));
   if (!summary("v1.4 冒烟")) process.exitCode = 1;
 } finally { await game.close(); }

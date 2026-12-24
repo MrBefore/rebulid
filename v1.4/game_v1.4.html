@@ -94,8 +94,9 @@ button.small { padding:2px 6px; font-size:11px; }
 .cell.occupied { background:#242e22; border-color:#4a5f3f; }
 .cell.zombie { background:#332524; border-color:#6d3a36; }
 .cell.unknown { background:#191b1f; border-style:dashed; border-color:#2c2e28; }
-.cell.forest { background:#1c2419; border-color:#33402c; }
-.cell.forest .meta { color:#8fa07f; }
+.cell.forest { background:#1f2a1c; border-color:#3c4d34; } /* 树林：中等亮度（介于清晰与模糊之间） */
+.cell.forest .name { color:#cfd8c4; }
+.cell.forest .meta { color:#93a485; }
 .cell.base { box-shadow: inset 0 0 0 1px var(--accent); }
 .cell .coord { color:#6f6b60; font-size:9px; letter-spacing:.5px; }
 .cell .name { font-weight:bold; font-size:10px; color:#efeadd; line-height:1.2; }
@@ -799,7 +800,16 @@ function neighbors8(id){
 
 // 三级可见度：清晰（基地/已侦察）、模糊（瞭望塔周围2格或清晰地块周围一圈）、不可见
 function visibilityOf(c) {
-  if (c.type === "forest") return "forest"; // v1.4：地图树林浅亮可见，无需侦察
+  const hasHorde = !!(state && state.siege && (state.siege.activeGroups || []).some(g => g.cellId === c.id));
+  if (c.type === "forest") {
+    // v1.4：地图树林不直接展示——相邻（8 邻）格已侦察/已控制后才显示，显示时亮度中等（forest 级）
+    const near = neighbors8(c.id).some(id => {
+      const n = state.map[id];
+      return n && (n.type === "occupied" || n.scouted);
+    });
+    if (near) return "forest";
+    return hasHorde ? "blurred" : "hidden"; // 有尸群在格上时可见（方便查看/突袭），不显示树林内容
+  }
   if (c.type === "occupied" || c.scouted) return "clear";
   const near1 = neighbors8(c.id).some(id => {
     const n = state.map[id];
@@ -813,7 +823,7 @@ function visibilityOf(c) {
     return d <= 2;
   });
   if (near2) return "blurred";
-  return "hidden";
+  return hasHorde ? "blurred" : "hidden";
 }
 
 // ---------- State ----------
@@ -2534,13 +2544,13 @@ function renderMap() {
   $("map").innerHTML = state.map.map(c=>{
     const sel = c.id===state.selectedCellId ? "selected" : "";
     const vis = visibilityOf(c);
-    const occ = c.type === "forest" ? "forest" : (c.type==="occupied" ? "occupied" : (vis === "clear" ? "zombie" : "unknown"));
+    const occ = c.type === "forest" ? (vis === "forest" ? "forest" : "unknown") : (c.type==="occupied" ? "occupied" : (vis === "clear" ? "zombie" : "unknown"));
     const base = c.isBase ? "base" : "";
     const rr = (vis === "clear" && c.type!=="occupied" && c.scouted && c.rarity) ? ("rarity-" + c.rarity) : "";
     const pend = c.type==="occupied" && c.pendingRenovation ? "pending" : "";
     let icon = "";
     if (c.type === "forest") {
-      icon = "🌲";
+      icon = vis === "forest" ? "🌲" : "";
     } else if (vis === "clear") {
       if (c.type==="occupied") icon = BUILD_ICONS[c.building] || "🏠";
       else if (c.isPoliceHQ) icon = "⭐";
@@ -2553,8 +2563,7 @@ function renderMap() {
     const siege = state.siege.activeGroups.find(g=>g.cellId===c.id) ? `<span class="siege">⚔️</span>` : "";
     let meta = "", name = "";
     if (c.type === "forest") {
-      name = "树林";
-      meta = "可伐木";
+      if (vis === "forest") { name = "树林"; meta = "可伐木"; }
     } else if (vis === "clear") {
       name = cellDisplayName(c);
       if (c.type==="occupied") {
@@ -2584,7 +2593,7 @@ function renderMap() {
       : "";
     const tipParts = [`(${c.x},${c.y}) ${name || (vis === "blurred" ? "模糊区域" : "未知区域")}`];
     if (c.type === "forest") {
-      tipParts.push("树林：不可探索/不刷僵尸，可伐木");
+      if (vis === "forest") tipParts.push("树林：不可探索/不刷僵尸，可伐木");
     } else if (c.type === "occupied" || isControlled(c)) {
       tipParts.push(BUILDINGS[c.building]?.name || "建筑");
       if (c.pendingRenovation) tipParts.push("🚧 待翻新（防御 0，花建材可翻新）");
@@ -3134,7 +3143,7 @@ const game = {
   // v1.4：地图树林直接伐木（无需侦察/占领，2 天得建材）
   forestLog() {
     const c = selectedCell(); const s = selectedSurvivor();
-    if (!canAct(s) || !c || c.type !== "forest") return;
+    if (!canAct(s) || !c || c.type !== "forest" || visibilityOf(c) === "hidden") return;
     if (state.survivors.some(x => x.task && x.task.type === "log" && x.task.cellId === c.id)) return;
     s.actedToday = true;
     s.task = { type:"log", cellId: c.id, daysLeft: 2, totalDays: 2 };
@@ -4839,7 +4848,7 @@ if (location.search.includes("test=1")) {
     maybeTriggerEntryEvent, entryEventDef, ENTRY_EVENTS, WILD_BUILDING_TABLE, RARITY_MUL, WILD_DENSITY,
     BUILD_LOOT_FOOD_MULT, BUILD_LOOT, lootTendencyText, moraleModifier, visibleNeighbors: neighbors8,
     // v1.4 测试钩子
-    isControlled, isExplorable, conquerableCount, controlledCount, cityhallThreshold, cityhallReady, siegeK, defensePValue, siegeSpawnCells, genMapLayout,
+    isControlled, isExplorable, conquerableCount, controlledCount, cityhallThreshold, cityhallReady, siegeK, defensePValue, siegeSpawnCells, genMapLayout, visibilityOf,
     newGame, applyLoadedState, openModal, closeModal, log, win, onboardEvent, onboardSeen, ONBOARD_LINES, PROLOGUE_ACTS, openEventCard, EVENT_KINDS, maybeExplainScout, maybeExplainStation, maybeExplainSiegePath, maybeExplainRenovate, maybeExplainMaterial, maybeExplainSerum, renderSiegePaths,
     // 测试专用：模拟「教程进行中」再触发动作（不改正常流程）
     onboardTest: { start() { onboardActive = true; onboardShown = new Set(); showOnboardLine(1); }, fire(key) { onboardEvent(key); }, stop() { onboardActive = false; } } };
