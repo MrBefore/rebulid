@@ -102,7 +102,7 @@ try {
     const st = T.newGame(1, { team: "official" });
     T.resetGuideProgress();
     const cell = M.controlled(st);
-    cell.building = "lab"; cell.cleared = true; cell.scouted = true;
+    cell.building = "lab"; cell.cleared = true; cell.scouted = true; cell.damaged = false;
     st.selectedCellId = cell.id;
     const s = st.survivors.find(x => x.name.includes("白露")) || st.survivors[0];
     M.selectSurvivor(st, s);
@@ -432,7 +432,7 @@ try {
     const st = T.newGame(5, { team: "official" });
     T.resetGuideProgress();
     const cell = M.controlled(st);
-    cell.building = "lab"; cell.cleared = true; cell.scouted = true;
+    cell.building = "lab"; cell.cleared = true; cell.scouted = true; cell.damaged = false;
     st.selectedCellId = cell.id;
     const s = st.survivors.find(x => x.name.includes("白露")) || st.survivors[0];
     M.selectSurvivor(st, s);

@@ -61,7 +61,7 @@ try {
       window.__m1.reset();
       const st = window.__m1.fresh();
       const c = window.__m1.pickCell();
-      Object.assign(c, { scouted: true, cleared: true, zombie: 0, building: building || null, pendingRenovation: false });
+      Object.assign(c, { scouted: true, cleared: true, zombie: 0, building: building || null, pendingRenovation: false, damaged: false });
       if (pending) { c.type = 'occupied'; c.building = 'housing'; c.pendingRenovation = true; }
       const s = st.survivors[0]; s.actedToday = false; s.task = null;
       st.selectedSurvivorIds = [s.id];
@@ -94,7 +94,7 @@ try {
     window.__m1.reset();
     const st = window.__m1.fresh();
     const c = window.__m1.pickCell();
-    Object.assign(c, { scouted: true, cleared: true, zombie: 0, building: 'farm', type: 'zombie' });
+    Object.assign(c, { scouted: true, cleared: true, zombie: 0, building: 'farm', type: 'zombie', damaged: false });
     const s = st.survivors[0]; s.actedToday = false; s.task = null;
     st.selectedSurvivorIds = [s.id]; st.selectedSurvivorId = s.id;
     window.__test.renderAll();
@@ -161,7 +161,7 @@ try {
     const st = window.__m1.fresh();
     st.food = 20; st.siege.nextIn = 99;
     const cells = st.map.filter(c => !c.isBase && c.type === 'zombie').slice(0, 2);
-    cells.forEach((c) => Object.assign(c, { scouted: true, cleared: true, zombie: 0, building: 'farm', type: 'zombie' }));
+    cells.forEach((c) => Object.assign(c, { scouted: true, cleared: true, zombie: 0, building: 'farm', type: 'zombie', damaged: false }));
     const ss = st.survivors.slice(0, 2);
     ss.forEach((s, i) => { s.actedToday = true; s.assignedCell = cells[i].id; s.task = { type: 'plant', cellId: cells[i].id, daysLeft: 1, totalDays: 3, round: 2 }; });
     window.game.nextDay();
@@ -180,7 +180,7 @@ try {
     window.__m1.reset(); const st = window.__m1.fresh();
     st.food = 20; st.siege.nextIn = 99;
     const c = window.__m1.pickCell();
-    Object.assign(c, { scouted: true, cleared: true, zombie: 0, building: 'farm', type: 'zombie' });
+    Object.assign(c, { scouted: true, cleared: true, zombie: 0, building: 'farm', type: 'zombie', damaged: false });
     const s = st.survivors[0]; s.actedToday = true; s.task = { type: 'plant', cellId: c.id, daysLeft: 1, totalDays: 3, round: 2 };
     window.game.nextDay();
     const texts = await window.__m1.drain(6);
@@ -195,7 +195,7 @@ try {
     const st = window.__m1.fresh();
     st.food = 20; st.siege.nextIn = 99;
     const c = window.__m1.pickCell();
-    Object.assign(c, { scouted: true, cleared: true, zombie: 0, building: 'farm', type: 'zombie' });
+    Object.assign(c, { scouted: true, cleared: true, zombie: 0, building: 'farm', type: 'zombie', damaged: false });
     const s = st.survivors[0]; s.actedToday = true; s.task = { type: 'plant', cellId: c.id, daysLeft: 1, totalDays: 3, round: 1 };
     window.game.nextDay();
     const texts = await window.__m1.drain(6);
@@ -275,7 +275,7 @@ try {
   const tower = await game.eval(`(async () => {
     window.__m1.reset(); const st = window.__m1.fresh();
     const c = window.__m1.pickCell();
-    Object.assign(c, { scouted: true, cleared: true, zombie: 0, building: 'watchtower', type: 'zombie' });
+    Object.assign(c, { scouted: true, cleared: true, zombie: 0, building: 'watchtower', type: 'zombie', damaged: false });
     const s = st.survivors[0]; s.actedToday = false; s.task = null;
     st.selectedSurvivorIds = [s.id]; st.selectedSurvivorId = s.id; st.selectedCellId = c.id;
     const target = window.__test.towerScoutUnknown(c);

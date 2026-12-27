@@ -229,7 +229,7 @@ try {
     M.fresh(1);
     const st2 = T.state(), s = st2.survivors[0]; M.select(s);
     const c = st2.map.find(x => !x.isBase && x.type === "zombie");
-    Object.assign(c, { scouted: true, cleared: true, zombie: 0, lootFood: 100, building: null, searchCount: 0 });
+    Object.assign(c, { scouted: true, cleared: true, zombie: 0, lootFood: 100, building: null, damaged: false, searchCount: 0 });
     st2.selectedCellId = c.id;
     st2.food = T.foodCap() - 2; st2.log = [];
     const before = st2.food;
@@ -490,11 +490,11 @@ try {
     st.buildingScavengeCount = 0; st.l1CharmGiven = false; st.manuals = 0; st.inventory = []; st.mat = 0;
     const orig = Math.random; Math.random = () => 0.999;
     const non = st.map.find(c => !c.isBase && c.type === "zombie");
-    Object.assign(non, { scouted: true, cleared: true, lootFood: 30, building: null, searchCount: 0 });
+    Object.assign(non, { scouted: true, cleared: true, lootFood: 30, building: null, damaged: false, searchCount: 0 });
     T.scavengeLoot(non, [s], { fromScout: true });
     const countNon = st.buildingScavengeCount;
     const c1 = st.map.find(c => !c.isBase && c.type === "zombie" && c !== non);
-    Object.assign(c1, { scouted: true, cleared: true, lootFood: 60, building: "warehouse", searchCount: 0 });
+    Object.assign(c1, { scouted: true, cleared: true, lootFood: 60, building: "warehouse", damaged: false, searchCount: 0 });
     T.scavengeLoot(c1, [s], { fromScout: true });
     const first = { count: st.buildingScavengeCount, manuals: st.manuals, inv: st.inventory.length, l1: st.l1CharmGiven };
     c1.lootFood = 60;
@@ -513,7 +513,7 @@ try {
     st2.buildingScavengeCount = 0; st2.l1CharmGiven = false; st2.manuals = 0; st2.inventory = [];
     const orig2 = Math.random; Math.random = () => 0.999;
     const c2 = st2.map.find(c => !c.isBase && c.type === "zombie");
-    Object.assign(c2, { scouted: true, cleared: true, lootFood: 80, building: "warehouse", searchCount: 0 });
+    Object.assign(c2, { scouted: true, cleared: true, lootFood: 80, building: "warehouse", damaged: false, searchCount: 0 });
     T.scavengeLoot(c2, [s2], { fromScout: true });
     c2.lootFood = 80;
     T.scavengeLoot(c2, [s2], { fromScout: true });

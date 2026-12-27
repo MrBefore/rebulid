@@ -63,8 +63,10 @@
       return h ? Math.abs(c.x - h.x) + Math.abs(c.y - h.y) : 0;
     };
     const count = (key) =>
-      st.map.filter((c) => mine(c) && c.building === key).length;
+      st.map.filter((c) => mine(c) && c.building === key && !c.damaged).length;
     const pendingCells = () => st.map.filter((c) => c.type === "occupied" && c.pendingRenovation);
+    // v1.5.0 开发：野外破损建筑（待翻新；池塘/树林不会破损）
+    const brokenCells = () => st.map.filter((c) => mine(c) && !c.isBase && c.building && c.building !== "ruin" && c.damaged);
     const ruins = () => st.map.filter((c) => mine(c) && (!c.building || c.building === "ruin") && !c.buildProject);
     const intactCells = () => st.map.filter(mine);
     const injured = () => alive().filter((s) => s.hp < s.hpMax);
@@ -285,7 +287,7 @@
     }
 
     function barStep() {
-      const bar = st.map.find((c) => mine(c) && c.building === "bar");
+      const bar = st.map.find((c) => mine(c) && c.building === "bar" && !c.damaged);
       if (!bar) return 0;
       // v1.3.2：驻扎酒吧不再加心情，改为派「经营」任务（完成 +5，占用几天）
       if (alive().some((s) => s.task && s.task.type === "operate")) return 0;
@@ -315,7 +317,7 @@
     }
 
     function desiredFarmStaff() {
-      const farms = st.map.filter((c) => mine(c) && c.building === "farm");
+      const farms = st.map.filter((c) => mine(c) && c.building === "farm" && !c.damaged);
       if (!farms.length) return 0;
       if (hqBusy() && lootLeft()) return 0;   // E2b：攻克期间家里有搜刮格就改去搜刮（5~8/天 优于 种植 ~3.3/天）
       if (LEVEL_ID <= 4) {
@@ -334,7 +336,7 @@
 
     function farmStaffStep() {
       const farms = st.map
-        .filter((c) => mine(c) && c.building === "farm")
+        .filter((c) => mine(c) && c.building === "farm" && !c.damaged)
         .sort((a, b) => distBase(a) - distBase(b));
       if (!farms.length) return 0;
       const want = desiredFarmStaff();
@@ -372,7 +374,7 @@
       // 种植（6/3 天）只在没人工驻田、且粮食吃紧时用；驻田 3/天更划算
       if (st.food > need() * 2.2) return 0;
       if (free().length <= 3) return 0;
-      const f = st.map.find((c) => mine(c) && c.building === "farm" &&
+      const f = st.map.find((c) => mine(c) && c.building === "farm" && !c.damaged &&
         !alive().some((s) => s.task && (s.task.type === "plant" || (s.task.type === "station" && s.task.cellId === c.id))));
       if (!f) return 0;
       const s = free().filter(outable).sort((a, b) => eff(b, "planting") - eff(a, "planting"))[0];
@@ -431,7 +433,7 @@
     }
     // 给「修不起的高价值建筑」留预算：研究所/学校/农田被破时优先攒够它们的翻新费，别被小修小补花光
     function recoveryReserve(skipId) {
-      const high = pendingCells().filter((c) => c.id !== skipId && !c.buildProject && ["lab", "school", "farm"].includes(c.building));
+      const high = [...pendingCells(), ...brokenCells()].filter((c) => c.id !== skipId && !c.buildProject && ["lab", "school", "farm"].includes(c.building));
       if (!high.length) return 0;
       return Math.max(...high.map((c) => T.effectiveMatCost(T.buildingMatCost(c.building)) + 1));
     }
@@ -440,7 +442,7 @@
       const endgame = militaryCleanupPhase();   // 武力线收尾：只为「全占」服务，不再反复翻新
       // 1) 住宿/仓库/瞭望塔（不管在哪都撑人口/食物/建材上限）+ 被打掉的农田（粮食引擎）
       //    武力线全清后只留「仓库+农田」修（为了攒够市政厅的 45 粮 / 10 建材），其它一律拆平加快全占
-      const keep = pendingCells().filter((c) => {
+      const keep = [...pendingCells(), ...brokenCells()].filter((c) => {
         if (c.buildProject || alive().some((s) => s.task && s.task.cellId === c.id) || siegeOnCell(c)) return false;
         const wildOnly = !!(T.BUILDINGS[c.building] && T.BUILDINGS[c.building].wildOnly);   // 池塘/树林/超市不可拆，只能翻新
         if (endgame) return wildOnly || c.building === "warehouse" || (c.building === "farm" && count("farm") < farmTarget());
@@ -830,7 +832,7 @@
     // 武力/逃离线战力补充：学校训练攻击（研究统一走 researchStep / 防御科技优先；科技线的科研训练走 techTrainStep）
     function powerStep() {
       if (MODE === "tech") return 0;
-      const school = st.map.find((c) => mine(c) && c.building === "school");
+      const school = st.map.find((c) => mine(c) && c.building === "school" && !c.damaged);
       if (!school) return 0;
       if (st.food < need() * 2.2 || st.morale < 35) return 0;
       if (foodUrgent()) return 0;                                // E2b：粮食紧先不锁人训练
@@ -966,7 +968,7 @@
       if (!groups.length) return 0;
       const wanted = new Map();
       const put = (c, power) => {
-        if (!c || !mine(c)) return;
+        if (!c || !mine(c) || c.damaged) return;   // 破损格不能驻扎、防御按 0 算
         const cur = wanted.get(c.id);
         if (!cur || cur.power < power) wanted.set(c.id, { cell: c, power });
       };
@@ -1020,7 +1022,7 @@
         return true;
       };
       // 能给 c 提供外援的相邻占领格：普通建筑要上下左右相邻，瞭望塔 3×3；且该格自己不施工/非残骸
-      const helperCells = (c) => st.map.filter((o) => o !== c && mine(o) && !o.buildProject &&
+      const helperCells = (c) => st.map.filter((o) => o !== c && mine(o) && !o.buildProject && !o.damaged &&
         (o.building === "watchtower" ? Math.abs(o.x - c.x) <= 1 && Math.abs(o.y - c.y) <= 1 : Math.abs(o.x - c.x) + Math.abs(o.y - c.y) === 1))
         .sort((a, b) => (VALUE[b.building] || 0) - (VALUE[a.building] || 0));
       // E2b：守不住的不硬驻——用现有驻扎 + 手头能派的守军估这一格最多能堆到多少防御
@@ -1263,7 +1265,7 @@
       if (!mainsDone()) return 0;
       const top = alive().sort((a, b) => (b.research || 0) - (a.research || 0))[0];
       if (!top || (top.research || 0) >= 20) return 0;
-      const school = st.map.find((c) => mine(c) && c.building === "school");
+      const school = st.map.find((c) => mine(c) && c.building === "school" && !c.damaged);
       if (!school) return 0;
       if (alive().some((s) => s.task && s.task.type === "train")) return 0;
       if (st.food < need() * 2.2 || st.morale < 30) return 0;

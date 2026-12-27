@@ -1462,6 +1462,7 @@ function newGame(levelId, opts = {}) {
       building: isBase ? baseBuildingAt(x, y) : null,
       rarity: null,          // v1.3 野外建筑稀有度
       pendingRenovation: false, // 已占领但未翻新（v1.4 仅基地格会残骸）
+      damaged: false, // v1.5.0 开发：野外建筑破损，需翻新后才能使用
       explored: isBase,
       scouted: isBase,
       zombieMul: mul,
@@ -1538,6 +1539,13 @@ function newGame(levelId, opts = {}) {
   if (spec.guarantee.clue && !map.some(c => !c.isBase && !isEscapeTarget(c) && (c.building === "hospital" || c.building === "school"))) {
     forceWild(Math.random() < 0.5 ? "hospital" : "school");
   }
+  // v1.5.0 开发：野外建筑 75% 概率破损（池塘/树林是自然地形不破损；超市算建筑，会破损）
+  const BREAKABLE_WILD = ["housing","warehouse","farm","bar","watchtower","school","hospital","police","supermarket"];
+  map.forEach(c => {
+    if (c.isBase || isEscapeTarget(c)) return;
+    if (!c.building || !BREAKABLE_WILD.includes(c.building)) return;
+    c.damaged = Math.random() < 0.75;
+  });
 
   map.forEach(c => {
     if (c.isBase || isEscapeTarget(c) || c.type === "forest" || c.type === "ruins" || c.type === "river") return;
@@ -1749,6 +1757,7 @@ function applyLoadedState(s) {
       if (c.zombieDebuff == null) c.zombieDebuff = 0;
       if (c.rarity == null) c.rarity = null;
       if (c.pendingRenovation == null) c.pendingRenovation = false;
+      if (c.damaged == null) c.damaged = false;
       if (c.matRolled == null) c.matRolled = false;
       if (c.lootMult == null) c.lootMult = c.building ? (BUILD_LOOT_FOOD_MULT[c.building] || 1) : 1;
     });
@@ -1814,7 +1823,8 @@ function getSurvivor(id){ return state.survivors.find(s=>s.id===id); }
 function getCell(id){ return state.map[id]; }
 
 // v1.3：待翻新的野外建筑不计入「已拥有」，翻新完成后才计入上限
-function buildingCount(key){ return state.map.filter(c => isControlled(c) && c.building === key).length; }
+// v1.5.0 开发：破损（damaged）的野外建筑同样不计入已拥有
+function buildingCount(key){ return state.map.filter(c => isControlled(c) && c.building === key && !c.damaged).length; }
 
 // ---------- v1.3.1 刀1：单格防御 / 攻城目标 ----------
 // 本格驻扎者（驻扎 = task.type==="station"，不消耗行动点，驻扎期间不能做别的行动）
@@ -1846,7 +1856,7 @@ function cellExternalGarrison(cell) {
 function cellDefParts(cell) {
   const out = { base: 0, own: 0, ext: 0, extCount: 0, garrison: 0, tower: 0, police: 0, total: 0 };
   if (!isControlled(cell)) return out; // v1.4：清完+侦察的可操作格（含荒地）都可被攻城结算
-  out.base = BUILD_DEF[cell.building] || 0;
+  out.base = cell.damaged ? 0 : (BUILD_DEF[cell.building] || 0);
   out.own = Math.round(cellGarrison(cell).reduce((n, s) => n + effectiveStat(s, "defense"), 0));
   const ext = cellExternalGarrison(cell);
   out.extCount = ext.length;
@@ -2976,6 +2986,7 @@ function renderGoals() {
 
 function buildingActionButtons(c, can) {
   // v1.4：基地建筑与「已清空+已侦察」的野外建筑共用同一套功能按钮
+  if (c && c.damaged && c.type !== "occupied") return ""; // v1.5.0 开发：破损建筑先翻新才能用
   let h = "";
   const b = c.building;
   if (b === "school") h += `<button ${!can?"disabled":""} onclick="game.trainMenu()">训练</button>`;
@@ -3017,6 +3028,7 @@ function onboardCellPre(c) {
   const siegeHere = (state.siege && state.siege.activeGroups || []).filter(g => g.cellId === c.id);
   if (siegeHere.length) { showMechTip("ambush"); return true; }
   if (c.pendingRenovation) { showMechTip("renovate"); return true; }
+  if (c.damaged && c.building && isControlled(c)) { showMechTip("wildDamaged"); return true; }
   if (!isControlled(c)) return false;
   let key = null;
   if (c.building === "farm") key = "plant";
@@ -3052,7 +3064,7 @@ function renderSelection() {
   const statusText = vis === "grey" ? (isRiver ? "不可探索 · 可垂钓" : "不可探索 · 可伐木")
     : vis === "ruins" ? "不可探索 · 可搜刮建材"
     : c.type === "occupied" ? (c.pendingRenovation ? "基地 · 🚧待翻新" : "基地")
-    : (c.scouted ? (c.cleared ? "已清空 · 可操作" : "有僵尸") : (c.cleared ? "已清除 · 未侦察" : "未侦察"));
+    : (c.scouted ? (c.cleared ? (c.damaged && c.building ? "已清空 · 🚧 破损（需翻新）" : "已清空 · 可操作") : "有僵尸") : (c.cleared ? "已清除 · 未侦察" : "未侦察"));
   const can = s && canAct(s);
   const merchantCanTrade = s && (canAct(s) || (isMerchant && state.merchant.traderId === s.id));
   const scoutArmy = selectedTeam();
@@ -3115,17 +3127,26 @@ function renderSelection() {
     const _rn = RARITY_NAME[c.rarity] || "常见";
     const _rm = RARITY_MUL[c.rarity] || 1;
     html += `<div>建筑</div><div>${BUILDINGS[c.building]?.name || c.building} <span class="tag">${_rn} ×${_rm}</span></div>`;
+    if (c.scouted && c.damaged) html += `<div>建筑状态</div><div style="color:#e0b050;">🚧 破损 — 翻新后才能使用（搜刮/招募/拆平照常）</div>`;
     html += `<div>掉落倾向</div><div style="font-size:11px;color:#a9c98d;">${lootTendencyText(c)}</div>`;
   }
   if (c.type === "occupied" && c.pendingRenovation) {
     const _cost = buildingMatCost(c.building);
     html += `<div>翻新</div><div>${_cost} 建材 · ${renovateDays(c.building)} 天（翻新后恢复功能并计入上限）</div>`;
   }
+  if (c.type !== "occupied" && c.damaged && c.building && c.scouted) {
+    const _cost = buildingMatCost(c.building);
+    const _eff = effectiveMatCost(_cost);
+    const _days = Math.max(1, renovateDays(c.building) - (s ? Math.floor(effectiveStat(s, "construction") / 5) : 0));
+    html += `<div>翻新</div><div>${_eff} 建材 · ${_days} 天（翻新后恢复功能并计入上限）</div>`;
+  }
   // 防御拆项：基地建筑、已控制野外格（含荒地）
   if (c.type === "occupied" || isControlled(c)) {
     const dp = cellDefParts(c);
     html += `<div>防御</div><div>${c.pendingRenovation
       ? `<b style="color:#e8cc8f;">0</b> <span class="muted">（残骸，翻新后恢复）</span>`
+      : (c.damaged && c.building && c.type !== "occupied")
+      ? `<b style="color:#e8cc8f;">0</b> <span class="muted">（破损，翻新后恢复）</span>`
       : `<b>${dp.total}</b> <span class="muted">（建筑 ${dp.base} + 驻扎 ${dp.garrison}${dp.extCount ? `（外援 ${dp.extCount} 人 ${dp.ext}）` : ""} + 科技 ${dp.tower}${dp.police ? ` + 警局 ${dp.police}` : ""}）</span>`}</div>`;
   }
   if (c.type !== "occupied" && !isBarrier && !c.cleared && !c.scouted) {
@@ -3142,7 +3163,7 @@ function renderSelection() {
     }
     if (c.survivorFound && c.type !== "occupied") html += `<div>幸存者</div><div>发现幸存者信号</div>`;
   }
-  if (c.buildProject) html += `<div>改造</div><div>${BUILDINGS[c.buildProject.targetKey]?.name||c.buildProject.targetKey} 剩余 ${c.buildProject.daysLeft} 天</div>`;
+  if (c.buildProject) html += `<div>${c.buildProject.renovate ? "翻新" : "改造"}</div><div>${BUILDINGS[c.buildProject.targetKey]?.name||c.buildProject.targetKey} 剩余 ${c.buildProject.daysLeft} 天</div>`;
   if (isEscapeTarget(c)) html += `<div>特殊</div><div>${c.isEvac ? "撤离点（逃离通关目标）" : "警局总部（逃离通关目标）"}</div>`;
   if (isMerchant) html += `<div>商人</div><div>💰 今日可交易</div>`;
   html += `</div>`;
@@ -3216,12 +3237,21 @@ function renderSelection() {
       if (c.survivorFound && c.recruitTries < 3) html += `<button ${!can?"disabled":""} onclick="game.recruit()">招募</button>`;
       if (c.buildProject) {
         html += `<span class="mini muted">改造中：${BUILDINGS[c.buildProject.targetKey]?.name||c.buildProject.targetKey} 剩余 ${c.buildProject.daysLeft} 天</span>`;
+      } else if (c.damaged && c.building) {
+        const _cost = buildingMatCost(c.building);
+        const _eff = effectiveMatCost(_cost);
+        const _days = Math.max(1, renovateDays(c.building) - (s ? Math.floor(effectiveStat(s, "construction") / 5) : 0));
+        const _aff = canAffordMat(_eff);
+        const _wm = BUILDINGS[c.building] && BUILDINGS[c.building].wildOnly;
+        html += `<span class="mini muted">🚧 破损：${BUILDINGS[c.building]?.name || c.building}（翻新后恢复功能）</span>`;
+        html += `<button ${(!can || !_aff) ? `class="primary btn-na" aria-disabled="true" onclick="game.materialHint()"` : `class="primary" onclick="game.startRenovate()"`}>翻新（${_eff} 建材${_eff < _cost ? `（图纸 -${_cost - _eff}）` : ""} · ${_days} 天）${_aff ? "" : ` · 建材 ${state.mat||0}/${_eff}`}</button>`;
+        if (!_wm) html += `<button ${!can?"disabled":""} class="danger" onclick="game.demolishBuilding()">拆平（返还 ${Math.floor(_cost / 2)} 建材）</button>`;
       } else if (!c.building || c.building === "ruin") {
         html += `<button ${!can?"disabled":""} onclick="game.openBuildMenu()">改建</button>`;
       } else {
         html += buildingActionButtons(c, can);
       }
-      html += `<button ${!can?"disabled":""} onclick="game.station()">驻扎</button>`;
+      if (!c.damaged) html += `<button ${!can?"disabled":""} onclick="game.station()">驻扎</button>`;
     }
   }
   // 武力通关目标建筑：控制 ≥ 80% 后可建（前哨站固定 3 天 / 市政厅固定 10 天）；可建在任何已控制格
@@ -3776,6 +3806,7 @@ const game = {
     if (!canAct(s) || !c || !isControlled(c)) return;
     const cur = c.building;
     if (BUILDINGS[cur] && BUILDINGS[cur].wildOnly) { log("特殊野外建筑不可改造/拆除。", "warn"); return; }
+    if (c.damaged) { log("破损建筑要先翻新，才能改造。", "warn"); return; }
     const oldCost = buildingMatCost(cur);
     const rows = buildKeysForLevel().map(k => {
       if (k === cur) return `<button disabled>${BUILDINGS[k].name}（当前）</button>`;
@@ -3884,6 +3915,7 @@ const game = {
     const c = selectedCell(); const s = selectedSurvivor();
     if (!buildKeysForLevel().includes(k)) { log("这个建筑本关还不能改建。", "warn"); return; }
     if (!canAct(s) || !c || !isControlled(c)) return;
+    if (c.damaged) { log("破损建筑要先翻新，才能改造。", "warn"); return; }
     if (BUILDINGS[k] && BUILDINGS[k].wildOnly) return;
     if (c.building === k) { closeModal(); return; }
     if (!canBuildType(k)) {
@@ -4022,7 +4054,7 @@ const game = {
       c.zombie = 0;
       c.type = "zombie";
       if (wasCaptured) { c.building = "ruin"; c.captured = false; c.fromWild = false; }
-      log(`${team.map(x=>x.name).join("、")} 清除 (${c.x},${c.y}) 成功（成功率 ${Math.round(pct)}%：Σ攻击 ${atkSum} vs 战力 ${zombiePower}${firstAttack ? "，首次清除" : ""}）！区域已清空${wasCaptured ? "（僵尸占领已清除，建筑已毁，地块变荒地）" : (wasBuilding ? `（${BUILDINGS[c.building]?.name || "建筑"}已清空，${c.scouted ? "可直接使用" : "侦察后即可使用"}）` : "")}。`, "good");
+      log(`${team.map(x=>x.name).join("、")} 清除 (${c.x},${c.y}) 成功（成功率 ${Math.round(pct)}%：Σ攻击 ${atkSum} vs 战力 ${zombiePower}${firstAttack ? "，首次清除" : ""}）！区域已清空${wasCaptured ? "（僵尸占领已清除，建筑已毁，地块变荒地）" : (wasBuilding ? `（${BUILDINGS[c.building]?.name || "建筑"}已清空，${c.damaged ? "🚧 破损，需翻新后才能使用" : (c.scouted ? "可直接使用" : "侦察后即可使用")}）` : "")}。`, "good");
       // v1.5.0（06）：清除不再给物资，只打开这一格；物资要再侦察/搜刮
       log("清除不带回物资——要搜刮才有。", "warn");
       if (c.survivorFound) log("发现幸存者信号！", "good");
@@ -4031,7 +4063,7 @@ const game = {
       state.morale = clamp(state.morale + 2, 0, 100);
       onboardEvent("attack"); // v1.5 新引导：清除完成
       // v1.4：清完且已侦察的野外建筑首次可用 → 进驻事件
-      if (c.scouted && wasBuilding && !wasCaptured) maybeTriggerEntryEvent(c.building, c);
+      if (c.scouted && wasBuilding && !wasCaptured && !c.damaged) maybeTriggerEntryEvent(c.building, c);
     } else {
       state.morale = clamp(state.morale - 1, 0, 100);
       log(`${team.map(x=>x.name).join("、")} 清除 (${c.x},${c.y}) 失败（成功率 ${Math.round(pct)}%：Σ攻击 ${atkSum} vs 战力 ${zombiePower}），队员可能受伤。可多选最多 3 人组队，或先提升攻击（装备/训练/科技）。`, "warn");
@@ -4140,6 +4172,7 @@ const game = {
   station() {
     const c = selectedCell(); const s = selectedSurvivor();
     if (!canAct(s) || !c || !isControlled(c)) return; // v1.4：清完+侦察的野外格（含荒地）也可驻扎
+    if (c.damaged) { log("这栋建筑破损了，先翻新才能驻扎。", "warn"); return; }
     if (s.actedToday) { log("今日已行动，无法驻扎。", "warn"); return; }
     // 所有建筑均可驻扎，仅用于防御攻城；特殊建筑有额外操作
     s.task = { type:"station", cellId: c.id, daysLeft: 1, totalDays: 1 };
@@ -4152,6 +4185,7 @@ const game = {
   plantMenu() {
     const c = selectedCell(); const s = selectedSurvivor();
     if (!canAct(s) || !c || c.building !== "farm" || !isControlled(c)) return;
+    if (c.damaged) { log("农田破损了，先翻新才能种植。", "warn"); return; }
     s.actedToday = true;
     s.task = { type:"plant", cellId: c.id, daysLeft: 3, totalDays: 3, round: 1 };
     s.assignedCell = c.id;
@@ -4162,6 +4196,7 @@ const game = {
   craftMenu(itemArg) {
     const c = selectedCell(); const s = selectedSurvivor();
     if (!canAct(s) || !c || !isControlled(c)) return;
+    if (c.damaged) { log("这栋建筑破损了，先翻新才能使用。", "warn"); return; }
     const item = itemArg || (c.building === "police" ? "ammo" : c.building === "hospital" ? "med" : null);
     if (!item) return;
     const placeName = { police:"警局", hospital:"医院", workshop:"工作间" }[c.building] || "建筑";
@@ -4191,7 +4226,9 @@ const game = {
   // v1.3：翻新（占领后的野外建筑恢复功能）
   startRenovate() {
     const c = selectedCell(); const s = selectedSurvivor();
-    if (!canAct(s) || !c || c.type !== "occupied" || !c.pendingRenovation) return;
+    const _ruin = !!(c && c.type === "occupied" && c.pendingRenovation);
+    const _broken = !!(c && c.type !== "occupied" && c.building && c.damaged && isControlled(c));
+    if (!canAct(s) || !c || (!_ruin && !_broken)) return;
     const rawCost = buildingMatCost(c.building);
     const cost = effectiveMatCost(rawCost);
     if (!canAffordMat(cost)) { log(`建材不足：翻新${BUILDINGS[c.building]?.name||"建筑"}需 ${cost}，现有 ${state.mat || 0}。`, "warn"); renderAll(); return; }
@@ -4245,6 +4282,7 @@ const game = {
     if (refund > 0) gainMat(refund, `拆除${nm}返还建材`);
     c.building = "ruin";
     c.buildProject = null;
+    c.damaged = false;
     c.fromWild = false;
     c.captured = false;
     log(`${s.name} 拆除了 (${c.x},${c.y}) 的${nm}${refund ? `，返还 ${refund} 建材` : ""}，地块变为荒地（基地内可重建）。`, "warn");
@@ -4464,6 +4502,7 @@ const game = {
   operateMenu() {
     const c = selectedCell(); const s = selectedSurvivor();
     if (!canAct(s) || !c || c.building !== "bar" || !isControlled(c)) return;
+    if (c.damaged) { log("酒吧破损了，先翻新才能经营。", "warn"); return; }
     s.actedToday = true;
     s.task = { type:"operate", cellId: c.id, daysLeft: 3, totalDays: 3 };
     s.assignedCell = c.id;
@@ -4488,6 +4527,7 @@ const game = {
   openSupermarket() {
     const c = selectedCell(); const s = selectedSurvivor();
     if (!c || !s || s.status === "dead" || !isControlled(c) || c.building !== "supermarket") return;
+    if (c.damaged) { log("超市破损了，先翻新才能交易。", "warn"); return; }
     onboardEvent("supermarket");
     if (!c.marketStock) {
       const count = Math.max(1, Math.floor((state.day <= 30 ? 4 : state.day <= 60 ? 5 : 6) / 3));
@@ -4510,6 +4550,7 @@ const game = {
   buySupermarket(cellId, idx) {
     const c = getCell(cellId); const s = selectedSurvivor();
     if (!c || !c.marketStock || !s) return;
+    if (c.damaged) return;
     const it = c.marketStock[idx];
     if (!it || it.sold) return;
     const mul = Math.max(0.6, 1 - effectiveStat(s, "leadership") * 0.03);
@@ -4538,6 +4579,7 @@ const game = {
   scoutMenu() {
     const c = selectedCell(); const s = selectedSurvivor();
     if (!canAct(s) || !c || c.building !== "watchtower" || !isControlled(c)) return;
+    if (c.damaged) { log("瞭望塔破损了，先翻新才能侦察。", "warn"); return; }
     if (cellGarrison(c).length) { log("瞭望塔有人驻扎，驻扎只供防御；先取消驻扎再侦察。", "warn"); return; }
     if (state.survivors.some(x => x.task && x.task.type === "scout" && x.task.cellId === c.id)) { log("瞭望塔正在侦察中。", "warn"); return; }
     const target = towerScoutUnknown(c); // v1.5.0（23）：2 天看清 1 个未知格
@@ -4676,6 +4718,7 @@ const game = {
   trainSkill(k) {
     const s = selectedSurvivor(); const c = selectedCell();
     if (!canAct(s) || !c || c.building !== "school" || !isControlled(c)) return;
+    if (c.damaged) { log("学校破损了，先翻新才能训练。", "warn"); return; }
     closeModal();
     s.actedToday = true;
     const days = (s.traits || []).some(t => t.id === "scholar") ? 2 : 3;
@@ -4960,6 +5003,7 @@ const game = {
               c.building = key;
               c.buildProject = null;
               c.pendingRenovation = false;
+              c.damaged = false;
               log(`${s.name} 完成${wasRenovate ? "翻新" : "建造/改造"}${(BUILDINGS[key]||{}).name || key}。`, "good");
               state.stats.build++;
               // v1.5.0（08）：研究所建好后，白露引导科研页与教程
@@ -5065,6 +5109,7 @@ const game = {
             const key = goalBuildKey() || "cityhall";
             c.building = key;
             c.buildProject = null;
+            c.damaged = false;
             state.cityhall = null;
             log(`${s.name} 建成${BUILDINGS[key].name}！武力通关条件已达成。`, "good");
             state.winFlags.military = true;
@@ -5238,6 +5283,7 @@ const game = {
           targetCell.scouted = true;
           targetCell.captured = true;
           targetCell.buildProject = null;
+          targetCell.damaged = false;
           targetCell.zombie = Math.max(1, g.power);
           targetCell.zombieMax = targetCell.zombie;
         } else {
@@ -5672,6 +5718,9 @@ const GUIDE_TIPS = {
   renovate: { kind: "story", title: "残骸翻新", who: "陈",
     text: "破了的房子还能补。花点建材翻新，比重新起一座便宜。",
     body: "基地格/建筑被攻破会成残骸，防御按 0 算、不提供功能；翻新需建材与 2/3/5 天，也可「拆平」变荒地。野外被攻占的格清完变荒地。" },
+  wildDamaged: { kind: "story", title: "野外建筑破损", who: "陈",
+    text: "野外的房子大多破了，补一补就能用。建材和工夫，比重新起一座便宜。",
+    body: "野外建筑 75% 概率破损（池塘、树林不会）；破损时不能使用建筑功能、不能驻扎/改造，防御按 0 算，仍可搜刮/招募/拆平。翻新需建材与 T1 2 天 / T2 3 天 / T3 5 天。" },
   material: { kind: "story", title: "建材不够", who: "陈",
     text: "料不够了。搜刮、伐木、拆旧房、找商人换，都能补。",
     body: "建材靠搜刮、伐木、拆房、商人换；仓库越多上限越高（20 + 仓库×5）。" },
