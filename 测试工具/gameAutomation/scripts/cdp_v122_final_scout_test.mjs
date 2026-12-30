@@ -54,7 +54,8 @@ try {
   // 4. 武装侦察：首次侦察降战力 + 带回食物 + 打标记
   const armed = await game.eval(`(() => {
     const st = window.__test.state(), g = window.__test.game;
-    const c = st.map.find(x => x.type === "zombie" && !x.isPoliceHQ && !x.scouted && x.zombie > 2);
+    // v1.4 雾区修复：必须选「可见」（模糊/清晰）的未侦察格；否则 scout() 会因 hidden 直接 return，测试随机失败
+    const c = st.map.find(x => x.type === "zombie" && !x.isPoliceHQ && !x.scouted && x.zombie > 2 && window.__test.visibilityOf(x) !== "hidden");
     const s = st.survivors[0];
     st.selectedSurvivorId = s.id; st.selectedSurvivorIds = [s.id]; st.selectedCellId = c.id;
     const before = { zombie: c.zombie, food: st.food, debuff: c.zombieDebuff || 0 };

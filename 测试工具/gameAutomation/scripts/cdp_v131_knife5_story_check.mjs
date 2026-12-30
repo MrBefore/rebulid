@@ -1,6 +1,6 @@
 // 刀 5 验收（P1）：开篇三幕 + 动作触发引擎 + 三套结局尾声
-// v1.4.1 口径：12 条台词（主线 1–5 + 收尾 12；6–11 机制首触）；开篇=秘密任务；治愈结局
-// 用法：$env:GAME_DIR="D:\Work\重建僵尸大陆\v1.4.1"; $env:GAME_FILE="game_v1.4.1.html"
+// v1.4.2 口径：13 条台词（主线 1–5 + 收尾 12；6–11/13 机制首触）；开篇=秘密任务；治愈结局
+// 用法：$env:GAME_DIR="D:\Work\重建僵尸大陆\v1.4.2"; $env:GAME_FILE="game_v1.4.2.html"
 //   node scripts/cdp_v131_knife5_story_check.mjs
 import { openGame, createChecker, sleep } from "./lib/cdpHarness.mjs";
 
@@ -13,13 +13,13 @@ try {
   await game.clickStart();
   await game.eval(`(() => { window.__test.closeModal(); return true; })()`);
 
-  // ① 12 步台词表：12 条、每条有 who/sel/text
+  // ① 13 步台词表：13 条、每条有 who/sel/text
   const lines = await game.eval(`(() => {
     const t = window.__test;
     const k = Object.keys(t.ONBOARD_LINES);
     return { n: k.length, complete: Object.values(t.ONBOARD_LINES).every(l => l.who && l.sel && l.text) };
   })()`);
-  check("① 12 条台词表完整（12 条，who/sel/text 齐全）", lines.n === 12 && lines.complete, `条数 ${lines.n}`);
+  check("① 13 条台词表完整（13 条，who/sel/text 齐全）", lines.n === 13 && lines.complete, `条数 ${lines.n}`);
 
   // ② 动作首次触发：主线 选人→格子→侦察→清除→搜刮 各触发一次、重复触发不重复播
   const trig = await game.eval(`(() => {
@@ -181,13 +181,13 @@ try {
   check("⑦ 幕三有三张路卡（不是选择按钮）", routeCards === 3, `路卡 ${routeCards}`);
   await clickLabel("开始游戏"); await sleep(500);
   const tip = await g2.eval(`(() => { const t = document.getElementById("onboard-tip"); return t ? t.innerText.replace(/\\s+/g," ") : ""; })()`);
-  check("⑦ 开始游戏后出现第 1 步气泡（阿岩台词）", /1\/12/.test(tip) && /阿岩/.test(tip) && /先点一名幸存者/.test(tip), tip.slice(0, 80));
+  check("⑦ 开始游戏后出现第 1 步气泡（阿岩台词）", /主线 1\/6/.test(tip) && /阿岩/.test(tip) && /先点一名幸存者/.test(tip), tip.slice(0, 80));
 
   // 点一名幸存者 → 第 2 步
   await g2.eval(`document.querySelector(".survivor-card").click()`);
   await sleep(350);
   const tip2 = await g2.eval(`(() => { const t = document.getElementById("onboard-tip"); return t ? t.innerText.replace(/\\s+/g," ") : ""; })()`);
-  check("⑦ 首次选人触发第 2 步（地图提示）", /2\/12/.test(tip2) && /灰格/.test(tip2), tip2.slice(0, 80));
+  check("⑦ 首次选人触发第 2 步（地图提示）", /主线 2\/6/.test(tip2) && /灰色\/模糊/.test(tip2), tip2.slice(0, 80));
 
   const errs = await g2.eval(`(window.__errs || []).length`);
   check("⑦ 无未捕获 JS 异常", errs === 0, `errors=${errs}`);

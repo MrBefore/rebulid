@@ -1,5 +1,5 @@
-// v1.4.1 背景/剧情/新手引导验收：文案口径 + 5 个关键节点 + 主线 5 步
-// 用法：$env:GAME_DIR="D:\Work\重建僵尸大陆\v1.4.1"; $env:GAME_FILE="game_v1.4.1.html"
+// v1.4.1/v1.4.2 背景/剧情/新手引导验收：文案口径 + 5 个关键节点 + 主线 5 步
+// 用法：$env:GAME_DIR="D:\Work\重建僵尸大陆\v1.4.2"; $env:GAME_FILE="game_v1.4.2.html"
 //   node scripts/cdp_v141_story_check.mjs
 import { openGame, createChecker, sleep } from "./lib/cdpHarness.mjs";
 
@@ -28,7 +28,7 @@ try {
   check("① 幕三提到隔离区/三张路卡含治愈线", /隔离区/.test(copy.act3Body) && copy.routes.some(r => r.includes("治愈线")), JSON.stringify(copy.routes));
   check("① 引导不再写 行动 X/4", !/行动 X\/4/.test(copy.line1) && /行动 X \/ 人数/.test(copy.line1), copy.line1);
   check("① 商人台词改成 药/子弹保留", /药品或子弹/.test(copy.line11) && !/只收食物——别把药换了/.test(copy.line11), copy.line11);
-  check("① 12 条台词", copy.keys === 12, `keys=${copy.keys}`);
+  check("① 13 条台词", copy.keys === 13, `keys=${copy.keys}`);
   check("① 指引补全治愈线/逃离 10 天", /治愈线/.test(copy.guide) && /81\/120\/145/.test(copy.guide) && /治愈线/.test(copy.guide), "");
   check("① 第0天死文案已删 + 第1天先侦察提示", !copy.tut.includes("第0天") && copy.tut.includes("先侦察更稳"), copy.tut.slice(0, 60));
   check("① '建筑修缮'标题已改", !copy.tut.includes("建筑修缮") && copy.tut.includes("改建与改造"), "");
@@ -86,5 +86,5 @@ try {
   check("③ 攻打总部触发「总部开打」", more.hqOpen && more.hqFlag, JSON.stringify(more));
   check("③ 血清开工卡片（配方已经到手）", more.serumOpen, JSON.stringify(more));
 
-  if (!summary("v1.4.1 剧情/引导")) process.exitCode = 1;
+  if (!summary("v1.4.1/v1.4.2 剧情/引导")) process.exitCode = 1;
 } finally { await game.close(); }
