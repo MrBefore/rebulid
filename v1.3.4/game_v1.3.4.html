@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>重建僵尸大陆 v1.3.4</title>
+    <style>
+        :root {
+            --bg: #131518;
+            --panel: #1c1f24;
+            --panel2: #23262c;
+            --accent: #d9a441;
+            --accent2: #e8c07a;
+            --teal: #5aa9a3;
+            --good: #7fae5c;
+            --warn: #d9a441;
+            --bad: #c0504d;
+            --text: #e6e2d8;
+            --muted: #8f8a7d;
+            --border: #34352e;
+        }
+        * { box-sizing: border-box; }
+        body { margin:0; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background:
+            radial-gradient(1200px 600px at 50% -10%, #1b1e22 0%, var(--bg) 60%); color: var(--text);
+            display:flex; flex-direction:column; height:100vh; overflow:hidden; }
+        header { background: linear-gradient(180deg,#1b1d21,#16181c); padding: 10px 20px; border-bottom: 3px solid var(--accent); display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+        h1 { margin:0; font-size: 20px; color: var(--accent2); letter-spacing:2px; text-transform:uppercase; }
+        .subtitle { color: var(--muted); font-size: 11px; letter-spacing:1px; }
+        .status-bar { display:flex; gap:8px; flex-wrap:wrap; font-size:12px; }
+        .status-bar .bar-sep { width:1px; height:16px; background:#3a3d35; align-self:center; flex:0 0 auto; }
+        .pill .sub { color:#9aa3b8; margin-left:4px; font-size:11px; }
+        .save-bar { display:flex; gap:4px; align-items:center; }
+        .pill { background:#22252b; padding:4px 10px; border-radius:3px; border:1px solid var(--border); border-left:3px solid #4a4a40; white-space:nowrap; }
+        .pill b { color:#fff; }
+        .pi { margin-right:4px; opacity:.9; }
+        .pill.good { border-left-color: var(--good); } .pill.good b { color: var(--good); }
+        .pill.warn { border-left-color: var(--warn); } .pill.warn b { color: var(--warn); }
+        .pill.bad { border-left-color: var(--bad); } .pill.bad b { color: var(--bad); }
+        .container { display:grid; grid-template-columns: 320px 1fr 340px; gap:10px; padding:10px; min-height:0; flex:1 1 auto; }
+        .panel { background: var(--panel); border:1px solid var(--border); border-radius:3px; padding:12px; overflow:hidden; display:flex; flex-direction:column; min-height:0; box-shadow:0 2px 0 rgba(0,0,0,.35); }
+        .panel h2 { margin:0 0 10px 0; font-size:13px; color: var(--accent2); border-bottom:1px solid var(--border); padding-bottom:8px; display:flex; justify-content:space-between; align-items:center; letter-spacing:1px; text-transform:uppercase; }
+        .panel h3 { margin:10px 0 6px; font-size:12px; color: var(--teal); letter-spacing:1px; }
+        .scroll { overflow:auto; min-height:0; flex:1; }
+        .survivor-card { background: var(--panel2); border:1px solid var(--border); border-left:3px solid #4a4a40; border-radius:2px; padding:8px; margin-bottom:8px; cursor:pointer; }
+        .survivor-card.selected { border-left-color: var(--accent); background:#2a2d33; outline:1px solid var(--accent); }
+        .survivor-card.dead { opacity:0.4; }
+        /* v1.3.1 刀4：状态栏分组 */
+        .status-bar .bar-sep { width:1px; height:16px; background:#3a3d35; align-self:center; flex:0 0 auto; }
+        .pill .sub { color:#9aa3b8; margin-left:4px; font-size:11px; }
+        .save-bar { display:flex; gap:4px; align-items:center; }
+        .pill { background:#22252b; padding:4px 10px; border-radius:3px; border:1px solid var(--border); border-left:3px solid #4a4a40; white-space:nowrap; }
+        .pill b { color:#fff; }
+        .pi { margin-right:4px; opacity:.9; }
+        .pill.good { border-left-color: var(--good); } .pill.good b { color: var(--good); }
+        .pill.warn { border-left-color: var(--warn); } .pill.warn b { color: var(--warn); }
+        .pill.bad { border-left-color: var(--bad); } .pill.bad b { color: var(--bad); }
+        .container { display:grid; grid-template-columns: 320px 1fr 340px; gap:10px; padding:10px; min-height:0; flex:1 1 auto; }
+        .panel { background: var(--panel); border:1px solid var(--border); border-radius:3px; padding:12px; overflow:hidden; display:flex; flex-direction:column; min-height:0; box-shadow:0 2px 0 rgba(0,0,0,.35); }
+        .panel h2 { margin:0 0 10px 0; font-size:13px; color: var(--accent2); border-bottom:1px solid var(--border); padding-bottom:8px; display:flex; justify-content:space-between; align-items:center; letter-spacing:1px; text-transform:uppercase; }
+        .panel h3 { margin:10px 0 6px; font-size:12px; color: var(--teal); letter-spacing:1px; }
+        .scroll { overflow:auto; min-height:0; flex:1; }
+        .survivor-card { background: var(--panel2); border:1px solid var(--border); border-left:3px solid #4a4a40; border-radius:2px; padding:8px; margin-bottom:8px; cursor:pointer; }
+        .survivor-card.selected { border-left-color: var(--accent); background:#2a2d33; outline:1px solid var(--accent); }
+        .survivor-card.dead { opacity:0.4; }
+        /* v1.3.1 刀4：外出探路中置灰；人员排序条；属性三组；装备折叠 */
+        .survivor-card.away { opacity:.55; }
+        .survivor-card.away .survivor-name { color:#8f8a7d; }
+        .sv-sort { display:flex; gap:4px; align-items:center; font-size:11px; margin-bottom:8px; flex-wrap:wrap; }
+        .sv-sort button.active { background: var(--accent); border-color:#b98a32; color:#1b1a14; font-weight:bold; }
+        .stat-groups { margin-top:6px; font-size:10px; color:var(--muted); display:flex; flex-direction:column; gap:2px; }
+        .stat-groups .sg-row { display:flex; gap:6px; align-items:baseline; }
+        .stat-groups .sg-label { color:#8f8a7d; width:26px; flex:0 0 auto; }
+        .stat-groups .sg-items { display:flex; flex-wrap:wrap; gap:2px 8px; }
+        .stat-groups b { color:#d9d4c7; font-weight:normal; }
+        .equip-fold { margin-top:6px; font-size:11px; }
+        .equip-fold summary { cursor:pointer; color:#9fb8d8; padding:2px 0; }
+        .equip-fold summary:hover { color:#cfd
+    </style>
+</head>
+<body>
+    <header>
+        <h1>重建僵尸大陆 v1.3.4</h1>
+        <div class="subtitle">版本说明：基于 v1.3.2 优化而来，新增野外地图布局与特殊建筑功能</div>
+        <div class="status-bar">
+            <div class="pill good pi">生存指标</div>
+            <div class="pill warn pi">技能系统</div>
+            <div class="pill good pi">通关条件</div>
+        </div>
+    </header>
+    <div class="container">
+        <div class="panel">
+            <h2>1. 地图与探索</h2>
+            <h3>地图布局</h3>
+            <div class="scroll">
+                8×8 网格，采用房间与走廊结构
+            </div>
+            
+            <h3>地块类型</h3>
+            <div class="scroll">
+                荒地、住宿区、仓库、酒吧、警局、瞭望塔、医院、学校、农田
+            </div>
+            
+            <h3>侦察机制</h3>
+            <div class="scroll">
+                可侦察/清除/改建/招募/伐木/狩猎/垂钓/交易，按地块类型执行不同操作
+            </div>
+            
+            <h3>僵尸机制</h3>
+            <div class="scroll">
+                野外地块数量影响僵尸强度，边缘刷出，不再凭空出现
+            </div>
+        </div>
+        
+        <div class="panel">
+            <h2>2. 建筑与管理</h2>
+            <table>
+                <tr><th>建筑类型</th><th>数量限制</th><th>占领规则</th><th>拆除返还</th><th>驻扎规则</th></tr>
+                <tr><td>住宿区</td><td>无限</td><td>可超出</td><td>1建2</td><td>可驻扎</td></tr>
+                <tr><td>仓库</td><td>无限</td><td>可超出</td><td>1建2</td><td>可驻扎</td></tr>
+                <tr><td>酒吧</td><td>2</td><td>可超出</td><td>1建2</td><td>可驻扎</td></tr>
+                <tr><td>瞭望塔</td><td>无限</td><td>可超出</td><td>1建4</td><td>无驻扎，9格防御</td></tr>
+                <tr><td>农田</td><td>3</td><td>可超出</td><td>1建2</td><td>可驻扎</td></tr>
+                <tr><td>研究所</td><td>1</td><td>可超出</td><td>1建3</td><td>可驻扎</td></tr>
+                <tr><td>警局</td><td>1</td><td>可超出</td><td>1建3</td><td>可驻扎</td></tr>
+                <tr><td>医院</td><td>1</td><td>可超出</td><td>1建3</td><td>可驻扎</td></tr>
+                <tr><td>学校</td><td>1</td><td>可超出</td><td>1建3</td><td>可驻扎</td></tr>
+                <tr><td>市政厅</td><td>1</td><td>可超出</td><td>1建10</td><td>武力通关目标</td></tr>
+            </table>
+        </div>
+        
+        <div class="panel">
+            <h2>3. 幸存者与技能</h2>
+            <div class="scroll">
+                <p><strong>生存指标</strong>：HP、饥饿、理智、体型（DeepSeek mod 角色）</p>
+                <p><strong>技能系统</strong>：武器/防具/其他三类，分别加攻击/防御/侦察/搜索/领导/种植/建造/研究点数</p>
+                <p><strong>装备稀有度</strong>：普通/精良，影响获取概率</p>
+                <p><strong>人员特性</strong>：初始自带1，点数达15觉醒第二；初始+1觉醒+2；攻击池3选1防御2选1</p>
+            </div>
+        </div>
+        
+        <div class="panel">
+            <h2>4. 通关条件</h2>
+            <div class="scroll">
+                <p><strong>逃离</strong>：攻克警局总部，100天（不含10天建设）</p>
+                <p><strong>武力</strong>：占领全图并建成市政厅，110天（不含10天建设）</p>
+                <p><strong>科技</strong>：研究员≥20且研究所产出≥10，研制出血清，120天（不含10天建设）</p>
+            </div>
+        </div>
+        
+        <div class="panel">
+            <h2>5. 游戏机制优化</h2>
+            <div class="scroll">
+                <p><strong>食物管理</strong>：食物存储上限150，需合理消耗与管理</p>
+                <p><strong>心情系统</strong>：防御成功增加心情，低心情时禁止出门</p>
+                <p><strong>驻扎防御</strong>：防御上下左右四格，瞭望塔防御周围九格</p>
+                <p><strong>清除机制</strong>：清除后仍为灰色，不可再操作，需重新清除后继续操作</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
