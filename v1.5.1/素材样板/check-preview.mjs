@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// 用真实 Chrome（CDP）在三档视口下检查预览页：图片是否加载、是否横向溢出，并重拍截图
+// 用真实 Chrome（CDP）在三档视口下检查两份预览页（32 母版 / 16 小母版）：
+// 图片是否加载、自然尺寸是否正确、是否横向溢出，并重拍三档截图
 // 用法: node check-preview.mjs
 
 import { spawn } from 'node:child_process';
@@ -10,7 +11,29 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+
+function findChrome() {
+  const cands = [
+    process.env.CHROME_PATH,
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+    process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'Google', 'Chrome', 'Application', 'chrome.exe') : null,
+    'C:\\Users\\Administrator\\AppData\\Local\\Google\\Chrome\\Application\\chrome.exe',
+  ].filter(Boolean);
+  return cands.find((p) => fs.existsSync(p)) || null;
+}
+const CHROME = findChrome();
+if (!CHROME) {
+  console.error('找不到 Chrome：请设置环境变量 CHROME_PATH，或确认本机已安装 Chrome');
+  process.exit(1);
+}
+console.log(`Chrome: ${CHROME}`);
+
+const PAGES = [
+  { file: '预览.html', shotPrefix: '预览', expectNat: 32, label: '32 母版' },
+  { file: '预览-16.html', shotPrefix: '预览-16', expectNat: 16, label: '16 小母版' },
+];
+const VIEWPORTS = [[1366, 768], [1578, 846], [1920, 1080]];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const MIME = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.css': 'text/css' };
 
@@ -75,28 +98,33 @@ try {
   await cdp.send('Page.enable');
   await cdp.send('Runtime.enable');
 
-  for (const [w, h] of [[1366, 768], [1578, 846], [1920, 1080]]) {
-    await cdp.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false });
-    await cdp.send('Page.navigate', { url: 'http://127.0.0.1:8123/%E9%A2%84%E8%A7%88.html' });
-    for (let i = 0; i < 40; i++) {
-      const ok = await cdp.eval(`document.readyState==='complete' && [...document.images].every(i=>i.complete && i.naturalWidth>0)`);
-      if (ok) break;
-      await sleep(150);
+  for (const pg of PAGES) {
+    console.log(`=== ${pg.label}（${pg.file}） ===`);
+    for (const [w, h] of VIEWPORTS) {
+      await cdp.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false });
+      await cdp.send('Page.navigate', { url: `http://127.0.0.1:8123/${encodeURIComponent(pg.file)}` });
+      for (let i = 0; i < 40; i++) {
+        const ok = await cdp.eval(`document.readyState==='complete' && [...document.images].every(i=>i.complete && i.naturalWidth>0)`);
+        if (ok) break;
+        await sleep(150);
+      }
+      await sleep(300);
+      const info = JSON.parse(await cdp.eval(`JSON.stringify({
+        imgs: [...document.images].map(i=>({src:i.getAttribute('src'), nw:i.naturalWidth, nh:i.naturalHeight})),
+        innerWidth, scrollWidth: document.documentElement.scrollWidth,
+        scrollHeight: document.documentElement.scrollHeight,
+        bad: [...document.images].filter(i=>!(i.complete&&i.naturalWidth>0)).map(i=>i.getAttribute('src'))
+      })`));
+      const shot = await cdp.send('Page.captureScreenshot', { format: 'png' });
+      fs.writeFileSync(path.join(HERE, `${pg.shotPrefix}-${w}x${h}.png`), Buffer.from(shot.data, 'base64'));
+      const overflow = info.scrollWidth > info.innerWidth;
+      const wrongNat = info.imgs.filter((i) => i.nw !== pg.expectNat || i.nh !== pg.expectNat);
+      if (overflow || info.bad.length || wrongNat.length) failed++;
+      console.log(`${w}x${h}: innerWidth=${info.innerWidth} scrollWidth=${info.scrollWidth} scrollHeight=${info.scrollHeight} images=${info.imgs.length} badImages=${info.bad.length} wrongNatural=${wrongNat.length} overflowX=${overflow}`);
+      console.log(`  自然尺寸: ${[...new Set(info.imgs.map((i) => `${i.nw}x${i.nh}`))].join(', ')}（期望 ${pg.expectNat}x${pg.expectNat}）`);
+      if (info.bad.length) console.log(`  坏图: ${info.bad.join(', ')}`);
+      if (wrongNat.length) console.log(`  自然尺寸不符: ${wrongNat.slice(0, 8).map((i) => `${i.src}(${i.nw}x${i.nh})`).join(', ')}`);
     }
-    await sleep(300);
-    const info = JSON.parse(await cdp.eval(`JSON.stringify({
-      imgs: [...document.images].map(i=>({src:i.getAttribute('src'), nw:i.naturalWidth, nh:i.naturalHeight})),
-      innerWidth, scrollWidth: document.documentElement.scrollWidth,
-      scrollHeight: document.documentElement.scrollHeight,
-      bad: [...document.images].filter(i=>!(i.complete&&i.naturalWidth>0)).map(i=>i.getAttribute('src'))
-    })`));
-    const shot = await cdp.send('Page.captureScreenshot', { format: 'png' });
-    fs.writeFileSync(path.join(HERE, `预览-${w}x${h}.png`), Buffer.from(shot.data, 'base64'));
-    const overflow = info.scrollWidth > info.innerWidth;
-    if (overflow || info.bad.length) failed++;
-    console.log(`${w}x${h}: innerWidth=${info.innerWidth} scrollWidth=${info.scrollWidth} scrollHeight=${info.scrollHeight} images=${info.imgs.length} badImages=${info.bad.length} overflowX=${overflow}`);
-    console.log(`  自然尺寸: ${[...new Set(info.imgs.map((i) => `${i.nw}x${i.nh}`))].join(', ')}`);
-    if (info.bad.length) console.log(`  坏图: ${info.bad.join(', ')}`);
   }
 } finally {
   try { ws?.close(); } catch {}

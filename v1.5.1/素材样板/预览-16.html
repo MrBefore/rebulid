@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>v1.5.1 美术样板 · 16×16 小母版</title>
+<style>
+  :root{
+    --bg:#131518; --panel:#1c1f24; --panel2:#23262c; --border:#34352e;
+    --text:#e6e2d8; --muted:#9a9486; --accent:#d9a441; --accent2:#e8c07a;
+    --teal:#5aa9a3; --good:#7fae5c; --bad:#c0504d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:13px/1.55 "Microsoft YaHei",system-ui,sans-serif;padding:16px 24px 30px}
+  h1{font-size:18px;margin:0 0 2px}
+  h2{font-size:13px;margin:18px 0 6px;color:var(--accent2);letter-spacing:.3px}
+  .sub{color:var(--muted);font-size:11px;margin:0 0 8px}
+  .pix{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+  .all{display:flex;flex-wrap:wrap;gap:8px}
+  .allItem{width:76px;display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--panel);border:1px solid var(--border);border-radius:3px;padding:5px 3px 4px}
+  .allItem img{background:var(--panel2);border:1px solid var(--border);border-radius:2px}
+  .allItem span{font-size:9px;color:var(--muted);line-height:1.2;text-align:center}
+  .cards{display:flex;gap:10px;flex-wrap:wrap}
+  .card{flex:1 1 240px;min-width:240px;background:var(--panel);border:1px solid var(--border);border-radius:4px;padding:8px 10px 10px}
+  .cardHead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+  .cardHead b{font-size:13px}
+  .role{font-size:10px;color:var(--muted)}
+  .sizes{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+  figure{margin:0;text-align:center}
+  figure img{background:var(--panel2);border:1px solid var(--border);border-radius:2px;margin:0 auto}
+  figcaption{font-size:9px;color:var(--muted);margin-top:2px;line-height:1.2}
+  .light{background:#d8d3c6;padding:2px;border-radius:3px}
+  .light img{background:transparent;border:0}
+  .gray{filter:grayscale(1)}
+  .sil{filter:brightness(0)}
+  .map{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start}
+  .cell16{position:relative;width:56px;min-height:48px;padding:2px 1px 1px;background:#242e22;border:1px solid #4a5f3f;border-radius:2px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:8px;line-height:1.15}
+  .cell16 .name{font-size:9px;line-height:1.15}
+  .cell16 .meta{font-size:8px;color:#93a485;line-height:1.15}
+  .cell16.damaged{background:#2b2422;border:1px dashed #c0504d;filter:saturate(.55)}
+  .cell16.damaged .meta{color:#e0a09d}
+  .cell16 .badge{position:absolute;top:1px;right:1px;line-height:0}
+  .cell16 .badge img{width:16px;height:16px;image-rendering:pixelated}
+  .cell16 .ico{line-height:0}
+  .pills{display:flex;flex-wrap:wrap;gap:6px}
+  .pill{display:inline-flex;align-items:center;gap:4px;background:var(--panel2);border:1px solid var(--border);border-radius:3px;padding:2px 6px 2px 3px;font-size:11px}
+  .pal{display:flex;flex-wrap:wrap;gap:6px}
+  .sw{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--border);border-radius:3px;padding:3px 7px;font-size:10px}
+  .chip{width:14px;height:14px;border-radius:2px;border:1px solid #555}
+  .sw code{font-size:10px;color:var(--muted)}
+  .sw b{font-weight:normal}
+  .sw i{color:var(--muted);font-style:normal;font-size:9px}
+  .note{margin-top:14px;font-size:11px;color:var(--muted);border-top:1px solid var(--border);padding-top:8px}
+  .note b{color:var(--text);font-weight:normal}
+</style>
+</head>
+<body>
+  <h1>重建僵尸大陆 · v1.5.1 图标 16×16 小母版（33 个）</h1>
+  <p class="sub">风格「旧城余烬（Faded Ruin Town Pixel）」· 2D 顶视/正投影像素 · 16×16 母版（单独画，不由 32px 缩放）· 15 色 · 1px 深描边 · 左上光源 · 3/4 俯视 · 自绘、未接入游戏</p>
+
+  <h2>小母版一览（33 个 · 1× 实际大小 16px）</h2>
+  <div class="all">
+  <div class="allItem"><img class="pix" src="16/damaged.png" width="16" height="16" alt="破损徽标：红盾、白裂缝与右上缺口"><span>破损徽标</span></div>
+  <div class="allItem"><img class="pix" src="16/lootable.png" width="16" height="16" alt="可搜刮：青色镜片的放大镜与金色闪光"><span>可搜刮</span></div>
+  <div class="allItem"><img class="pix" src="16/emptied.png" width="16" height="16" alt="已搜空：掀盖的空木箱"><span>已搜空</span></div>
+  <div class="allItem"><img class="pix" src="16/scouted.png" width="16" height="16" alt="已侦察：白眼与绿色对勾"><span>已侦察</span></div>
+  <div class="allItem"><img class="pix" src="16/unscouted.png" width="16" height="16" alt="未侦察：灰眼与黑斜杠"><span>未侦察</span></div>
+  <div class="allItem"><img class="pix" src="16/food.png" width="16" height="16" alt="食物：木制黄碗盛着白米饭"><span>食物</span></div>
+  <div class="allItem"><img class="pix" src="16/medical.png" width="16" height="16" alt="医疗：铁灰急救箱、白底衬红十字、琥珀提手"><span>医疗（药品）</span></div>
+  <div class="allItem"><img class="pix" src="16/ammo.png" width="16" height="16" alt="子弹：三发竖立的黄铜子弹"><span>子弹</span></div>
+  <div class="allItem"><img class="pix" src="16/material.png" width="16" height="16" alt="建材：三叠木板与两道琥珀捆带"><span>建材</span></div>
+  <div class="allItem"><img class="pix" src="16/housing.png" width="16" height="16" alt="住宿：暖色屋顶小屋，带烟囱、门窗"><span>住宿</span></div>
+  <div class="allItem"><img class="pix" src="16/warehouse.png" width="16" height="16" alt="仓库：金屋顶木屋与卷帘大门"><span>仓库</span></div>
+  <div class="allItem"><img class="pix" src="16/farm.png" width="16" height="16" alt="农田：梯形田块、垄沟与绿色秧苗"><span>农田</span></div>
+  <div class="allItem"><img class="pix" src="16/bar.png" width="16" height="16" alt="酒吧：带泡沫的琥珀色啤酒杯"><span>酒吧</span></div>
+  <div class="allItem"><img class="pix" src="16/watchtower.png" width="16" height="16" alt="瞭望塔：木柱平台与暖色塔顶"><span>瞭望塔</span></div>
+  <div class="allItem"><img class="pix" src="16/school.png" width="16" height="16" alt="学校：暖棕屋顶建筑与摊开的白色书本"><span>学校</span></div>
+  <div class="allItem"><img class="pix" src="16/hospital.png" width="16" height="16" alt="医院：警局式白色墙体无屋顶楼体，居中对称红十字"><span>医院</span></div>
+  <div class="allItem"><img class="pix" src="16/police.png" width="16" height="16" alt="警局：暖色屋顶建筑与正面盾徽"><span>警局</span></div>
+  <div class="allItem"><img class="pix" src="16/lab.png" width="16" height="16" alt="研究所：屋顶建筑与正面青色烧瓶"><span>研究所</span></div>
+  <div class="allItem"><img class="pix" src="16/workshop.png" width="16" height="16" alt="工作间：屋顶建筑与正面琥珀齿轮"><span>工作间</span></div>
+  <div class="allItem"><img class="pix" src="16/pond.png" width="16" height="16" alt="池塘：泥岸围着青色池水，上方几株芦苇"><span>池塘</span></div>
+  <div class="allItem"><img class="pix" src="16/forest.png" width="16" height="16" alt="树林：两棵高低针叶树与一丛灌木"><span>树林</span></div>
+  <div class="allItem"><img class="pix" src="16/river.png" width="16" height="16" alt="河流：波状青色水带，两侧泥岸"><span>河流</span></div>
+  <div class="allItem"><img class="pix" src="16/supermarket.png" width="16" height="16" alt="超市：灰色购物车，网格车篮与两只车轮"><span>超市</span></div>
+  <div class="allItem"><img class="pix" src="16/cityhall.png" width="16" height="16" alt="市政厅：三角山墙、四根柱子与台阶"><span>市政厅</span></div>
+  <div class="allItem"><img class="pix" src="16/outpost.png" width="16" height="16" alt="前哨站：小屋旁立着旗杆与琥珀旗"><span>前哨站</span></div>
+  <div class="allItem"><img class="pix" src="16/evac.png" width="16" height="16" alt="撤离点：带主旋翼、尾桨与起落架的直升机"><span>撤离点</span></div>
+  <div class="allItem"><img class="pix" src="16/police_hq.png" width="16" height="16" alt="警局总部：铁灰大盾与金色五角星"><span>警局总部</span></div>
+  <div class="allItem"><img class="pix" src="16/ruins.png" width="16" height="16" alt="废墟：断墙残垣、参差墙头"><span>废墟</span></div>
+  <div class="allItem"><img class="pix" src="16/wasteland.png" width="16" height="16" alt="荒地：裸土空地块与内圈琥珀虚线"><span>荒地</span></div>
+  <div class="allItem"><img class="pix" src="16/enemy_fast.png" width="16" height="16" alt="敌人快速型：僵尸绿闪电与金色高光"><span>敌人 · 快速</span></div>
+  <div class="allItem"><img class="pix" src="16/enemy_summon.png" width="16" height="16" alt="敌人聚群型：三颗暗绿僵尸头与红色眼睛"><span>敌人 · 聚群</span></div>
+  <div class="allItem"><img class="pix" src="16/enemy_tank.png" width="16" height="16" alt="敌人坦克型：红色重盾、僵尸绿高光与金色铆钉"><span>敌人 · 坦克</span></div>
+  <div class="allItem"><img class="pix" src="16/merchant.png" width="16" height="16" alt="商人：系口钱袋、袋面金币与散落金币"><span>商人</span></div></div>
+
+  <h2>逐个查看（1× / 2× / 4× / 灰阶 / 剪影）</h2>
+  <div class="cards">
+  <div class="card">
+    <div class="cardHead"><b>破损徽标</b><span class="role">状态 / 地图角标</span></div>
+    <div class="sizes">
+      <figure><img class="pix" src="16/damaged.png" width="16" height="16" alt="破损徽标：红盾、白裂缝与右上缺口"><figcaption>1× · 16px</figcaption></figure>
+      <figure><img class="pix" src="16/damaged.png" width="32" height="32" alt="破损徽标：红盾、白裂缝与右上缺口（2×）"><figcaption>2× · 32px</figcaption></figure>
+      <figure><img class="pix" src="16/damaged.png" width="64" height="64" alt="破损徽标：红盾、白裂缝与右上缺口（4×）"><figcaption>4× · 64px</figcaption></figure>
+      <figure class="light"><img class="pix gray" src="16/damaged.png" width="64" height="64" alt="破损徽标：红盾、白裂缝与右上缺口（灰阶）"><figcaption>灰阶</figcaption></figure>
+      <figure class="light"><img class="pix sil" src="16/damaged.png" width="64" height="64" alt="破损徽标：红盾、白裂缝与右上缺口（剪影）"><figcaption>剪影</figcaption></figure>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardHead"><b>可搜刮</b><span class="role">状态</span></div>
+    <div class="sizes">
+      <figure><img class="pix" src="16/lootable.png" width="16" height="16" alt="可搜刮：青色镜片的放大镜与金色闪光"><figcaption>1× · 16px</figcaption></figure>
+      <figure><img class="pix" src="16/lootable.png" width="32" height="32" alt="可搜刮：青色镜片的放大镜与金色闪光（2×）"><figcaption>2× · 32px</figcaption></figure>
+      <figure><img class="pix" src="16/lootable.png" width="64" height="64" alt="可搜刮：青色镜片的放大镜与金色闪光（4×）"><figcaption>4× · 64px</figcaption></figure>
+      <figure class="light"><img class="pix gray" src="16/lootable.png" width="64" height="64" alt="可搜刮：青色镜片的放大镜与金色闪光（灰阶）"><figcaption>灰阶</figcaption></figure>
+      <figure class="light"><img class="pix sil" src="16/lootable.png" width="64" height="64" alt="可搜刮：青色镜片的放大镜与金色闪光（剪影）"><figcaption>剪影</figcaption></figure>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardHead"><b>已搜空</b><span class="role">状态</span></div>
+    <div class="sizes">
+      <figure><img class="pix" src="16/emptied.png" width="16" height="16" alt="已搜空：掀盖的空木箱"><figcaption>1× · 16px</figcaption></figure>
+      <figure><img class="pix" src="16/emptied.png" width="32" height="32" alt="已搜空：掀盖的空木箱（2×）"><figcaption>2× · 32px</figcaption></figure>
+      <figure><img class="pix" src="16/emptied.png" width="64" height="64" alt="已搜空：掀盖的空木箱（4×）"><figcaption>4× · 64px</figcaption></figure>
+      <figure class="light"><img class="pix gray" src="16/emptied.png" width="64" height="64" alt="已搜空：掀盖的空木箱（灰阶）"><figcaption>灰阶</figcaption></figure>
+      <figure class="light"><img class="pix sil" src="16/emptied.png" width="64" height="64" alt="已搜空：掀盖的空木箱（剪影）"><figcaption>剪影</figcaption></figure>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardHead"><b>已侦察</b><span class="role">状态</span></div>
+    <div class="sizes">
+      <figure><img class="pix" src="16/scouted.png" width="16" height="16" alt="已侦察：白眼与绿色对勾"><figcaption>1× · 16px</figcaption></figure>
+      <figure><img class="pix" src="16/scouted.png" width="32" height="32" alt="已侦察：白眼与绿色对勾（2×）"><figcaption>2× · 32px</figcaption></figure>
+      <figure><img class="pix" src="16/scouted.png" width="64" height="64" alt="已侦察：白眼与绿色对勾（4×）"><figcaption>4× · 64px</figcaption></figure>
+      <figure class="light"><img class="pix gray" src="16/scouted.png" width="64" height="64" alt="已侦察：白眼与绿色对勾（灰阶）"><figcaption>灰阶</figcaption></figure>
+      <figure class="light"><img class="pix sil" src="16/scouted.png" width="64" height="64" alt="已侦察：白眼与绿色对勾（剪影）"><figcaption>剪影</figcaption></figure>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardHead"><b>未侦察</b><span class="role">状态</span></div>
+    <div class="sizes">
+      <figure><img class="pix" src="16/unscouted.png" width="16" height="16" alt="未侦察：灰眼与黑斜杠"><figcaption>1× · 16px</figcaption></figure>
+      <figure><img class="pix" src="16/unscouted.png" width="32" height="32" alt="未侦察：灰眼与黑斜杠（2×）"><figcaption>2× · 32px</figcaption></figure>
+      <figure><img class="pix" src="16/unscouted.png" width="64" height="64" alt="未侦察：灰眼与黑斜杠（4×）"><figcaption>4× · 64px</figcaption></figure>
+      <figure class="light"><img class="pix gray" src="16/unscouted.png" width="64" height="64" alt="未侦察：灰眼与黑斜杠（灰阶）"><figcaption>灰阶</figcaption></figure>
+      <figure class="light"><img class="pix sil" src="16/unscouted.png" width="64" height="64" alt="未侦察：灰眼与黑斜杠（剪影）"><figcaption>剪影</figcaption></figure>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardHead"><b>食物</b><span class="role">资源</span></div>
+    <div class="sizes">
+      <figure><img class="pix" src="16/food.png" width="16" height="16" alt="食物：木制黄碗盛着白米饭"><figcaption>1× · 16px</figcaption></figure>
+      <figure><img class="pix" src="16/food.png" width="32" height="32" alt="食物：木制黄碗盛着白米饭（2×）"><figcaption>2× · 32px</figcaption></figure>
+      <figure><img class="pix" src="16/food.png" width="64" height="64" alt="食物：木制黄碗盛着白米饭（4×）"><figcaption>4× · 64px</figcaption></figure>
+      <figure class="light"><img class="pix gray" src="16/food.png" width="64" height="64" alt="食物：木制黄碗盛着白米饭（灰阶）"><figcaption>灰阶</figcaption></figure>
+      <figure class="light"><img class="pix sil" src="16/food.png" width="64" height="64" alt="食物：木制黄碗盛着白米饭（剪影）"><figcaption>剪影</figcaption></figure>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardHead"><b>医疗（药品）</b><span class="role">资源</span></div>
+    <div class="sizes">
+      <figure><img class="pix" src="16/medical.png" width="16" height="16" alt="医疗：铁灰急救箱、白底衬红十字、琥珀提手"><figcaption>1× · 16px</figcaption></figure>
+      <figure><img class="pix" src="16/medical.png" width="32" height="32" alt="医疗：铁灰急救箱、白底衬红十字、琥珀提手（2×）"><figcaption>2× · 32px</figcaption></figure>
+      <figure><img class="pix" src="16/medical.png" width="64" height="64" alt="医疗：铁灰急救箱、白底衬红十字、琥珀提手（4×）"><figcaption>4× · 64px</figcaption></figure>
+      <figure class="light"><img class="pix gray" src="16/medical.png" width="64" height="64" alt="医疗：铁灰急救箱、白底衬红十字、琥珀提手（灰阶）"><figcaption>灰阶</figcaption></figure>
+      <figure class="light"><img class="pix sil" src="16/medical.png" width="64" height="64" alt="医疗：铁灰急救箱、白底衬红十字、琥珀提手（剪影）"><figcaption>剪影</figcaption></figure>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardHead"><b>子弹</b><span class="role">资源</span></div>
+    <div class="sizes">
+      <figure><img class="pix" src="16/ammo.png" width="16" height="16" alt="子弹：三发竖立的黄铜子弹"><figcaption>1× · 16px</figcaption></figure>
+      <figure><img class="pix" src="16/ammo.png" width="32" height="32" alt="子弹：三发竖立的黄铜子弹（2×）"><figcaption>2× · 32px</figcaption></figure>
+      <figure><img class="pix" src="16/ammo.png" width="64" height="64" alt="子弹：三发竖立的黄铜子弹（4×）"><figcaption>4× · 64px</figcaption></figure>
+      <figure class="light"><img class="pix gray" src="16/ammo.png" width="64" height="64" alt="子弹：三发竖立的黄铜子弹（灰阶）"><figcaption>灰阶</figcaption></figure>
+      <figure class="light"><img class="pix sil" src="16/ammo.png" width="64" height="64" alt="子弹：三发竖立的黄铜子弹（剪影）"><figcaption>剪影</figcaption></figure>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardHead"><b>建材</b><span class="role">资源</span></div>
+    <div class="sizes">
+      <figure><img class="pix" src="16/material.png" width="16" height="16" alt="建材：三叠木板与两道琥珀捆带"><figcaption>1× · 16px</figcaption></figure>
+      <figure><img class="pix" src="16/material.png" width="32" height="32" alt="建材：三叠木板与两道琥珀捆带（2×）"><figcaption>2× · 32px</figcaption></figure>
+      <figure><img class="pix" src="16/material.png" width="64" height="64" alt="建材：三叠木板与两道琥珀捆带（4×）"><figcaption>4× · 64px</figcaption></figure>
+      <figure class="light"><img class="pix gray" src="16/material.png" width="64" height="64" alt="建材：三叠木板与两道琥珀捆带（灰阶）"><figcaption>灰阶</figcaption></figure>
+      <figure class="light"><img class="pix sil" src="16/material.png" width="64" height="64" alt="建材：三叠木板与两道琥珀捆带（剪影）"><figcaption>剪影</figcaption></figure>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardHead"><b>住宿</b><span class="role">建筑</span></div>
+    <div class="sizes">
+      <figure><img class="pix" src="16/housing.png" width="16" height="16" alt="住宿：暖色屋顶小屋，带烟囱、门窗"><figcaption>1× · 16px</figcaption></figure>
+      <figure><img class="pix" src="16/housing.png" width="32" height="32" alt="住宿：暖色屋顶小屋，带烟囱、门窗（2×）"><figcaption>2× · 32px</figcaption></figure>
+      <figure><img class="pix" src="16/housing.png" width="64" height="64" alt="住宿：暖色屋顶小屋，带烟囱、门窗（4×）"><figcaption>4× · 64px</figcaption></figure>
+      <figure class="light"><img class="pix gray" src="16/housing.png" width="64" height="64" alt="住宿：暖色屋顶小屋，带烟囱、门窗（灰阶）"><figcaption>灰阶</figcaption></figure>
+      <figure class="light"><img class="pix sil" src="16/housing.png" width="64" height="64" alt="住宿：暖色屋顶小屋，带烟囱、门窗（剪影）"><figcaption>剪影</figcaption></figure>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardHead"><b>仓库</b><span class="role">建筑</span></div>
+    <div class="sizes">
+      <figure><img class="pix" src="16/warehouse.png" width="16" height="16" alt="仓库：金屋顶木屋与卷帘大门"><figcaption>1× · 16px</figcaption></figure>
+      <figure><img class="pix" src="16/warehouse.png" width="32" height="32" alt="仓库：金屋顶木屋与卷帘大门（2×）"><figcaption>2× · 32px</figcaption></figure>
+      <figure><img class="pix" src="16/warehouse.png" width="64" height="64" alt="仓库：金屋顶木屋与卷帘大门（4×）"><figcaption>4× · 64px</figcaption></figure>
+      <figure class="light"><img class="pix gray" src="16/warehouse.png" width="64" height="64" alt="仓库：金屋顶木屋与卷帘大门（灰阶）"><figcaption>灰阶</figcaption></figure>
+      <figure class="light"><img class="pix sil" src="16/warehouse.png" width="64" height="64" alt="仓库：金屋顶木屋与卷帘大门（剪影）"><figcaption>剪影</figcaption></figure>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardHead"><b>农田</b><span class="role">地形</span></div>
+    <div class="sizes">
+      <figure><img class="pix" src="16/farm.png" width="16" height="16" alt="农田：梯形田块、垄沟与绿色秧苗"><figcaption>1× · 16px</figcaption></figure>
+      <figure><img class="pix" src="16/farm.png" width="32" height="32" alt="农田：梯形田块、垄沟与绿色秧苗（2×）"><figcaption>2× · 32px</figcaption></figure>
+      <figure><img class="pix" src="16/farm.png" width="64" height="64" alt="农田：梯形田块、垄沟与绿色秧苗（4×）"><figcaption>4× · 64px</figcaption></figure>
+      <figure class="light"><img class="pix gray" src="16/farm.png" width="64" height="64" alt="农田：梯形田块、垄沟与绿色秧苗（灰阶）"><figcaption>灰阶</figcaption></figure>
+      <figure class="light"><img class="pix sil" src="16/farm.png" width="64" height="64" alt="农田：梯形田块、垄沟与绿色秧苗（剪影）"><figcaption>剪影</figcaption></figure>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardHead"><b>酒吧</b><span class="role">建筑</span></div>
+    <div class="sizes">
+      <figure><img class="pix" src="16/bar.png" width="16" height="16" alt="酒吧：带泡沫的琥珀色啤酒杯"><figcaption>1× · 16px</figcaption></figure>
+      <figure><img class="pix" src="16/bar.png" width="32" height="32" alt="酒吧：带泡沫的琥珀色啤酒杯（2×）"><figcaption>2× · 32px</figcaption></figure>
+      <figure><img class="pix" src="16/bar.png" width="64" height="64" alt="酒吧：带泡沫的琥珀色啤酒杯（4×）"><figcaption>4× · 64px</figcaption></figure>
+      <figure class="light"><img class="pix gray" src="16/bar.png" width="64" height="64" alt="酒吧：带泡沫的琥珀色啤酒杯（灰阶）"><figcaption>灰阶</figcaption></figure>
+      <figure class="light"><img class="pix sil" src="16/bar.png" width="64" height="64" alt="酒吧：带泡沫的琥珀色啤酒杯（剪影）"><figcaption>剪影</figcaption></figure>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardHead"><b>瞭望塔</b><span class="role">建筑</span></div>
+    <div class="sizes">
+      <figure><img class="pix" src="16/watchtower.png" width="16" height="16" alt="瞭望塔：木柱平台与暖色塔顶"><figcaption>1× · 16px</figcaption></figure>
+      <figure><img class="pix" src="16/watchtower.png" width="32" height="32" alt="瞭望塔：木柱平台与暖色塔顶（2×）"><figcaption>2× · 32px</figcaption></figure>
+      <figure><img class="pix" src="16/watchtower.png" width="64" height="64" alt="瞭望塔：木柱平台与暖色塔顶（4×）"><figcaption>4× · 64px</figcaption></figure>
+      <figure class="light"><img class="pix gray" src="16/watchtower.png" width="64" height="64" alt="瞭望塔：木柱平台与暖色塔顶（灰阶）"><figcaption>灰阶</figcaption></figure>
+      <figure class="light"><img class="pix sil" src="16/watchtower.png" width="64" height="64" alt="瞭望塔：木柱平台与暖色塔顶（剪影）"><figcaption>剪影</figcaption></figure>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardHead"><b>学校</b><span class="role">建筑</span></div>
+    <div class="sizes">
+      <figure><img class="pix" src="16/school.png" width="16" height="16" alt="学校：暖棕屋顶建筑与摊开的白色书本"><figcaption>1× · 16px</figcaption></figure>
+      <figure><img class="pix" src="16/school.png" width="32" height="32" alt="学校：暖棕屋顶建筑与摊开的白色书本（2×）"><figcaption>2× · 32px</figcaption></figure>
+      <figure><img class="pix" src="16/school.png" width="64" height="64" alt="学校：暖棕屋顶建筑与摊开的白色书本（4×）"><figcaption>4× · 64px</figcaption></figure>
+      <figure class="light"><img class="pix gray" src="16/school.png" width="64" height="64" alt="学校：暖棕屋顶建筑与摊开的白色书本（灰阶）"><figcaption>灰阶</figcaption></figure>
+      <figure class="light"><img class="pix sil" src="16/school.png" width="64" height="64" alt="学校：暖棕屋顶建筑与摊开的白色书本（剪影）"><figcaption>剪影</figcaption></figure>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardHead"><b>医院</b><span class="role">建筑</span></div>
+    <div class="sizes">
+      <figure><img class="pix" src="16/hospital.png" width="16" height="16" alt="医院：警局式白色墙体无屋顶楼体，居中对称红十字"><figcaption>1× · 16px</figcaption></figure>
+      <figure><img class="pix" src="16/hospital.png" width="32" height="32" alt="医院：警局式白色墙体无屋顶楼体，居中对称红十字（2×）"><figcaption>2× · 32px</figcaption></figure>
+      <figure><img class="pix" src="16/hospital.png" width="64" height="64" alt="医院：警局式白色墙体无屋顶楼体，居中对称红十字（4×）"><figcaption>4× · 64px</figcaption></figure>
+      <figure class="light"><img class="pix gray" src="16/hospital.png" width="64" height="64" alt="医院：警局式白色墙体无屋顶楼体，居中对称红十字（灰阶）"><figcaption>灰阶</figcaption></figure>
+      <figure class="light"><img class="pix sil" src="16/hospital.png" width="64" height="64" alt="医院：警局式白色墙体无屋顶楼体，居中对称红十字（剪影）"><figcaption>剪影</figcaption></figure>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardHead"><b>警局</b><span class="role">建筑</span></div>
+    <div class="sizes">
+      <figure><img class="pix" src="16/police.png" width="16" height="16" alt="警局：暖色屋顶建筑与正面盾徽"><figcaption>1× · 16px</figcaption></figure>
+      <figure><img class="pix" src="16/police.png" width="32" height="32" alt="警局：暖色屋顶建筑与正面盾徽（2×）"><figcaption>2× · 32px</figcaption></figure>
+      <figure><img class="pix" src="16/police.png" width="64" height="64" alt="警局：暖色屋顶建筑与正面盾徽（4×）"><figcaption>4× · 64px</figcaption></figure>
+      <figure class="light"><img class="pix gray" src="16/police.png" width="64" height="64" alt="警局：暖色屋顶建筑与正面盾徽（灰阶）"><figcaption>灰阶</figcaption></figure>
+      <figure class="light"><img class="pix sil" src="16/police.png" width="64" height="64" alt="警局：暖色屋顶建筑与正面盾徽（剪影）"><figcaption>剪影</figcaption></figure>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardHead"><b>研究所</b><span class="role">建筑</span></div>
+    <div class="sizes">
+      <figure><img class="pix" src="16/lab.png" width="16" height="16" alt="研究所：屋顶建筑与正面青色烧瓶"><figcaption>1× · 16px</figcaption></figure>
+      <figure><img class="pix" src="16/lab.png" width="32" height="32" alt="研究所：屋顶建筑与正面青色烧瓶（2×）"><figcaption>2× · 32px</figcaption></figure>
+      <figure><img class="pix" src="16/lab.png" width="64" height="64" alt="研究所：屋顶建筑与正面青色烧瓶（4×）"><figcaption>4× · 64px</figcaption></figure>
+      <figure class="light"><img class="pix gray" src="16/lab.png" width="64" height="64" alt="研究所：屋顶建筑与正面青色烧瓶（灰阶）"><figcaption>灰阶</figcaption></figure>
+      <figure class="light"><img class="pix sil" src="16/lab.png" width="64" height="64" alt="研究所：屋顶建筑与正面青色烧瓶（剪影）"><figcaption>剪影</figcaption></figure>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardHead"><b>工作间</b><span class="role">建筑</span></div>
+    <div class="sizes">
+      <figure><img class="pix" src="16/workshop.png" width="16" height="16" alt="工作间：屋顶建筑与正面琥珀齿轮"><figcaption>1× · 16px</figcaption></figure>
+      <figure><img class="pix" src="16/workshop.png" width="32" height="32" alt="工作间：屋顶建筑与正面琥珀齿轮（2×）"><figcaption>2× · 32px</figcaption></figure>
+      <figure><img class="pix" src="16/workshop.png" width="64" height="64" alt="工作间：屋顶建筑与正面琥珀齿轮（4×）"><figcaption>4× · 64px</figcaption></figure>
+      <figure class="light"><img class="pix gray" src="16/workshop.png" width="64" height="64" alt="工作间：屋顶建筑与正面琥珀齿轮（灰阶）"><figcaption>灰阶</figcaption></figure>
+      <figure class="light"><img class="pix sil" src="16/workshop.png" width="64" height="64" alt="工作间：屋顶建筑与正面琥珀齿轮（剪影）"><figcaption>剪影</figcaption></figure>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardHead"><b>池塘</b><span class="role">地形</span></div>
+    <div class="sizes">
+      <figure><img class="pix" src="16/pond.png" width="16" height="16" alt="池塘：泥岸围着青色池水，上方几株芦苇"><figcaption>1× · 16px</figcaption></figure>
+      <figure><img class="pix" src="16/pond.png" width="32" height="32" alt="池塘：泥岸围着青色池水，上方几株芦苇（2×）"><figcaption>2× · 32px</figcaption></figure>
+      <figure><img class="pix" src="16/pond.png" width="64" height="64" alt="池塘：泥岸围着青色池水，上方几株芦苇（4×）"><figcaption>4× · 64px</figcaption></figure>
+      <figure class="light"><img class="pix gray" src="16/pond.png" width="64" height="64" alt="池塘：泥岸围着青色池水，上方几株芦苇（灰阶）"><figcaption>灰阶</figcaption></figure>
+      <figure class="light"><img class="pix sil" src="16/pond.png" width="64" height="64" alt="池塘：泥岸围着青色池水，上方几株芦苇（剪影）"><figcaption>剪影</figcaption></figure>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardHead"><b>树林</b><span class="role">地形</span></div>
+    <div class="sizes">
+      <figure><img class="pix" src="16/forest.png" width="16" height="16" alt="树林：两棵高低针叶树与一丛灌木"><figcaption>1× · 16px</figcaption></figure>
+      <figure><img class="pix" src="16/forest.png" width="32" height="32" alt="树林：两棵高低针叶树与一丛灌木（2×）"><figcaption>2× · 32px</figcaption></figure>
+      <figure><img class="pix" src="16/forest.png" width="64" height="64" alt="树林：两棵高低针叶树与一丛灌木（4×）"><figcaption>4× · 64px</figcaption></figure>
+      <figure class="light"><img class="pix gray" src="16/forest.png" width="64" height="64" alt="树林：两棵高低针叶树与一丛灌木（灰阶）"><figcaption>灰阶</figcaption></figure>
+      <figure class="light"><img class="pix sil" src="16/forest.png" width="64" height="64" alt="树林：两棵高低针叶树与一丛灌木（剪影）"><figcaption>剪影</figcaption></figure>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardHead"><b>河流</b><span class="role">地形</span></div>
+    <div class="sizes">
+      <figure><img class="pix" src="16/river.png" width="16" height="16" alt="河流：波状青色水带，两侧泥岸"><figcaption>1× · 16px</figcaption></figure>
+      <figure><img class="pix" src="16/river.png" width="32" height="32" alt="河流：波状青色水带，两侧泥岸（2×）"><figcaption>2× · 32px</figcaption></figure>
+      <figure><img class="pix" src="16/river.png" width="64" height="64" alt="河流：波状青色水带，两侧泥岸（4×）"><figcaption>4× · 64px</figcaption></figure>
+      <figure class="light"><img class="pix gray" src="16/river.png" width="64" height="64" alt="河流：波状青色水带，两侧泥岸（灰阶）"><figcaption>灰阶</figcaption></figure>
+      <figure class="light"><img class="pix sil" src="16/river.png" width="64" height="64" alt="河流：波状青色水带，两侧泥岸（剪影）"><figcaption>剪影</figcaption></figure>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardHead"><b>超市</b><span class="role">建筑</span></div>
+    <div class="sizes">
+      <figure><img class="pix" src="16/supermarket.png" width="16" height="16" alt="超市：灰色购物车，网格车篮与两只车轮"><figcaption>1× · 16px</figcaption></figure>
+      <figure><img class="pix" src="16/supermarket.png" width="32" height="32" alt="超市：灰色购物车，网格车篮与两只车轮（2×）"><figcaption>2× · 32px</figcaption></figure>
+      <figure><img class="pix" src="16/supermarket.png" width="64" height="64" alt="超市：灰色购物车，网格车篮与两只车轮（4×）"><figcaption>4× · 64px</figcaption></figure>
+      <figure class="light"><img class="pix gray" src="16/supermarket.png" width="64" height="64" alt="超市：灰色购物车，网格车篮与两只车轮（灰阶）"><figcaption>灰阶</figcaption></figure>
+      <figure class="light"><img class="pix sil" src="16/supermarket.png" width="64" height="64" alt="超市：灰色购物车，网格车篮与两只车轮（剪影）"><figcaption>剪影</figcaption></figure>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardHead"><b>市政厅</b><span class="role">建筑</span></div>
+    <div class="sizes">
+      <figure><img class="pix" src="16/cityhall.png" width="16" height="16" alt="市政厅：三角山墙、四根柱子与台阶"><figcaption>1× · 16px</figcaption></figure>
+      <figure><img class="pix" src="16/cityhall.png" width="32" height="32" alt="市政厅：三角山墙、四根柱子与台阶（2×）"><figcaption>2× · 32px</figcaption></figure>
+      <figure><img class="pix" src="16/cityhall.png" width="64" height="64" alt="市政厅：三角山墙、四根柱子与台阶（4×）"><figcaption>4× · 64px</figcaption></figure>
+      <figure class="light"><img class="pix gray" src="16/cityhall.png" width="64" height="64" alt="市政厅：三角山墙、四根柱子与台阶（灰阶）"><figcaption>灰阶</figcaption></figure>
+      <figure class="light"><img class="pix sil" src="16/cityhall.png" width="64" height="64" alt="市政厅：三角山墙、四根柱子与台阶（剪影）"><figcaption>剪影</figcaption></figure>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardHead"><b>前哨站</b><span class="role">建筑</span></div>
+    <div class="sizes">
+      <figure><img class="pix" src="16/outpost.png" width="16" height="16" alt="前哨站：小屋旁立着旗杆与琥珀旗"><figcaption>1× · 16px</figcaption></figure>
+      <figure><img class="pix" src="16/outpost.png" width="32" height="32" alt="前哨站：小屋旁立着旗杆与琥珀旗（2×）"><figcaption>2× · 32px</figcaption></figure>
+      <figure><img class="pix" src="16/outpost.png" width="64" height="64" alt="前哨站：小屋旁立着旗杆与琥珀旗（4×）"><figcaption>4× · 64px</figcaption></figure>
+      <figure class="light"><img class="pix gray" src="16/outpost.png" width="64" height="64" alt="前哨站：小屋旁立着旗杆与琥珀旗（灰阶）"><figcaption>灰阶</figcaption></figure>
+      <figure class="light"><img class="pix sil" src="16/outpost.png" width="64" height="64" alt="前哨站：小屋旁立着旗杆与琥珀旗（剪影）"><figcaption>剪影</figcaption></figure>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardHead"><b>撤离点</b><span class="role">建筑</span></div>
+    <div class="sizes">
+      <figure><img class="pix" src="16/evac.png" width="16" height="16" alt="撤离点：带主旋翼、尾桨与起落架的直升机"><figcaption>1× · 16px</figcaption></figure>
+      <figure><img class="pix" src="16/evac.png" width="32" height="32" alt="撤离点：带主旋翼、尾桨与起落架的直升机（2×）"><figcaption>2× · 32px</figcaption></figure>
+      <figure><img class="pix" src="16/evac.png" width="64" height="64" alt="撤离点：带主旋翼、尾桨与起落架的直升机（4×）"><figcaption>4× · 64px</figcaption></figure>
+      <figure class="light"><img class="pix gray" src="16/evac.png" width="64" height="64" alt="撤离点：带主旋翼、尾桨与起落架的直升机（灰阶）"><figcaption>灰阶</figcaption></figure>
+      <figure class="light"><img class="pix sil" src="16/evac.png" width="64" height="64" alt="撤离点：带主旋翼、尾桨与起落架的直升机（剪影）"><figcaption>剪影</figcaption></figure>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardHead"><b>警局总部</b><span class="role">建筑</span></div>
+    <div class="sizes">
+      <figure><img class="pix" src="16/police_hq.png" width="16" height="16" alt="警局总部：铁灰大盾与金色五角星"><figcaption>1× · 16px</figcaption></figure>
+      <figure><img class="pix" src="16/police_hq.png" width="32" height="32" alt="警局总部：铁灰大盾与金色五角星（2×）"><figcaption>2× · 32px</figcaption></figure>
+      <figure><img class="pix" src="16/police_hq.png" width="64" height="64" alt="警局总部：铁灰大盾与金色五角星（4×）"><figcaption>4× · 64px</figcaption></figure>
+      <figure class="light"><img class="pix gray" src="16/police_hq.png" width="64" height="64" alt="警局总部：铁灰大盾与金色五角星（灰阶）"><figcaption>灰阶</figcaption></figure>
+      <figure class="light"><img class="pix sil" src="16/police_hq.png" width="64" height="64" alt="警局总部：铁灰大盾与金色五角星（剪影）"><figcaption>剪影</figcaption></figure>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardHead"><b>废墟</b><span class="role">地形</span></div>
+    <div class="sizes">
+      <figure><img class="pix" src="16/ruins.png" width="16" height="16" alt="废墟：断墙残垣、参差墙头"><figcaption>1× · 16px</figcaption></figure>
+      <figure><img class="pix" src="16/ruins.png" width="32" height="32" alt="废墟：断墙残垣、参差墙头（2×）"><figcaption>2× · 32px</figcaption></figure>
+      <figure><img class="pix" src="16/ruins.png" width="64" height="64" alt="废墟：断墙残垣、参差墙头（4×）"><figcaption>4× · 64px</figcaption></figure>
+      <figure class="light"><img class="pix gray" src="16/ruins.png" width="64" height="64" alt="废墟：断墙残垣、参差墙头（灰阶）"><figcaption>灰阶</figcaption></figure>
+      <figure class="light"><img class="pix sil" src="16/ruins.png" width="64" height="64" alt="废墟：断墙残垣、参差墙头（剪影）"><figcaption>剪影</figcaption></figure>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardHead"><b>荒地</b><span class="role">地形</span></div>
+    <div class="sizes">
+      <figure><img class="pix" src="16/wasteland.png" width="16" height="16" alt="荒地：裸土空地块与内圈琥珀虚线"><figcaption>1× · 16px</figcaption></figure>
+      <figure><img class="pix" src="16/wasteland.png" width="32" height="32" alt="荒地：裸土空地块与内圈琥珀虚线（2×）"><figcaption>2× · 32px</figcaption></figure>
+      <figure><img class="pix" src="16/wasteland.png" width="64" height="64" alt="荒地：裸土空地块与内圈琥珀虚线（4×）"><figcaption>4× · 64px</figcaption></figure>
+      <figure class="light"><img class="pix gray" src="16/wasteland.png" width="64" height="64" alt="荒地：裸土空地块与内圈琥珀虚线（灰阶）"><figcaption>灰阶</figcaption></figure>
+      <figure class="light"><img class="pix sil" src="16/wasteland.png" width="64" height="64" alt="荒地：裸土空地块与内圈琥珀虚线（剪影）"><figcaption>剪影</figcaption></figure>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardHead"><b>敌人 · 快速</b><span class="role">敌人 / 攻城</span></div>
+    <div class="sizes">
+      <figure><img class="pix" src="16/enemy_fast.png" width="16" height="16" alt="敌人快速型：僵尸绿闪电与金色高光"><figcaption>1× · 16px</figcaption></figure>
+      <figure><img class="pix" src="16/enemy_fast.png" width="32" height="32" alt="敌人快速型：僵尸绿闪电与金色高光（2×）"><figcaption>2× · 32px</figcaption></figure>
+      <figure><img class="pix" src="16/enemy_fast.png" width="64" height="64" alt="敌人快速型：僵尸绿闪电与金色高光（4×）"><figcaption>4× · 64px</figcaption></figure>
+      <figure class="light"><img class="pix gray" src="16/enemy_fast.png" width="64" height="64" alt="敌人快速型：僵尸绿闪电与金色高光（灰阶）"><figcaption>灰阶</figcaption></figure>
+      <figure class="light"><img class="pix sil" src="16/enemy_fast.png" width="64" height="64" alt="敌人快速型：僵尸绿闪电与金色高光（剪影）"><figcaption>剪影</figcaption></figure>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardHead"><b>敌人 · 聚群</b><span class="role">敌人 / 攻城</span></div>
+    <div class="sizes">
+      <figure><img class="pix" src="16/enemy_summon.png" width="16" height="16" alt="敌人聚群型：三颗暗绿僵尸头与红色眼睛"><figcaption>1× · 16px</figcaption></figure>
+      <figure><img class="pix" src="16/enemy_summon.png" width="32" height="32" alt="敌人聚群型：三颗暗绿僵尸头与红色眼睛（2×）"><figcaption>2× · 32px</figcaption></figure>
+      <figure><img class="pix" src="16/enemy_summon.png" width="64" height="64" alt="敌人聚群型：三颗暗绿僵尸头与红色眼睛（4×）"><figcaption>4× · 64px</figcaption></figure>
+      <figure class="light"><img class="pix gray" src="16/enemy_summon.png" width="64" height="64" alt="敌人聚群型：三颗暗绿僵尸头与红色眼睛（灰阶）"><figcaption>灰阶</figcaption></figure>
+      <figure class="light"><img class="pix sil" src="16/enemy_summon.png" width="64" height="64" alt="敌人聚群型：三颗暗绿僵尸头与红色眼睛（剪影）"><figcaption>剪影</figcaption></figure>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardHead"><b>敌人 · 坦克</b><span class="role">敌人 / 攻城</span></div>
+    <div class="sizes">
+      <figure><img class="pix" src="16/enemy_tank.png" width="16" height="16" alt="敌人坦克型：红色重盾、僵尸绿高光与金色铆钉"><figcaption>1× · 16px</figcaption></figure>
+      <figure><img class="pix" src="16/enemy_tank.png" width="32" height="32" alt="敌人坦克型：红色重盾、僵尸绿高光与金色铆钉（2×）"><figcaption>2× · 32px</figcaption></figure>
+      <figure><img class="pix" src="16/enemy_tank.png" width="64" height="64" alt="敌人坦克型：红色重盾、僵尸绿高光与金色铆钉（4×）"><figcaption>4× · 64px</figcaption></figure>
+      <figure class="light"><img class="pix gray" src="16/enemy_tank.png" width="64" height="64" alt="敌人坦克型：红色重盾、僵尸绿高光与金色铆钉（灰阶）"><figcaption>灰阶</figcaption></figure>
+      <figure class="light"><img class="pix sil" src="16/enemy_tank.png" width="64" height="64" alt="敌人坦克型：红色重盾、僵尸绿高光与金色铆钉（剪影）"><figcaption>剪影</figcaption></figure>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardHead"><b>商人</b><span class="role">商人 / 角色</span></div>
+    <div class="sizes">
+      <figure><img class="pix" src="16/merchant.png" width="16" height="16" alt="商人：系口钱袋、袋面金币与散落金币"><figcaption>1× · 16px</figcaption></figure>
+      <figure><img class="pix" src="16/merchant.png" width="32" height="32" alt="商人：系口钱袋、袋面金币与散落金币（2×）"><figcaption>2× · 32px</figcaption></figure>
+      <figure><img class="pix" src="16/merchant.png" width="64" height="64" alt="商人：系口钱袋、袋面金币与散落金币（4×）"><figcaption>4× · 64px</figcaption></figure>
+      <figure class="light"><img class="pix gray" src="16/merchant.png" width="64" height="64" alt="商人：系口钱袋、袋面金币与散落金币（灰阶）"><figcaption>灰阶</figcaption></figure>
+      <figure class="light"><img class="pix sil" src="16/merchant.png" width="64" height="64" alt="商人：系口钱袋、袋面金币与散落金币（剪影）"><figcaption>剪影</figcaption></figure>
+    </div>
+  </div></div>
+
+  <h2>地图格示意 · L4/L5 的 16px 落点（模拟，不是游戏实机）</h2>
+  <p class="sub">格宽约 56px（1366 下 L5 实测格子 55.5×47.6 的近似）；破损＝16px 红徽标角标 + meta 文字 + 虚线边框 + 去饱和；完整态不加标记。</p>
+  <div class="map">
+    <div class="cell16">
+      <span class="ico"><img class="pix" src="16/warehouse.png" width="16" height="16" alt="完整仓库（16px 地图格模拟）"></span>
+      <span class="name">仓库</span><span class="meta">可操作</span>
+    </div>
+    <div class="cell16 damaged">
+      <span class="badge"><img class="pix" src="16/damaged.png" width="16" height="16" alt="破损徽标（16px 地图格模拟）"></span>
+      <span class="ico"><img class="pix" src="16/warehouse.png" width="16" height="16" alt="破损仓库（16px 地图格模拟）"></span>
+      <span class="name">仓库</span><span class="meta">破损 · 需翻新</span>
+    </div>
+    <div class="cell16">
+      <span class="ico"><img class="pix" src="16/farm.png" width="16" height="16" alt="农田（16px 地图格模拟）"></span>
+      <span class="name">农田</span><span class="meta">可操作</span>
+    </div>
+    <div class="cell16">
+      <span class="ico"><img class="pix" src="16/hospital.png" width="16" height="16" alt="医院（16px 地图格模拟）"></span>
+      <span class="name">医院</span><span class="meta">可操作</span>
+    </div>
+    <div class="cell16">
+      <span class="ico"><img class="pix" src="16/police.png" width="16" height="16" alt="警局（16px 地图格模拟）"></span>
+      <span class="name">警局</span><span class="meta">可操作</span>
+    </div>
+  </div>
+
+  <h2>顶部资源 pill 示意（16px 落点 · 模拟）</h2>
+  <div class="pills"><span class="pill"><img class="pix" src="16/food.png" width="16" height="16" alt="食物：木制黄碗盛着白米饭">食物 12</span><span class="pill"><img class="pix" src="16/medical.png" width="16" height="16" alt="医疗：铁灰急救箱、白底衬红十字、琥珀提手">药品 3</span><span class="pill"><img class="pix" src="16/ammo.png" width="16" height="16" alt="子弹：三发竖立的黄铜子弹">子弹 8</span><span class="pill"><img class="pix" src="16/material.png" width="16" height="16" alt="建材：三叠木板与两道琥珀捆带">建材 20</span></div>
+
+  <h2>状态与标记（形状 + 颜色 + 文字，完整态不加标记）</h2>
+  <div class="all"><div class="allItem"><img class="pix" src="16/damaged.png" width="16" height="16" alt="破损徽标：红盾、白裂缝与右上缺口"><span>破损（角标）</span></div><div class="allItem"><img class="pix" src="16/lootable.png" width="16" height="16" alt="可搜刮：青色镜片的放大镜与金色闪光"><span>可搜刮</span></div><div class="allItem"><img class="pix" src="16/emptied.png" width="16" height="16" alt="已搜空：掀盖的空木箱"><span>已搜空</span></div><div class="allItem"><img class="pix" src="16/scouted.png" width="16" height="16" alt="已侦察：白眼与绿色对勾"><span>已侦察</span></div><div class="allItem"><img class="pix" src="16/unscouted.png" width="16" height="16" alt="未侦察：灰眼与黑斜杠"><span>未侦察</span></div></div>
+
+  <h2>调色板（15 色，无纯白 / 纯黑）</h2>
+  <div class="pal"><div class="sw"><span class="chip" style="background:#131518"></span><code>#131518</code><b>墨 / 描边</b><i>底</i></div><div class="sw"><span class="chip" style="background:#1c1f24"></span><code>#1c1f24</code><b>面板</b><i>UI</i></div><div class="sw"><span class="chip" style="background:#23262c"></span><code>#23262c</code><b>面板 2</b><i>UI</i></div><div class="sw"><span class="chip" style="background:#34352e"></span><code>#34352e</code><b>边框 / 暗部</b><i>UI</i></div><div class="sw"><span class="chip" style="background:#e6e2d8"></span><code>#e6e2d8</code><b>正文 / 近白</b><i>UI</i></div><div class="sw"><span class="chip" style="background:#9a9486"></span><code>#9a9486</code><b>次文 / 灰</b><i>UI</i></div><div class="sw"><span class="chip" style="background:#d9a441"></span><code>#d9a441</code><b>暖金 / 强调</b><i>UI</i></div><div class="sw"><span class="chip" style="background:#e8c07a"></span><code>#e8c07a</code><b>高亮金</b><i>UI</i></div><div class="sw"><span class="chip" style="background:#5aa9a3"></span><code>#5aa9a3</code><b>青 / 水 / 链接</b><i>UI</i></div><div class="sw"><span class="chip" style="background:#7fae5c"></span><code>#7fae5c</code><b>绿 / 成功</b><i>UI</i></div><div class="sw"><span class="chip" style="background:#c0504d"></span><code>#c0504d</code><b>红 / 危险</b><i>UI</i></div><div class="sw"><span class="chip" style="background:#1b1a14"></span><code>#1b1a14</code><b>深墨</b><i>UI</i></div><div class="sw"><span class="chip" style="background:#4e6049"></span><code>#4e6049</code><b>植被 / 霉绿</b><i>材质</i></div><div class="sw"><span class="chip" style="background:#3a4f55"></span><code>#3a4f55</code><b>水暗 / 铁灰蓝</b><i>材质</i></div><div class="sw"><span class="chip" style="background:#6b5a45"></span><code>#6b5a45</code><b>锈 / 旧木</b><i>材质</i></div></div>
+
+  <p class="note"><b>说明：</b>33 张 16×16 小母版均为单独绘制的像素图案（未由 32px 缩放 / 重采样，未用 PixelSRPG-Forge）；按 1× / 2× / 4× 整数倍展示，<b>1× 实尺寸最重要</b>。游戏文件与数值一律未改；参考库未进入本目录。灰阶 / 剪影 / 地图格 / pill 均为核对用模拟，不是游戏实机；最终观感需人工看了确认。<br><b>医院：</b>沿用 2026-12-30 已确认的第二版样式——无屋顶、警局式白色墙体、与警局总高一致、居中且上下左右对称的红十字。</p>
+</body>
+</html>
